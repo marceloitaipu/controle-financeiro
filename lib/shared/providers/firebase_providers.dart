@@ -2,7 +2,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'firebase_providers.g.dart';
@@ -14,10 +13,6 @@ FirebaseAuth firebaseAuth(Ref ref) => FirebaseAuth.instance;
 /// Provider da instância do [FirebaseFirestore].
 @Riverpod(keepAlive: true)
 FirebaseFirestore firebaseFirestore(Ref ref) => FirebaseFirestore.instance;
-
-/// Provider da instância do [FirebaseStorage].
-@Riverpod(keepAlive: true)
-FirebaseStorage firebaseStorage(Ref ref) => FirebaseStorage.instance;
 
 /// Provider do ID do usuário autenticado.
 /// Retorna null se não houver usuário autenticado.

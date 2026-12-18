@@ -35,7 +35,6 @@ abstract final class AppConstants {
 
   // ── Firebase Storage paths ───────────────────────────────────────────────
   static const String storageAvatarsPath = 'avatars';
-  static const String storageAttachmentsPath = 'attachments';
 
   // ── Limites de negócio ──────────────────────────────────────────────────
   static const int maxAttachmentsPerTransaction = 5;

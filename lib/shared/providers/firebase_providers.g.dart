@@ -102,51 +102,6 @@ final class FirebaseFirestoreProvider extends $FunctionalProvider<
 
 String _$firebaseFirestoreHash() => r'211c9d7cd91051da8adfacbf85a09b8bad1d41e8';
 
-/// Provider da instância do [FirebaseStorage].
-
-@ProviderFor(firebaseStorage)
-final firebaseStorageProvider = FirebaseStorageProvider._();
-
-/// Provider da instância do [FirebaseStorage].
-
-final class FirebaseStorageProvider extends $FunctionalProvider<FirebaseStorage,
-    FirebaseStorage, FirebaseStorage> with $Provider<FirebaseStorage> {
-  /// Provider da instância do [FirebaseStorage].
-  FirebaseStorageProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'firebaseStorageProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
-
-  @override
-  String debugGetCreateSourceHash() => _$firebaseStorageHash();
-
-  @$internal
-  @override
-  $ProviderElement<FirebaseStorage> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  FirebaseStorage create(Ref ref) {
-    return firebaseStorage(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(FirebaseStorage value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<FirebaseStorage>(value),
-    );
-  }
-}
-
-String _$firebaseStorageHash() => r'4d34fbbd82ac849c74805e19a05079afa5e20cad';
-
 /// Provider do ID do usuário autenticado.
 /// Retorna null se não houver usuário autenticado.
 /// Prefira este provider para evitar crashes fora do contexto autenticado.

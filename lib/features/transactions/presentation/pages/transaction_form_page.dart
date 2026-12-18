@@ -2,16 +2,11 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/currency_input_formatter.dart';
 import '../../../../shared/providers/firebase_providers.dart';
-import '../../../attachments/presentation/providers/attachment_providers.dart';
-import '../../../attachments/presentation/widgets/attachment_list_field.dart';
 import '../../../../shared/widgets/amount_field.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
@@ -70,11 +65,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   int _totalInstallments = 2;
   bool _isInstallment = false;
 
-  // ── Attachments ────────────────────────────────────────────────────────────
-  late String _pendingTxId; // UUID pré-gerado para nova transação
-  final List<XFile> _pendingFiles = []; // arquivos a enviar no save
-  List<String> _keepUrls = []; // URLs existentes a manter
-  final List<String> _removedUrls = []; // URLs a deletar do Storage após salvar
 
   bool get _isEditMode => widget.transaction != null;
 
@@ -109,12 +99,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       _date = DateTime.now();
       _status = TransactionStatus.completed;
       _recurrence = RecurrenceType.none;
-    }
-
-    // Pré-gera o ID da transação (usado como pasta no Storage)
-    _pendingTxId = const Uuid().v4();
-    if (widget.transaction != null) {
-      _keepUrls = List.of(widget.transaction!.attachmentUrls);
     }
   }
 
@@ -339,22 +323,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             ),
             const SizedBox(height: AppSpacing.xl2),
 
-            // ── Comprovantes ──────────────────────────────────────────────────
-            const _SectionLabel('Comprovantes'),
-            const SizedBox(height: AppSpacing.sm),
-            AttachmentListField(
-              existingUrls: _keepUrls,
-              pendingFiles: _pendingFiles,
-              onAddFiles: (files) => setState(() => _pendingFiles.addAll(files)),
-              onRemoveUrl: (url) => setState(() {
-                _keepUrls.remove(url);
-                _removedUrls.add(url);
-              }),
-              onRemoveFile: (file) =>
-                  setState(() => _pendingFiles.remove(file)),
-            ),
-            const SizedBox(height: AppSpacing.xl2),
-
             // ── Notas ─────────────────────────────────────────────────────────
             const _SectionLabel('Notas (opcional)'),
             const SizedBox(height: AppSpacing.sm),
@@ -426,25 +394,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     }
 
     final tx = (_isEditMode ? widget.transaction! : null);
-    final txId = tx?.id ?? _pendingTxId;
-
-    // ── Upload de anexos pendentes ─────────────────────────────────────────
-    final uploadedUrls = <String>[];
-    if (_pendingFiles.isNotEmpty) {
-      final repo = ref.read(attachmentRepositoryProvider);
-      for (final file in _pendingFiles) {
-        final result = await repo.uploadFile(
-          userId: userId,
-          transactionId: txId,
-          file: file,
-        );
-        result.fold(
-          (failure) => AppLogger.error(
-              'TransactionForm.upload', failure.message, StackTrace.current),
-          uploadedUrls.add,
-        );
-      }
-    }
+    // Id vazio: a camada de dados gera um novo.
+    final txId = tx?.id ?? '';
 
     final newTx = Transaction(
       id: txId,
@@ -469,7 +420,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
           : null,
       status: _status,
       recurrence: _recurrence,
-      attachmentUrls: [..._keepUrls, ...uploadedUrls],
+      // Anexos saíram do app; os links antigos ficam guardados.
+      attachmentUrls: tx?.attachmentUrls ?? const [],
       // Mantém o vínculo com a conta fixa ao editar.
       fixedBillId: tx?.fixedBillId,
       createdAt: tx?.createdAt ?? DateTime.now(),
@@ -488,14 +440,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     }
 
     if (success && mounted) {
-      // Remove do Storage as URLs que o usuário deletou
-      if (_removedUrls.isNotEmpty) {
-        final repo = ref.read(attachmentRepositoryProvider);
-        for (final url in _removedUrls) {
-          await repo.deleteFile(url);
-        }
-      }
-      if (mounted) Navigator.of(context).pop();
+      Navigator.of(context).pop();
     } else if (!success && mounted) {
       final errorState = ref.read(transactionProvider);
       _showSnack(errorState.error?.toString() ?? 'Erro ao salvar transação.');

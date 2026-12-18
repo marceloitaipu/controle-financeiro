@@ -1,16 +1,18 @@
 # Controle Financeiro
 
 App pessoal de controle financeiro, feito em Flutter com Firebase
-(Auth, Firestore, Storage e Crashlytics). Uso pessoal, não comercial.
+(Auth, Firestore e Crashlytics, tudo no plano gratuito Spark). Uso pessoal, não comercial.
 
 ## Funções
 
 - Contas, transações (receitas, despesas e transferências) e categorias
 - Cartões de crédito com faturas e parcelamento
 - Orçamentos, metas, relatórios e insights
-- Anexos de comprovantes (exige o plano Blaze do Firebase)
+- Contas fixas (previsto x pago), mês financeiro configurável (ex.: do dia 25
+  ao 24), resumo anual e importação da planilha de gastos (.xlsx)
 - Exportação em CSV e PDF
-- Lembretes locais (diário, relatório semanal, alertas de orçamento)
+- Lembretes locais (diário, vencimento das contas, relatório semanal,
+  alertas de orçamento)
 
 Valores são guardados em centavos (`int`). Só transações concluídas
 mexem no saldo da conta.
@@ -24,13 +26,19 @@ mexem no saldo da conta.
 4. `flutter test` e `flutter run`
 
 Código gerado (`*.g.dart`, Riverpod) é atualizado com
-`dart run build_runner build --delete-conflicting-outputs`.
+`dart run build_runner build`.
 
 ## Build no GitHub
 
 O workflow `.github/workflows/build-apk.yml` gera o APK a cada push na
 `main`. Ele monta os arquivos do Firebase a partir dos secrets
 `GOOGLE_SERVICES_JSON` e `FIREBASE_OPTIONS_DART`.
+
+Para o APK sair sempre com a mesma assinatura (necessário para o login
+com Google e para atualizar sem desinstalar), cadastre também
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`, e registre o SHA-1 e o
+SHA-256 da chave no app Android do Firebase.
 
 ## Estrutura
 
