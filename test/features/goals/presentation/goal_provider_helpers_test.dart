@@ -46,6 +46,18 @@ void main() {
       final goal = makeGoal(deadline: deadline);
       expect(daysRemaining(goal), 0);
     });
+
+    test('conta dias de calendário, ignorando o horário', () {
+      final now = DateTime(2026, 3, 10, 23, 30);
+      final goal = makeGoal(deadline: DateTime(2026, 3, 20));
+      expect(daysRemaining(goal, now: now), 10);
+    });
+
+    test('prazo amanhã conta 1 dia mesmo faltando poucas horas', () {
+      final now = DateTime(2026, 3, 10, 22);
+      final goal = makeGoal(deadline: DateTime(2026, 3, 11, 1));
+      expect(daysRemaining(goal, now: now), 1);
+    });
   });
 
   // ── dailyAmountNeeded ──────────────────────────────────────────────────────
@@ -53,13 +65,15 @@ void main() {
     test('calcula valor diário necessário', () {
       final deadline = DateTime.now().add(const Duration(days: 10));
       // remaining = 100000, days = 10 → 10000/dia
-      final goal = makeGoal(targetAmount: 100000, currentAmount: 0, deadline: deadline);
+      final goal =
+          makeGoal(targetAmount: 100000, currentAmount: 0, deadline: deadline);
       expect(dailyAmountNeeded(goal), closeTo(10000, 100));
     });
 
     test('retorna 0 quando prazo passou', () {
       final deadline = DateTime.now().subtract(const Duration(days: 1));
-      final goal = makeGoal(targetAmount: 100000, currentAmount: 0, deadline: deadline);
+      final goal =
+          makeGoal(targetAmount: 100000, currentAmount: 0, deadline: deadline);
       expect(dailyAmountNeeded(goal), 0);
     });
 
@@ -77,7 +91,8 @@ void main() {
     test('arredonda para cima (ceil) o valor diário', () {
       final deadline = DateTime.now().add(const Duration(days: 3));
       // remaining = 10000, days = 3 → ceil(3333.3) = 3334
-      final goal = makeGoal(targetAmount: 10000, currentAmount: 0, deadline: deadline);
+      final goal =
+          makeGoal(targetAmount: 10000, currentAmount: 0, deadline: deadline);
       expect(dailyAmountNeeded(goal), greaterThanOrEqualTo(3333));
     });
   });

@@ -1,6 +1,6 @@
 // lib/features/transactions/presentation/pages/transaction_form_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
@@ -59,6 +59,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   String? _selectedDestAccountId;
   String? _selectedCategoryId;
   late TransactionStatus _status;
+  // Recorrência não gera lançamentos; o valor só é preservado ao editar.
   late RecurrenceType _recurrence;
 
   // ── Estado para compra no cartão de crédito ───────────────────────────────
@@ -142,8 +143,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final notifierState = ref.watch(transactionNotifierProvider);
-    final purchaseState = ref.watch(purchaseNotifierProvider);
+    final notifierState = ref.watch(transactionProvider);
+    final purchaseState = ref.watch(purchaseProvider);
     final isLoading = notifierState.isLoading || purchaseState.isLoading;
 
     return Scaffold(
@@ -338,15 +339,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             ),
             const SizedBox(height: AppSpacing.xl2),
 
-            // ── Recorrência ───────────────────────────────────────────────────
-            const _SectionLabel('Recorrência'),
-            const SizedBox(height: AppSpacing.sm),
-            _RecurrenceDropdown(
-              value: _recurrence,
-              onChanged: (r) => setState(() => _recurrence = r),
-            ),
-            const SizedBox(height: AppSpacing.xl2),
-
             // ── Comprovantes ──────────────────────────────────────────────────
             const _SectionLabel('Comprovantes'),
             const SizedBox(height: AppSpacing.sm),
@@ -409,7 +401,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     // ── Compra no cartão de crédito ───────────────────────────────────────
     if (_useCreditCard && !_isEditMode && _selectedCreditCard != null) {
       final success = await ref
-          .read(purchaseNotifierProvider.notifier)
+          .read(purchaseProvider.notifier)
           .createPurchase(
             card: _selectedCreditCard!,
             description: _descriptionController.text.trim(),
@@ -425,7 +417,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       if (success && mounted) {
         Navigator.of(context).pop();
       } else if (!success && mounted) {
-        final errorState = ref.read(purchaseNotifierProvider);
+        final errorState = ref.read(purchaseProvider);
         _showSnack(
           errorState.error?.toString() ?? 'Erro ao salvar compra.',
         );
@@ -478,6 +470,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       status: _status,
       recurrence: _recurrence,
       attachmentUrls: [..._keepUrls, ...uploadedUrls],
+      // Mantém o vínculo com a conta fixa ao editar.
+      fixedBillId: tx?.fixedBillId,
       createdAt: tx?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -485,11 +479,11 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     bool success;
     if (_isEditMode) {
       success = await ref
-          .read(transactionNotifierProvider.notifier)
+          .read(transactionProvider.notifier)
           .updateTransaction(newTx, widget.transaction!);
     } else {
       success = await ref
-          .read(transactionNotifierProvider.notifier)
+          .read(transactionProvider.notifier)
           .createTransaction(newTx);
     }
 
@@ -503,7 +497,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       }
       if (mounted) Navigator.of(context).pop();
     } else if (!success && mounted) {
-      final errorState = ref.read(transactionNotifierProvider);
+      final errorState = ref.read(transactionProvider);
       _showSnack(errorState.error?.toString() ?? 'Erro ao salvar transação.');
     }
   }
@@ -757,7 +751,7 @@ class _CategorySelector extends ConsumerWidget {
       watchCategoriesProvider(catType),
     );
 
-    final selected = categoriesAsync.valueOrNull
+    final selected = categoriesAsync.value
         ?.where((c) => c.id == selectedId)
         .firstOrNull;
 
@@ -907,49 +901,6 @@ class _StatusChip extends StatelessWidget {
   }
 }
 
-class _RecurrenceDropdown extends StatelessWidget {
-  const _RecurrenceDropdown({required this.value, required this.onChanged});
-  final RecurrenceType value;
-  final ValueChanged<RecurrenceType> onChanged;
-
-  String _label(RecurrenceType r) => switch (r) {
-        RecurrenceType.none => 'Sem recorrência',
-        RecurrenceType.daily => 'Diária',
-        RecurrenceType.weekly => 'Semanal',
-        RecurrenceType.monthly => 'Mensal',
-        RecurrenceType.yearly => 'Anual',
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return DropdownButtonFormField<RecurrenceType>(
-      initialValue: value,
-      decoration: InputDecoration(
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.outline),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-      ),
-      items: RecurrenceType.values
-          .map(
-            (r) => DropdownMenuItem(
-              value: r,
-              child: Text(_label(r)),
-            ),
-          )
-          .toList(),
-      onChanged: (r) {
-        if (r != null) onChanged(r);
-      },
-    );
-  }
-}
-
 // ── Widgets para compra no cartão ─────────────────────────────────────────────
 
 class _CreditCardToggle extends StatelessWidget {
@@ -1002,7 +953,7 @@ class _CreditCardSelector extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     // Resolve o cartão: usa selectedCard se disponível, senão busca pelo ID.
-    final cards = ref.watch(watchCreditCardsProvider).valueOrNull ?? [];
+    final cards = ref.watch(watchCreditCardsProvider).value ?? [];
     final resolved = selectedCard ??
         (initialCardId != null
             ? cards.where((c) => c.id == initialCardId).firstOrNull

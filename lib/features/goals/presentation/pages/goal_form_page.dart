@@ -1,6 +1,6 @@
 // lib/features/goals/presentation/pages/goal_form_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,6 +13,7 @@ import '../../../accounts/presentation/providers/account_providers.dart';
 import '../../../transactions/presentation/widgets/account_picker_sheet.dart';
 import '../../domain/entities/goal.dart';
 import '../providers/goal_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 // ── Paleta de cores predefinidas ───────────────────────────────────────────
 
@@ -24,20 +25,7 @@ const _kColors = [
 
 // ── Ícones predefinidos ────────────────────────────────────────────────────
 
-const _kIcons = [
-  Icons.home_rounded,
-  Icons.directions_car_rounded,
-  Icons.flight_rounded,
-  Icons.school_rounded,
-  Icons.favorite_rounded,
-  Icons.laptop_rounded,
-  Icons.savings_rounded,
-  Icons.celebration_rounded,
-  Icons.star_rounded,
-  Icons.beach_access_rounded,
-  Icons.fitness_center_rounded,
-  Icons.restaurant_rounded,
-];
+const _kIcons = IconRegistry.goalIcons;
 
 class GoalFormPage extends ConsumerStatefulWidget {
   const GoalFormPage({super.key, this.goal});
@@ -73,7 +61,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
       _targetController.text =
           reais.toStringAsFixed(2).replaceAll('.', ',');
       _selectedColor = g.colorHex;
-      _selectedIcon = IconData(g.iconCodePoint, fontFamily: g.iconFontFamily);
+      _selectedIcon = IconRegistry.fromCodePoint(g.iconCodePoint);
       _deadline = g.deadline;
       _linkedAccountId = g.linkedAccountId;
     }
@@ -128,7 +116,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
       );
     }
 
-    final notifier = ref.read(goalNotifierProvider.notifier);
+    final notifier = ref.read(goalProvider.notifier);
     final ok = _isEditMode
         ? await notifier.updateGoal(goal)
         : await notifier.createGoal(goal);
@@ -194,6 +182,9 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Mantém o notifier vivo enquanto o formulário salva: no Riverpod 3,
+    // alterar o estado de um notifier já descartado lança exceção.
+    ref.watch(goalProvider);
     final theme = Theme.of(context);
     final color = _parseColor(_selectedColor);
 
@@ -408,7 +399,7 @@ class _LinkedAccountField extends ConsumerWidget {
     final theme = Theme.of(context);
 
     // Resolve o nome da conta vinculada a partir do stream de contas.
-    final accounts = ref.watch(watchAccountsProvider).valueOrNull ?? [];
+    final accounts = ref.watch(watchAccountsProvider).value ?? [];
     final accountName = accounts
         .where((a) => a.id == linkedAccountId)
         .firstOrNull

@@ -1,7 +1,8 @@
 // lib/features/categories/domain/entities/category.dart
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 /// Tipo da categoria.
 enum CategoryType { income, expense }
@@ -46,10 +47,7 @@ final class Category extends Equatable {
     return Color(int.parse('FF$hex', radix: 16));
   }
 
-  IconData get icon => IconData(
-        iconCodePoint,
-        fontFamily: iconFontFamily,
-      );
+  IconData get icon => IconRegistry.fromCodePoint(iconCodePoint);
 
   Category copyWith({
     String? id,

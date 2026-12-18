@@ -28,7 +28,8 @@ void main() {
   // ── balanceInReais ────────────────────────────────────────────────────────
   group('Account.balanceInReais', () {
     test('converte centavos para reais', () {
-      expect(makeAccount(balance: 100000).balanceInReais, closeTo(1000.0, 0.001));
+      expect(
+          makeAccount(balance: 100000).balanceInReais, closeTo(1000.0, 0.001));
     });
 
     test('saldo zero', () {
@@ -47,7 +48,8 @@ void main() {
     });
 
     test('balance diferente → diferentes', () {
-      expect(makeAccount(balance: 1000), isNot(equals(makeAccount(balance: 2000))));
+      expect(makeAccount(balance: 1000),
+          isNot(equals(makeAccount(balance: 2000))));
     });
   });
 

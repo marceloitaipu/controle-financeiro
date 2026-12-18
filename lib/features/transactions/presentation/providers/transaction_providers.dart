@@ -1,6 +1,5 @@
 // lib/features/transactions/presentation/providers/transaction_providers.dart
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../shared/providers/firebase_providers.dart';
@@ -8,6 +7,8 @@ import '../../data/datasources/transaction_remote_datasource.dart';
 import '../../data/repositories/transaction_repository_impl.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
+import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 
 part 'transaction_providers.g.dart';
 
@@ -44,8 +45,8 @@ Stream<List<Transaction>> watchRecentTransactions(Ref ref) {
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 @riverpod
 Future<int> monthlyIncome(Ref ref, DateTime month) async {
-  final start = DateTime(month.year, month.month);
-  final end = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
+  final (start, end) =
+      FinancialPeriod.range(month, ref.watch(monthStartDayProvider));
   final result = await ref
       .watch(transactionRepositoryProvider)
       .getTotalIncome(startDate: start, endDate: end);
@@ -56,8 +57,8 @@ Future<int> monthlyIncome(Ref ref, DateTime month) async {
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 @riverpod
 Future<int> monthlyExpense(Ref ref, DateTime month) async {
-  final start = DateTime(month.year, month.month);
-  final end = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
+  final (start, end) =
+      FinancialPeriod.range(month, ref.watch(monthStartDayProvider));
   final result = await ref
       .watch(transactionRepositoryProvider)
       .getTotalExpense(startDate: start, endDate: end);
@@ -89,14 +90,14 @@ final class MonthlySummary {
 /// Retorna o resumo dos últimos 6 meses para exibição em gráfico.
 @riverpod
 Future<List<MonthlySummary>> monthlySummaryList(Ref ref) async {
-  final now = DateTime.now();
+  final startDay = ref.watch(monthStartDayProvider);
+  final current = FinancialPeriod.current(startDay);
   final repo = ref.watch(transactionRepositoryProvider);
   final summaries = <MonthlySummary>[];
 
   for (var i = 5; i >= 0; i--) {
-    final month = DateTime(now.year, now.month - i);
-    final start = DateTime(month.year, month.month);
-    final end = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
+    final month = DateTime(current.year, current.month - i);
+    final (start, end) = FinancialPeriod.range(month, startDay);
 
     final incomeResult =
         await repo.getTotalIncome(startDate: start, endDate: end);
@@ -206,7 +207,7 @@ class TransactionFilterNotifier extends _$TransactionFilterNotifier {
 /// Stream de transações com filtros dinâmicos aplicados.
 @riverpod
 Stream<List<Transaction>> watchFilteredTransactions(Ref ref) {
-  final filterState = ref.watch(transactionFilterNotifierProvider);
+  final filterState = ref.watch(transactionFilterProvider);
   return ref
       .watch(transactionRepositoryProvider)
       .watchTransactions(filter: filterState.toFilter());

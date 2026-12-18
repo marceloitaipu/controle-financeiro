@@ -1,6 +1,6 @@
 // lib/core/theme/app_radius.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tokens de BorderRadius do design system.
 ///

@@ -1,6 +1,6 @@
 // lib/features/categories/presentation/pages/categories_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
@@ -302,7 +302,7 @@ class _CategoryTile extends ConsumerWidget {
 
     if (confirmed == true && context.mounted) {
       final success = await ref
-          .read(categoryNotifierProvider.notifier)
+          .read(categoryProvider.notifier)
           .deleteCategory(category.id);
       if (!success && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -1,17 +1,18 @@
 // lib/features/settings/presentation/pages/export_page.dart
 // ignore_for_file: use_build_context_synchronously
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/export_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../transactions/domain/repositories/transaction_repository.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 
 /// Tela de exportação de dados financeiros.
 ///
@@ -34,9 +35,11 @@ class _ExportPageState extends ConsumerState<ExportPage> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _start = DateTime(now.year, now.month, 1);
-    _end = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+    final startDay = ref.read(monthStartDayProvider);
+    final (start, end) =
+        FinancialPeriod.range(FinancialPeriod.current(startDay), startDay);
+    _start = start;
+    _end = end;
   }
 
   // ── Ações ──────────────────────────────────────────────────────────────────
@@ -71,19 +74,23 @@ class _ExportPageState extends ConsumerState<ExportPage> {
   }
 
   void _setThisMonth() {
-    final now = DateTime.now();
+    final startDay = ref.read(monthStartDayProvider);
     setState(() {
-      _start = DateTime(now.year, now.month, 1);
-      _end = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+      final (start, end) =
+          FinancialPeriod.range(FinancialPeriod.current(startDay), startDay);
+      _start = start;
+      _end = end;
     });
   }
 
   void _setLastMonth() {
-    final now = DateTime.now();
-    final lastMonth = DateTime(now.year, now.month - 1);
+    final startDay = ref.read(monthStartDayProvider);
+    final current = FinancialPeriod.current(startDay);
     setState(() {
-      _start = DateTime(lastMonth.year, lastMonth.month, 1);
-      _end = DateTime(lastMonth.year, lastMonth.month + 1, 0, 23, 59, 59);
+      final (start, end) = FinancialPeriod.range(
+          DateTime(current.year, current.month - 1), startDay);
+      _start = start;
+      _end = end;
     });
   }
 
@@ -127,8 +134,6 @@ class _ExportPageState extends ConsumerState<ExportPage> {
           end: _end,
         );
       }
-
-      AnalyticsService.instance._safeLogExport(format.name);
 
       if (mounted) {
         AppSnackBar.success(context, 'Exportação concluída!');
@@ -193,7 +198,8 @@ class _ExportPageState extends ConsumerState<ExportPage> {
                     vertical: AppSpacing.md,
                   ),
                   decoration: BoxDecoration(
-                    border: Border.all(color: cs.outline.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: cs.outline.withValues(alpha: 0.3)),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -286,8 +292,7 @@ class _ExportPageState extends ConsumerState<ExportPage> {
           ),
 
           // ── Overlay de loading ─────────────────────────────────────────────
-          if (_isLoading)
-            const _LoadingOverlay(),
+          if (_isLoading) const _LoadingOverlay(),
         ],
       ),
     );
@@ -365,9 +370,8 @@ class _ExportButton extends StatelessWidget {
             vertical: AppSpacing.md,
           ),
           decoration: BoxDecoration(
-            border: filled
-                ? null
-                : Border.all(color: color.withValues(alpha: 0.4)),
+            border:
+                filled ? null : Border.all(color: color.withValues(alpha: 0.4)),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -453,13 +457,5 @@ class _LoadingOverlay extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-// ── Extensão interna para Analytics ─────────────────────────────────────────
-
-extension _AnalyticsExport on AnalyticsService {
-  void _safeLogExport(String format) {
-    logScreenView(screenName: 'export_$format');
   }
 }

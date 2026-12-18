@@ -1,6 +1,5 @@
 // lib/features/credit_cards/presentation/providers/credit_card_providers.dart
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../shared/providers/firebase_providers.dart';
@@ -263,7 +262,7 @@ class PayInvoiceNotifier extends _$PayInvoiceNotifier {
         paymentTransactionId: createdTx.id,
       );
 
-      return payResult.fold(
+      return payResult.fold<bool>(
         (f) {
           state = AsyncError(f.message, StackTrace.current);
           return false;

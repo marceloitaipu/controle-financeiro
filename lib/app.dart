@@ -1,8 +1,10 @@
 // lib/app.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/constants/app_constants.dart';
@@ -15,14 +17,14 @@ import 'shared/providers/theme_provider.dart';
 /// Responsabilidades:
 /// - Monta o [MaterialApp.router] com tema, roteador e localização.
 /// - Consome [appRouterProvider] (keepAlive, nunca recriado).
-/// - Consome [themeModeNotifierProvider] para tema claro/escuro/sistema.
+/// - Consome [themeModeProvider] para tema claro/escuro/sistema.
 class App extends ConsumerWidget {
   const App({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    final themeMode = ref.watch(themeModeNotifierProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     // Determina se está em dark mode de fato (considera system theme).
     final platformBrightness =

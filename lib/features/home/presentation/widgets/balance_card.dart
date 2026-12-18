@@ -1,6 +1,6 @@
 // lib/features/home/presentation/widgets/balance_card.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -21,7 +21,7 @@ class BalanceCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final accountsAsync = ref.watch(watchAccountsProvider);
     final totalBalance = ref.watch(totalBalanceProvider);
-    final isVisible = ref.watch(balanceVisibilityNotifierProvider);
+    final isVisible = ref.watch(balanceVisibilityProvider);
 
     return Container(
       width: double.infinity,
@@ -60,7 +60,7 @@ class BalanceCard extends ConsumerWidget {
               ),
               GestureDetector(
                 onTap: () => ref
-                    .read(balanceVisibilityNotifierProvider.notifier)
+                    .read(balanceVisibilityProvider.notifier)
                     .toggle(),
                 child: Icon(
                   isVisible

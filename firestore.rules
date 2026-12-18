@@ -8,6 +8,7 @@
 //   users/{userId}/transactions/{transactionId}     — transações
 //   users/{userId}/budgets/{budgetId}               — orçamentos
 //   users/{userId}/goals/{goalId}                   — metas
+//   users/{userId}/fixed_bills/{billId}             — contas fixas
 //   users/{userId}/credit_cards/{cardId}            — cartões de crédito
 //   users/{userId}/credit_cards/{cardId}/invoices/{invoiceId} — faturas
 //   users/{userId}/settings/{settingId}             — preferências do usuário
@@ -124,6 +125,16 @@ service cloud.firestore {
             && request.resource.data.targetAmount > 0;
         allow update: if isOwner(userId)
             && strLen('name', 128);
+      }
+
+      // ── Contas fixas ──────────────────────────────────────────────────
+      match /fixed_bills/{billId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+            && hasField('name')
+            && strLen('name', 128)
+            && request.resource.data.expectedAmount is int
+            && request.resource.data.expectedAmount >= 0;
       }
 
       // ── Cartões de crédito ────────────────────────────────────────────

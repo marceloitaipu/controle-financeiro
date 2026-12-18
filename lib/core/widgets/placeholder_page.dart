@@ -1,6 +1,6 @@
 // lib/core/widgets/placeholder_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 /// Página placeholder usada nas features que ainda não foram implementadas.

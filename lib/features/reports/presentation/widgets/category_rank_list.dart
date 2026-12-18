@@ -1,11 +1,12 @@
 // lib/features/reports/presentation/widgets/category_rank_list.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../providers/report_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 /// Lista ranqueada de despesas por categoria com barra de progresso.
 class CategoryRankList extends StatelessWidget {
@@ -71,10 +72,7 @@ class _CategoryRow extends StatelessWidget {
               borderRadius: AppRadius.inputRadius,
             ),
             child: Icon(
-              IconData(
-                item.iconCodePoint,
-                fontFamily: item.iconFontFamily,
-              ),
+              IconRegistry.fromCodePoint(item.iconCodePoint),
               color: color,
               size: 20,
             ),

@@ -1,7 +1,6 @@
 // lib/features/notifications/presentation/providers/notification_scheduler_provider.dart
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/services/local_notification_service.dart';
@@ -11,7 +10,7 @@ part 'notification_scheduler_provider.g.dart';
 
 /// Agendador reativo de notificações locais.
 ///
-/// Observa [notificationPreferencesNotifierProvider] e reagenda ou cancela
+/// Observa [notificationPreferencesProvider] e reagenda ou cancela
 /// os alertas de lembrete diário e relatório semanal sempre que as
 /// preferências forem alteradas.
 ///
@@ -22,7 +21,7 @@ Future<void> notificationScheduler(Ref ref) async {
   // flutter_local_notifications não suporta web
   if (kIsWeb) return;
 
-  final prefs = ref.watch(notificationPreferencesNotifierProvider);
+  final prefs = ref.watch(notificationPreferencesProvider);
   final service = LocalNotificationService.instance;
 
   if (prefs.dailyReminder) {

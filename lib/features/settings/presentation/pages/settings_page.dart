@@ -2,7 +2,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,7 +13,9 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_dialog.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/utils/financial_period.dart';
 import '../../../../shared/providers/currency_provider.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 import '../../../../shared/providers/theme_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
@@ -23,11 +25,12 @@ class SettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeNotifierProvider);
-    final currency = ref.watch(currencyNotifierProvider);
-    final isLoading = ref.watch(authNotifierProvider).isLoading;
+    final themeMode = ref.watch(themeModeProvider);
+    final currency = ref.watch(currencyProvider);
+    final startDay = ref.watch(monthStartDayProvider);
+    final isLoading = ref.watch(authProvider).isLoading;
 
-    ref.listen<AsyncValue<void>>(authNotifierProvider, (_, next) {
+    ref.listen<AsyncValue<void>>(authProvider, (_, next) {
       next.whenOrNull(
         error: (e, _) => AppSnackBar.error(context, 'Erro ao sair da conta.'),
       );
@@ -58,6 +61,15 @@ class SettingsPage extends ConsumerWidget {
             subtitle: '${currency.name} (${currency.symbol})',
             onTap: () => _showCurrencyPicker(context, ref, currency),
           ),
+          _SettingsTile(
+            icon: Icons.event_repeat_rounded,
+            iconColor: AppColors.info,
+            title: 'Início do mês',
+            subtitle: startDay == 1
+                ? 'Dia 1 (mês de calendário)'
+                : 'Dia $startDay (ex.: ${FinancialPeriod.rangeLabel(DateTime(2027, 1), startDay)})',
+            onTap: () => _showStartDayPicker(context, ref, startDay),
+          ),
 
           const _SectionLabel('Notificações'),
           _SettingsTile(
@@ -84,6 +96,13 @@ class SettingsPage extends ConsumerWidget {
             title: 'Exportar dados',
             subtitle: 'CSV ou PDF do período selecionado',
             onTap: () => context.push(AppRoutes.export),
+          ),
+          _SettingsTile(
+            icon: Icons.upload_file_outlined,
+            iconColor: AppColors.info,
+            title: 'Importar planilha',
+            subtitle: 'Contas e lançamentos de um arquivo .xlsx',
+            onTap: () => context.push(AppRoutes.importSpreadsheet),
           ),
 
           const _SectionLabel('Conta'),
@@ -159,12 +178,66 @@ class SettingsPage extends ConsumerWidget {
                 selected: mode == current,
                 onTap: () {
                   ref
-                      .read(themeModeNotifierProvider.notifier)
+                      .read(themeModeProvider.notifier)
                       .setThemeMode(mode);
                   Navigator.of(ctx).pop();
                 },
               ),
             const SizedBox(height: AppSpacing.sm),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showStartDayPicker(BuildContext context, WidgetRef ref, int current) {
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
+              child: Text(
+                'Início do mês',
+                style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Text(
+                'Dia em que o mês financeiro começa, como o dia do salário. '
+                'Com 25, o mês de janeiro vai de 25/12 a 24/01.',
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (var day = 1; day <= FinancialPeriod.maxStartDay; day++)
+                    ChoiceChip(
+                      label: Text('$day'),
+                      selected: day == current,
+                      onSelected: (_) {
+                        ref.read(monthStartDayProvider.notifier).setDay(day);
+                        Navigator.of(ctx).pop();
+                      },
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
           ],
         ),
       ),
@@ -207,7 +280,7 @@ class SettingsPage extends ConsumerWidget {
                 selected: option == current,
                 onTap: () {
                   ref
-                      .read(currencyNotifierProvider.notifier)
+                      .read(currencyProvider.notifier)
                       .setCurrency(option);
                   Navigator.of(ctx).pop();
                 },
@@ -229,7 +302,7 @@ class SettingsPage extends ConsumerWidget {
       icon: Icons.logout_rounded,
     );
     if (confirmed == true && context.mounted) {
-      await ref.read(authNotifierProvider.notifier).signOut();
+      await ref.read(authProvider.notifier).signOut();
     }
   }
 

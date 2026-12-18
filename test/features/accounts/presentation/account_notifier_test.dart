@@ -45,7 +45,8 @@ void main() {
   setUp(() {
     mockRepo = MockAccountRepository();
     // watchAccounts é usado por outros providers derivados
-    when(() => mockRepo.watchAccounts()).thenAnswer((_) => const Stream.empty());
+    when(() => mockRepo.watchAccounts())
+        .thenAnswer((_) => const Stream.empty());
   });
 
   // ── build ─────────────────────────────────────────────────────────────────
@@ -55,7 +56,7 @@ void main() {
       addTearDown(container.dispose);
 
       expect(
-        container.read(accountNotifierProvider),
+        container.read(accountProvider),
         const AsyncData<void>(null),
       );
     });
@@ -63,7 +64,8 @@ void main() {
 
   // ── createAccount ─────────────────────────────────────────────────────────
   group('AccountNotifier.createAccount', () {
-    test('retorna true e estado → AsyncData(null) em caso de sucesso', () async {
+    test('retorna true e estado → AsyncData(null) em caso de sucesso',
+        () async {
       final container = makeContainer(mockRepo);
       addTearDown(container.dispose);
       final account = makeAccount();
@@ -71,12 +73,11 @@ void main() {
       when(() => mockRepo.createAccount(account))
           .thenAnswer((_) async => Right(account));
 
-      final result = await container
-          .read(accountNotifierProvider.notifier)
-          .createAccount(account);
+      final result =
+          await container.read(accountProvider.notifier).createAccount(account);
 
       expect(result, isTrue);
-      expect(container.read(accountNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(accountProvider), const AsyncData<void>(null));
     });
 
     test('retorna false e estado → AsyncError em caso de falha', () async {
@@ -88,13 +89,12 @@ void main() {
         (_) async => const Left(ConflictFailure('nome já existe')),
       );
 
-      final result = await container
-          .read(accountNotifierProvider.notifier)
-          .createAccount(account);
+      final result =
+          await container.read(accountProvider.notifier).createAccount(account);
 
       expect(result, isFalse);
       expect(
-        container.read(accountNotifierProvider),
+        container.read(accountProvider),
         isA<AsyncError<void>>(),
       );
     });
@@ -109,19 +109,17 @@ void main() {
         (_) async => const Left(ConflictFailure(msg)),
       );
 
-      await container
-          .read(accountNotifierProvider.notifier)
-          .createAccount(account);
+      await container.read(accountProvider.notifier).createAccount(account);
 
-      final stateError =
-          container.read(accountNotifierProvider) as AsyncError<void>;
+      final stateError = container.read(accountProvider) as AsyncError<void>;
       expect(stateError.error, msg);
     });
   });
 
   // ── updateAccount ─────────────────────────────────────────────────────────
   group('AccountNotifier.updateAccount', () {
-    test('retorna true e estado → AsyncData(null) em caso de sucesso', () async {
+    test('retorna true e estado → AsyncData(null) em caso de sucesso',
+        () async {
       final container = makeContainer(mockRepo);
       addTearDown(container.dispose);
       final account = makeAccount();
@@ -129,12 +127,11 @@ void main() {
       when(() => mockRepo.updateAccount(account))
           .thenAnswer((_) async => Right(account));
 
-      final result = await container
-          .read(accountNotifierProvider.notifier)
-          .updateAccount(account);
+      final result =
+          await container.read(accountProvider.notifier).updateAccount(account);
 
       expect(result, isTrue);
-      expect(container.read(accountNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(accountProvider), const AsyncData<void>(null));
     });
 
     test('retorna false em caso de falha', () async {
@@ -146,9 +143,8 @@ void main() {
         (_) async => const Left(NotFoundFailure('conta não encontrada')),
       );
 
-      final result = await container
-          .read(accountNotifierProvider.notifier)
-          .updateAccount(account);
+      final result =
+          await container.read(accountProvider.notifier).updateAccount(account);
 
       expect(result, isFalse);
     });
@@ -156,19 +152,19 @@ void main() {
 
   // ── deleteAccount ─────────────────────────────────────────────────────────
   group('AccountNotifier.deleteAccount', () {
-    test('retorna true e estado → AsyncData(null) em caso de sucesso', () async {
+    test('retorna true e estado → AsyncData(null) em caso de sucesso',
+        () async {
       final container = makeContainer(mockRepo);
       addTearDown(container.dispose);
 
       when(() => mockRepo.deleteAccount('acc-1'))
           .thenAnswer((_) async => const Right(null));
 
-      final result = await container
-          .read(accountNotifierProvider.notifier)
-          .deleteAccount('acc-1');
+      final result =
+          await container.read(accountProvider.notifier).deleteAccount('acc-1');
 
       expect(result, isTrue);
-      expect(container.read(accountNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(accountProvider), const AsyncData<void>(null));
     });
 
     test('retorna false e estado → AsyncError em caso de falha', () async {
@@ -180,12 +176,12 @@ void main() {
       );
 
       final result = await container
-          .read(accountNotifierProvider.notifier)
+          .read(accountProvider.notifier)
           .deleteAccount('acc-99');
 
       expect(result, isFalse);
       expect(
-        container.read(accountNotifierProvider),
+        container.read(accountProvider),
         isA<AsyncError<void>>(),
       );
     });
@@ -201,8 +197,7 @@ void main() {
       when(() => mockRepo.getAccountById('acc-1'))
           .thenAnswer((_) async => Right(account));
 
-      final result =
-          await container.read(accountByIdProvider('acc-1').future);
+      final result = await container.read(accountByIdProvider('acc-1').future);
 
       expect(result, account);
     });
@@ -215,8 +210,7 @@ void main() {
         (_) async => const Left(NotFoundFailure('não existe')),
       );
 
-      final result =
-          await container.read(accountByIdProvider('xxx').future);
+      final result = await container.read(accountByIdProvider('xxx').future);
 
       expect(result, isNull);
     });

@@ -1,12 +1,13 @@
 // lib/features/reports/presentation/widgets/report_pie_chart.dart
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../providers/report_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 /// Gráfico de pizza com as despesas por categoria.
 class ReportPieChart extends StatefulWidget {
@@ -36,7 +37,7 @@ class _ReportPieChartState extends State<ReportPieChart> {
               categoryId: '_outros',
               categoryName: 'Outros',
               colorHex: '#78909C',
-              iconCodePoint: 0xe532,
+              iconCodePoint: IconRegistry.fallback.codePoint,
               iconFontFamily: 'MaterialIcons',
               total: widget.data
                   .skip(7)

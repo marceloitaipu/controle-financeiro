@@ -41,7 +41,7 @@ void main() {
       addTearDown(container.dispose);
 
       expect(
-        container.read(authNotifierProvider),
+        container.read(authProvider),
         const AsyncData<void>(null),
       );
     });
@@ -58,12 +58,12 @@ void main() {
             password: '123',
           )).thenAnswer((_) async => Right(makeUser()));
 
-      await container.read(authNotifierProvider.notifier).signInWithEmailAndPassword(
+      await container.read(authProvider.notifier).signInWithEmailAndPassword(
             email: 'a@b.com',
             password: '123',
           );
 
-      expect(container.read(authNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(authProvider), const AsyncData<void>(null));
     });
 
     test('estado → AsyncError(AuthFailure) em caso de falha', () async {
@@ -75,13 +75,13 @@ void main() {
             password: any(named: 'password'),
           )).thenAnswer((_) async => const Left(AuthFailure('inválido')));
 
-      await container.read(authNotifierProvider.notifier).signInWithEmailAndPassword(
+      await container.read(authProvider.notifier).signInWithEmailAndPassword(
             email: 'wrong@b.com',
             password: 'bad',
           );
 
       expect(
-        container.read(authNotifierProvider),
+        container.read(authProvider),
         isA<AsyncError<void>>()
             .having((e) => e.error, 'error', isA<AuthFailure>()),
       );
@@ -101,14 +101,14 @@ void main() {
           )).thenAnswer((_) async => Right(makeUser()));
 
       await container
-          .read(authNotifierProvider.notifier)
+          .read(authProvider.notifier)
           .createUserWithEmailAndPassword(
             email: 'novo@b.com',
             password: '123456',
             displayName: 'Novo',
           );
 
-      expect(container.read(authNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(authProvider), const AsyncData<void>(null));
     });
 
     test('estado → AsyncError para ConflictFailure', () async {
@@ -116,13 +116,14 @@ void main() {
       addTearDown(container.dispose);
 
       when(() => mockRepo.createUserWithEmailAndPassword(
-            email: any(named: 'email'),
-            password: any(named: 'password'),
-            displayName: any(named: 'displayName'),
-          )).thenAnswer((_) async => const Left(ConflictFailure('email em uso')));
+                email: any(named: 'email'),
+                password: any(named: 'password'),
+                displayName: any(named: 'displayName'),
+              ))
+          .thenAnswer((_) async => const Left(ConflictFailure('email em uso')));
 
       await container
-          .read(authNotifierProvider.notifier)
+          .read(authProvider.notifier)
           .createUserWithEmailAndPassword(
             email: 'exists@b.com',
             password: '123',
@@ -130,7 +131,7 @@ void main() {
           );
 
       expect(
-        container.read(authNotifierProvider),
+        container.read(authProvider),
         isA<AsyncError<void>>()
             .having((e) => e.error, 'error', isA<ConflictFailure>()),
       );
@@ -146,9 +147,9 @@ void main() {
       when(() => mockRepo.signInWithGoogle())
           .thenAnswer((_) async => Right(makeUser()));
 
-      await container.read(authNotifierProvider.notifier).signInWithGoogle();
+      await container.read(authProvider.notifier).signInWithGoogle();
 
-      expect(container.read(authNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(authProvider), const AsyncData<void>(null));
     });
 
     test('CancelledFailure → AsyncData(null) — silencioso', () async {
@@ -158,10 +159,10 @@ void main() {
       when(() => mockRepo.signInWithGoogle())
           .thenAnswer((_) async => const Left(CancelledFailure()));
 
-      await container.read(authNotifierProvider.notifier).signInWithGoogle();
+      await container.read(authProvider.notifier).signInWithGoogle();
 
       // Cancelamento não deve gerar AsyncError
-      expect(container.read(authNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(authProvider), const AsyncData<void>(null));
     });
 
     test('NetworkFailure → AsyncError (não silencioso)', () async {
@@ -171,10 +172,10 @@ void main() {
       when(() => mockRepo.signInWithGoogle())
           .thenAnswer((_) async => const Left(NetworkFailure()));
 
-      await container.read(authNotifierProvider.notifier).signInWithGoogle();
+      await container.read(authProvider.notifier).signInWithGoogle();
 
       expect(
-        container.read(authNotifierProvider),
+        container.read(authProvider),
         isA<AsyncError<void>>()
             .having((e) => e.error, 'error', isA<NetworkFailure>()),
       );
@@ -187,12 +188,11 @@ void main() {
       final container = makeContainer(mockRepo);
       addTearDown(container.dispose);
 
-      when(() => mockRepo.signOut())
-          .thenAnswer((_) async => const Right(null));
+      when(() => mockRepo.signOut()).thenAnswer((_) async => const Right(null));
 
-      await container.read(authNotifierProvider.notifier).signOut();
+      await container.read(authProvider.notifier).signOut();
 
-      expect(container.read(authNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(authProvider), const AsyncData<void>(null));
     });
 
     test('estado → AsyncError em caso de falha', () async {
@@ -203,10 +203,10 @@ void main() {
         (_) async => const Left(UnexpectedFailure()),
       );
 
-      await container.read(authNotifierProvider.notifier).signOut();
+      await container.read(authProvider.notifier).signOut();
 
       expect(
-        container.read(authNotifierProvider),
+        container.read(authProvider),
         isA<AsyncError<void>>(),
       );
     });
@@ -222,10 +222,10 @@ void main() {
           .thenAnswer((_) async => const Right(null));
 
       await container
-          .read(authNotifierProvider.notifier)
+          .read(authProvider.notifier)
           .sendPasswordResetEmail(email: 'x@b.com');
 
-      expect(container.read(authNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(authProvider), const AsyncData<void>(null));
     });
   });
 
@@ -239,12 +239,12 @@ void main() {
       when(() => mockRepo.signOut()).thenAnswer(
         (_) async => const Left(UnexpectedFailure()),
       );
-      await container.read(authNotifierProvider.notifier).signOut();
-      expect(container.read(authNotifierProvider), isA<AsyncError<void>>());
+      await container.read(authProvider.notifier).signOut();
+      expect(container.read(authProvider), isA<AsyncError<void>>());
 
       // Agora reseta
-      container.read(authNotifierProvider.notifier).resetState();
-      expect(container.read(authNotifierProvider), const AsyncData<void>(null));
+      container.read(authProvider.notifier).resetState();
+      expect(container.read(authProvider), const AsyncData<void>(null));
     });
   });
 }

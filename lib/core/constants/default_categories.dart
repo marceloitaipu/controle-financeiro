@@ -1,6 +1,6 @@
 // lib/core/constants/default_categories.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/categories/domain/entities/category.dart';
 
@@ -100,6 +100,24 @@ abstract final class DefaultCategories {
       type: CategoryType.expense,
       colorHex: '#00838F',
       icon: Icons.subscriptions_rounded,
+    ),
+    (
+      name: 'Telefone',
+      type: CategoryType.expense,
+      colorHex: '#3949AB',
+      icon: Icons.smartphone_rounded,
+    ),
+    (
+      name: 'Dívidas',
+      type: CategoryType.expense,
+      colorHex: '#C62828',
+      icon: Icons.payments_rounded,
+    ),
+    (
+      name: 'Família',
+      type: CategoryType.expense,
+      colorHex: '#8E24AA',
+      icon: Icons.family_restroom_rounded,
     ),
     (
       name: 'Outros (saída)',

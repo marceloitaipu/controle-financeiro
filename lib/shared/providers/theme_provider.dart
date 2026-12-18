@@ -1,6 +1,6 @@
 // lib/shared/providers/theme_provider.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -13,9 +13,9 @@ part 'theme_provider.g.dart';
 /// Persiste a preferência em [SharedPreferences] sob [AppConstants.kThemeModeKey].
 /// keepAlive: true garante que o estado do tema nunca seja descartado.
 ///
-/// Leitura: ref.watch(themeModeNotifierProvider)
-/// Escrita:  ref.read(themeModeNotifierProvider.notifier).setThemeMode(ThemeMode.dark)
-/// Toggle:   ref.read(themeModeNotifierProvider.notifier).toggleTheme()
+/// Leitura: ref.watch(themeModeProvider)
+/// Escrita:  ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark)
+/// Toggle:   ref.read(themeModeProvider.notifier).toggleTheme()
 @Riverpod(keepAlive: true)
 class ThemeModeNotifier extends _$ThemeModeNotifier {
   @override

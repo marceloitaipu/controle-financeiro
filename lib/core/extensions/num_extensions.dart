@@ -1,6 +1,6 @@
 // lib/core/extensions/num_extensions.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Extensions em [num] (int e double) para uso em UI.
 ///

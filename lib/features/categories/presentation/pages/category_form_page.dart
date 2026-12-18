@@ -1,6 +1,6 @@
 // lib/features/categories/presentation/pages/category_form_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +11,7 @@ import '../../../../shared/providers/firebase_providers.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/category.dart';
 import '../providers/category_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 // ── Paleta de cores ────────────────────────────────────────────────────────────
 
@@ -113,7 +114,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
         c?.type ?? widget.initialType ?? CategoryType.expense;
     _selectedColorHex = c?.colorHex ?? _kColorPalette.first;
     _selectedIcon = c != null
-        ? IconData(c.iconCodePoint, fontFamily: c.iconFontFamily)
+        ? IconRegistry.fromCodePoint(c.iconCodePoint)
         : _kIconOptions.first.icon;
   }
 
@@ -142,7 +143,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
       updatedAt: _isEditMode ? now : null,
     );
 
-    final notifier = ref.read(categoryNotifierProvider.notifier);
+    final notifier = ref.read(categoryProvider.notifier);
     final success = _isEditMode
         ? await notifier.updateCategory(category)
         : await notifier.createCategory(category);
@@ -150,7 +151,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
     if (success && mounted) {
       context.pop();
     } else if (mounted) {
-      final error = ref.read(categoryNotifierProvider).asError?.error;
+      final error = ref.read(categoryProvider).asError?.error;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -163,7 +164,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
   @override
   Widget build(BuildContext context) {
     final isLoading =
-        ref.watch(categoryNotifierProvider).isLoading;
+        ref.watch(categoryProvider).isLoading;
 
     return Scaffold(
       appBar: AppBar(

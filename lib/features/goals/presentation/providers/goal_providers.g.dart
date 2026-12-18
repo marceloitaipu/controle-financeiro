@@ -6,256 +6,258 @@ part of 'goal_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(goalRemoteDataSource)
+final goalRemoteDataSourceProvider = GoalRemoteDataSourceProvider._();
+
+final class GoalRemoteDataSourceProvider extends $FunctionalProvider<
+    GoalRemoteDataSource,
+    GoalRemoteDataSource,
+    GoalRemoteDataSource> with $Provider<GoalRemoteDataSource> {
+  GoalRemoteDataSourceProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'goalRemoteDataSourceProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$goalRemoteDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<GoalRemoteDataSource> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GoalRemoteDataSource create(Ref ref) {
+    return goalRemoteDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GoalRemoteDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GoalRemoteDataSource>(value),
+    );
+  }
+}
+
 String _$goalRemoteDataSourceHash() =>
     r'1158c1e76096fa6541d765b14cc380f8da86d2b8';
 
-/// See also [goalRemoteDataSource].
-@ProviderFor(goalRemoteDataSource)
-final goalRemoteDataSourceProvider = Provider<GoalRemoteDataSource>.internal(
-  goalRemoteDataSource,
-  name: r'goalRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$goalRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef GoalRemoteDataSourceRef = ProviderRef<GoalRemoteDataSource>;
-String _$goalRepositoryHash() => r'fcf7fde91fbaf20113f88a2fa8dd26e0de88ebd2';
-
-/// See also [goalRepository].
 @ProviderFor(goalRepository)
-final goalRepositoryProvider = Provider<GoalRepository>.internal(
-  goalRepository,
-  name: r'goalRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$goalRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final goalRepositoryProvider = GoalRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef GoalRepositoryRef = ProviderRef<GoalRepository>;
-String _$watchGoalsHash() => r'dae06d1b8b8acba69f01b04abddeec95a1edcc3b';
-
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
-
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
-  }
-
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
-  }
-}
-
-/// Stream de metas com filtro opcional por status.
-///
-/// Uso:
-/// ```dart
-/// ref.watch(watchGoalsProvider(null))                 // todas
-/// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
-/// ```
-///
-/// Copied from [watchGoals].
-@ProviderFor(watchGoals)
-const watchGoalsProvider = WatchGoalsFamily();
-
-/// Stream de metas com filtro opcional por status.
-///
-/// Uso:
-/// ```dart
-/// ref.watch(watchGoalsProvider(null))                 // todas
-/// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
-/// ```
-///
-/// Copied from [watchGoals].
-class WatchGoalsFamily extends Family<AsyncValue<List<Goal>>> {
-  /// Stream de metas com filtro opcional por status.
-  ///
-  /// Uso:
-  /// ```dart
-  /// ref.watch(watchGoalsProvider(null))                 // todas
-  /// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
-  /// ```
-  ///
-  /// Copied from [watchGoals].
-  const WatchGoalsFamily();
-
-  /// Stream de metas com filtro opcional por status.
-  ///
-  /// Uso:
-  /// ```dart
-  /// ref.watch(watchGoalsProvider(null))                 // todas
-  /// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
-  /// ```
-  ///
-  /// Copied from [watchGoals].
-  WatchGoalsProvider call(
-    GoalStatus? status,
-  ) {
-    return WatchGoalsProvider(
-      status,
-    );
-  }
-
-  @override
-  WatchGoalsProvider getProviderOverride(
-    covariant WatchGoalsProvider provider,
-  ) {
-    return call(
-      provider.status,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'watchGoalsProvider';
-}
-
-/// Stream de metas com filtro opcional por status.
-///
-/// Uso:
-/// ```dart
-/// ref.watch(watchGoalsProvider(null))                 // todas
-/// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
-/// ```
-///
-/// Copied from [watchGoals].
-class WatchGoalsProvider extends AutoDisposeStreamProvider<List<Goal>> {
-  /// Stream de metas com filtro opcional por status.
-  ///
-  /// Uso:
-  /// ```dart
-  /// ref.watch(watchGoalsProvider(null))                 // todas
-  /// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
-  /// ```
-  ///
-  /// Copied from [watchGoals].
-  WatchGoalsProvider(
-    GoalStatus? status,
-  ) : this._internal(
-          (ref) => watchGoals(
-            ref as WatchGoalsRef,
-            status,
-          ),
-          from: watchGoalsProvider,
-          name: r'watchGoalsProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$watchGoalsHash,
-          dependencies: WatchGoalsFamily._dependencies,
-          allTransitiveDependencies:
-              WatchGoalsFamily._allTransitiveDependencies,
-          status: status,
+final class GoalRepositoryProvider
+    extends $FunctionalProvider<GoalRepository, GoalRepository, GoalRepository>
+    with $Provider<GoalRepository> {
+  GoalRepositoryProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'goalRepositoryProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
         );
 
-  WatchGoalsProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.status,
-  }) : super.internal();
+  @override
+  String debugGetCreateSourceHash() => _$goalRepositoryHash();
 
-  final GoalStatus? status;
+  @$internal
+  @override
+  $ProviderElement<GoalRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  Override overrideWith(
-    Stream<List<Goal>> Function(WatchGoalsRef provider) create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: WatchGoalsProvider._internal(
-        (ref) => create(ref as WatchGoalsRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        status: status,
-      ),
-    );
+  GoalRepository create(Ref ref) {
+    return goalRepository(ref);
   }
 
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GoalRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GoalRepository>(value),
+    );
+  }
+}
+
+String _$goalRepositoryHash() => r'fcf7fde91fbaf20113f88a2fa8dd26e0de88ebd2';
+
+/// Stream de metas com filtro opcional por status.
+///
+/// Uso:
+/// ```dart
+/// ref.watch(watchGoalsProvider(null))                 // todas
+/// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
+/// ```
+
+@ProviderFor(watchGoals)
+final watchGoalsProvider = WatchGoalsFamily._();
+
+/// Stream de metas com filtro opcional por status.
+///
+/// Uso:
+/// ```dart
+/// ref.watch(watchGoalsProvider(null))                 // todas
+/// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
+/// ```
+
+final class WatchGoalsProvider extends $FunctionalProvider<
+        AsyncValue<List<Goal>>, List<Goal>, Stream<List<Goal>>>
+    with $FutureModifier<List<Goal>>, $StreamProvider<List<Goal>> {
+  /// Stream de metas com filtro opcional por status.
+  ///
+  /// Uso:
+  /// ```dart
+  /// ref.watch(watchGoalsProvider(null))                 // todas
+  /// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
+  /// ```
+  WatchGoalsProvider._(
+      {required WatchGoalsFamily super.from,
+      required GoalStatus? super.argument})
+      : super(
+          retry: null,
+          name: r'watchGoalsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
   @override
-  AutoDisposeStreamProviderElement<List<Goal>> createElement() {
-    return _WatchGoalsProviderElement(this);
+  String debugGetCreateSourceHash() => _$watchGoalsHash();
+
+  @override
+  String toString() {
+    return r'watchGoalsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Goal>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Goal>> create(Ref ref) {
+    final argument = this.argument as GoalStatus?;
+    return watchGoals(
+      ref,
+      argument,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is WatchGoalsProvider && other.status == status;
+    return other is WatchGoalsProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, status.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin WatchGoalsRef on AutoDisposeStreamProviderRef<List<Goal>> {
-  /// The parameter `status` of this provider.
-  GoalStatus? get status;
-}
+String _$watchGoalsHash() => r'dae06d1b8b8acba69f01b04abddeec95a1edcc3b';
 
-class _WatchGoalsProviderElement
-    extends AutoDisposeStreamProviderElement<List<Goal>> with WatchGoalsRef {
-  _WatchGoalsProviderElement(super.provider);
+/// Stream de metas com filtro opcional por status.
+///
+/// Uso:
+/// ```dart
+/// ref.watch(watchGoalsProvider(null))                 // todas
+/// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
+/// ```
+
+final class WatchGoalsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Goal>>, GoalStatus?> {
+  WatchGoalsFamily._()
+      : super(
+          retry: null,
+          name: r'watchGoalsProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Stream de metas com filtro opcional por status.
+  ///
+  /// Uso:
+  /// ```dart
+  /// ref.watch(watchGoalsProvider(null))                 // todas
+  /// ref.watch(watchGoalsProvider(GoalStatus.active))    // ativas
+  /// ```
+
+  WatchGoalsProvider call(
+    GoalStatus? status,
+  ) =>
+      WatchGoalsProvider._(argument: status, from: this);
 
   @override
-  GoalStatus? get status => (origin as WatchGoalsProvider).status;
+  String toString() => r'watchGoalsProvider';
 }
 
-String _$goalNotifierHash() => r'53fd206621411f01ff9f926bbe848fbc684190c6';
+/// Notifier responsável por criar, editar, remover e depositar nas metas.
+
+@ProviderFor(GoalNotifier)
+final goalProvider = GoalNotifierProvider._();
 
 /// Notifier responsável por criar, editar, remover e depositar nas metas.
-///
-/// Copied from [GoalNotifier].
-@ProviderFor(GoalNotifier)
-final goalNotifierProvider =
-    AutoDisposeNotifierProvider<GoalNotifier, AsyncValue<void>>.internal(
-  GoalNotifier.new,
-  name: r'goalNotifierProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$goalNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final class GoalNotifierProvider
+    extends $NotifierProvider<GoalNotifier, AsyncValue<void>> {
+  /// Notifier responsável por criar, editar, remover e depositar nas metas.
+  GoalNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'goalProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
 
-typedef _$GoalNotifier = AutoDisposeNotifier<AsyncValue<void>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+  @override
+  String debugGetCreateSourceHash() => _$goalNotifierHash();
+
+  @$internal
+  @override
+  GoalNotifier create() => GoalNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<void>>(value),
+    );
+  }
+}
+
+String _$goalNotifierHash() => r'f314438941fa2ff4af2e45cf092c5a732019dd35';
+
+/// Notifier responsável por criar, editar, remover e depositar nas metas.
+
+abstract class _$GoalNotifier extends $Notifier<AsyncValue<void>> {
+  AsyncValue<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}

@@ -1,6 +1,6 @@
 // lib/features/home/presentation/widgets/month_selector.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -15,8 +15,8 @@ class MonthSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(selectedMonthNotifierProvider.notifier);
-    final selectedMonth = ref.watch(selectedMonthNotifierProvider);
+    final notifier = ref.read(selectedMonthProvider.notifier);
+    final selectedMonth = ref.watch(selectedMonthProvider);
     final isCurrentMonth = notifier.isCurrentMonth;
 
     return Row(

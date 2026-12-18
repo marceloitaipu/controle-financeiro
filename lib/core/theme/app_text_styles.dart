@@ -1,28 +1,30 @@
 // lib/core/theme/app_text_styles.dart
 
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Estilos de texto reutilizáveis que complementam o TextTheme do Material 3.
 /// Use esses estilos para casos específicos não cobertos pelo tema.
 abstract final class AppTextStyles {
   // ── Família base ─────────────────────────────────────────────────────────
-  static TextStyle get _base => GoogleFonts.inter();
+  static TextStyle get _base => const TextStyle(fontFamily: 'Inter');
 
   // ── Valores monetários ────────────────────────────────────────────────────
-  static TextStyle get currencyLarge => GoogleFonts.inter(
+  static TextStyle get currencyLarge => TextStyle(
+        fontFamily: 'Inter',
         fontSize: 36,
         fontWeight: FontWeight.w700,
         letterSpacing: -1,
       );
 
-  static TextStyle get currencyMedium => GoogleFonts.inter(
+  static TextStyle get currencyMedium => TextStyle(
+        fontFamily: 'Inter',
         fontSize: 24,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.5,
       );
 
-  static TextStyle get currencySmall => GoogleFonts.inter(
+  static TextStyle get currencySmall => TextStyle(
+        fontFamily: 'Inter',
         fontSize: 16,
         fontWeight: FontWeight.w600,
       );
@@ -42,7 +44,8 @@ abstract final class AppTextStyles {
       );
 
   // ── Percentuais de progresso ──────────────────────────────────────────────
-  static TextStyle get percentLabel => GoogleFonts.inter(
+  static TextStyle get percentLabel => TextStyle(
+        fontFamily: 'Inter',
         fontSize: 13,
         fontWeight: FontWeight.w700,
       );
@@ -51,12 +54,5 @@ abstract final class AppTextStyles {
   static TextStyle get dateCompact => _base.copyWith(
         fontSize: 12,
         fontWeight: FontWeight.w400,
-      );
-
-  // ── Número de cartão / dígitos ────────────────────────────────────────────
-  static TextStyle get cardNumber => GoogleFonts.robotoMono(
-        fontSize: 15,
-        fontWeight: FontWeight.w500,
-        letterSpacing: 2,
       );
 }

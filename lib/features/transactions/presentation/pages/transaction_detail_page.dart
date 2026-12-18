@@ -1,6 +1,6 @@
 // lib/features/transactions/presentation/pages/transaction_detail_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -196,12 +196,6 @@ class _DetailContent extends ConsumerWidget {
             ),
           if (tx.categoryId != null)
             _CategoryTile(categoryId: tx.categoryId!),
-          if (tx.recurrence != RecurrenceType.none)
-            _InfoTile(
-              icon: Icons.repeat,
-              label: 'Recorrência',
-              value: _recurrenceLabel(tx.recurrence),
-            ),
           if (tx.notes != null && tx.notes!.isNotEmpty)
             _InfoTile(
               icon: Icons.notes_outlined,
@@ -239,14 +233,6 @@ class _DetailContent extends ConsumerWidget {
     );
   }
 
-  String _recurrenceLabel(RecurrenceType r) => switch (r) {
-        RecurrenceType.none => 'Sem recorrência',
-        RecurrenceType.daily => 'Diária',
-        RecurrenceType.weekly => 'Semanal',
-        RecurrenceType.monthly => 'Mensal',
-        RecurrenceType.yearly => 'Anual',
-      };
-
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -273,7 +259,7 @@ class _DetailContent extends ConsumerWidget {
 
     if (confirmed == true && context.mounted) {
       final success = await ref
-          .read(transactionNotifierProvider.notifier)
+          .read(transactionProvider.notifier)
           .deleteTransaction(transaction);
 
       if (success && context.mounted) {
@@ -346,7 +332,7 @@ class _AccountTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accountsAsync = ref.watch(watchAccountsProvider);
-    final account = accountsAsync.valueOrNull
+    final account = accountsAsync.value
         ?.where((a) => a.id == accountId)
         .firstOrNull;
 
@@ -368,8 +354,8 @@ class _CategoryTile extends ConsumerWidget {
     final income = ref.watch(watchCategoriesProvider(CategoryType.income));
 
     final all = [
-      ...?expense.valueOrNull,
-      ...?income.valueOrNull,
+      ...?expense.value,
+      ...?income.value,
     ];
     final cat = all.where((c) => c.id == categoryId).firstOrNull;
 

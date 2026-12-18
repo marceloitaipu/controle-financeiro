@@ -1,6 +1,6 @@
 // lib/features/settings/presentation/pages/security_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/failure.dart';
@@ -16,7 +16,7 @@ class SecurityPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen<AsyncValue<void>>(authNotifierProvider, (_, next) {
+    ref.listen<AsyncValue<void>>(authProvider, (_, next) {
       next.whenOrNull(
         error: (e, _) => AppSnackBar.error(
           context,
@@ -25,7 +25,7 @@ class SecurityPage extends ConsumerWidget {
       );
     });
 
-    final isLoading = ref.watch(authNotifierProvider).isLoading;
+    final isLoading = ref.watch(authProvider).isLoading;
     final user = ref.watch(currentUserProvider);
 
     return Scaffold(
@@ -100,9 +100,9 @@ class SecurityPage extends ConsumerWidget {
 
     if (confirmed == true && context.mounted) {
       await ref
-          .read(authNotifierProvider.notifier)
+          .read(authProvider.notifier)
           .sendPasswordResetEmail(email: email);
-      if (context.mounted && !ref.read(authNotifierProvider).hasError) {
+      if (context.mounted && !ref.read(authProvider).hasError) {
         AppSnackBar.success(
           context,
           'E-mail de redefinição enviado para $email.',
@@ -128,7 +128,7 @@ class SecurityPage extends ConsumerWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      await ref.read(authNotifierProvider.notifier).deleteAccount();
+      await ref.read(authProvider.notifier).deleteAccount();
       // GoRouter redirect cuidará da navegação após logout automático.
     }
   }

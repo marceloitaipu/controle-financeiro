@@ -17,6 +17,7 @@ abstract final class AppConstants {
 
   // ── Armazenamento local (chaves SharedPreferences) ──────────────────────
   static const String kThemeModeKey = 'theme_mode';
+  static const String kMonthStartDayKey = 'month_start_day';
   static const String kOnboardingDoneKey = 'onboarding_done';
   static const String kSelectedAccountIdKey = 'selected_account_id';
 

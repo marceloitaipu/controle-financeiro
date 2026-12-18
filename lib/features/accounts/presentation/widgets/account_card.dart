@@ -1,12 +1,13 @@
 // lib/features/accounts/presentation/widgets/account_card.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../domain/entities/account.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 /// Card de conta financeira — versão de lista (maior que o do carousel).
 ///
@@ -29,10 +30,7 @@ class AccountCard extends StatelessWidget {
     return Color(int.parse('FF$hex', radix: 16));
   }
 
-  IconData get _icon => IconData(
-        account.iconCodePoint,
-        fontFamily: account.iconFontFamily,
-      );
+  IconData get _icon => IconRegistry.fromCodePoint(account.iconCodePoint);
 
   @override
   Widget build(BuildContext context) {

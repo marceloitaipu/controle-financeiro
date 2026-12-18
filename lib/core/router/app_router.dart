@@ -1,8 +1,7 @@
-﻿// lib/core/router/app_router.dart
+// lib/core/router/app_router.dart
 
 import 'package:flutter/foundation.dart' hide Category;
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -28,6 +27,10 @@ import '../../features/credit_cards/presentation/pages/credit_card_detail_page.d
 import '../../features/credit_cards/presentation/pages/credit_card_form_page.dart';
 import '../../features/credit_cards/presentation/pages/credit_cards_page.dart';
 import '../../features/credit_cards/presentation/pages/invoice_page.dart';
+import '../../features/fixed_bills/domain/fixed_bill.dart';
+import '../../features/fixed_bills/presentation/pages/annual_summary_page.dart';
+import '../../features/fixed_bills/presentation/pages/fixed_bill_form_page.dart';
+import '../../features/fixed_bills/presentation/pages/fixed_bills_page.dart';
 import '../../features/goals/domain/entities/goal.dart';
 import '../../features/goals/presentation/pages/goal_detail_page.dart';
 import '../../features/goals/presentation/pages/goal_form_page.dart';
@@ -38,6 +41,7 @@ import '../../features/insights/presentation/pages/insights_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../features/reports/presentation/pages/reports_page.dart';
 import '../../features/settings/presentation/pages/export_page.dart';
+import '../../features/spreadsheet_import/presentation/import_spreadsheet_page.dart';
 import '../../features/settings/presentation/pages/profile_page.dart';
 import '../../features/settings/presentation/pages/security_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
@@ -45,7 +49,6 @@ import '../../features/transactions/domain/entities/transaction.dart';
 import '../../features/transactions/presentation/pages/transaction_detail_page.dart';
 import '../../features/transactions/presentation/pages/transaction_form_page.dart';
 import '../../features/transactions/presentation/pages/transactions_page.dart';
-import '../services/analytics_service.dart';
 import '../utils/app_logger.dart';
 import 'app_routes.dart';
 
@@ -73,7 +76,7 @@ GoRouter appRouter(Ref ref) {
   ref.listen<AsyncValue<OnboardingStatus?>>(
     onboardingStatusProvider,
     (_, next) {
-      final status = next.valueOrNull;
+      final status = next.value;
       authNotifier.updateOnboarding(status?.isCompleted);
     },
     fireImmediately: true,
@@ -89,10 +92,8 @@ GoRouter appRouter(Ref ref) {
     refreshListenable: authNotifier,
 
     // Observer de log só ativo em modo debug.
-    // FirebaseAnalyticsObserver ativo em produção.
     observers: [
       if (kDebugMode) _RouterObserver(),
-      if (!kDebugMode) AnalyticsService.instance.observer,
     ],
 
     redirect: (context, state) => authNotifier.redirect(state),
@@ -353,6 +354,35 @@ GoRouter appRouter(Ref ref) {
         ],
       ),
 
+      // ── Fixed bills ──────────────────────────────────────────────────────
+      GoRoute(
+        path: AppRoutes.fixedBills,
+        name: AppRoutes.fixedBillsName,
+        pageBuilder: (context, state) => _slideTransition(
+          state: state,
+          child: const FixedBillsPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.fixedBillNew,
+        name: AppRoutes.fixedBillNewName,
+        pageBuilder: (context, state) {
+          final extra = state.extra;
+          return _slideTransition(
+            state: state,
+            child: FixedBillFormPage(bill: extra is FixedBill ? extra : null),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.annualSummary,
+        name: AppRoutes.annualSummaryName,
+        pageBuilder: (context, state) => _slideTransition(
+          state: state,
+          child: const AnnualSummaryPage(),
+        ),
+      ),
+
       // ── Budgets ──────────────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.budgets,
@@ -431,6 +461,14 @@ GoRouter appRouter(Ref ref) {
           child: const ExportPage(),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.importSpreadsheet,
+        name: AppRoutes.importSpreadsheetName,
+        pageBuilder: (context, state) => _slideTransition(
+          state: state,
+          child: const ImportSpreadsheetPage(),
+        ),
+      ),
     ],
 
     errorBuilder: (context, state) => _RouterErrorPage(
@@ -455,7 +493,7 @@ class _RouterAuthNotifier extends ChangeNotifier {
   void update(AsyncValue<AppUser?> newState) {
     _authState = newState;
     // Ao fazer logout, resetar status de onboarding
-    if (newState.valueOrNull == null && !newState.isLoading) {
+    if (newState.value == null && !newState.isLoading) {
       _onboardingCompleted = null;
     }
     notifyListeners();
@@ -470,7 +508,7 @@ class _RouterAuthNotifier extends ChangeNotifier {
   /// e sempre que [notifyListeners] é acionado.
   String? redirect(GoRouterState state) {
     final isAuthLoading = _authState.isLoading;
-    final isAuthenticated = _authState.valueOrNull != null;
+    final isAuthenticated = _authState.value != null;
     final location = state.matchedLocation;
     final isOnAuthRoute = location.startsWith('/auth');
     final isOnSplash = location == AppRoutes.splash;

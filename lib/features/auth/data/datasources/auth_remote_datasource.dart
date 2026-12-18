@@ -48,6 +48,11 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final FirebaseFirestore firestore;
   final GoogleSignIn googleSignIn;
 
+  /// google_sign_in 7 exige uma chamada única a `initialize` antes do uso.
+  Future<void>? _googleInit;
+  Future<void> _ensureGoogleInitialized() =>
+      _googleInit ??= googleSignIn.initialize();
+
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   CollectionReference<Map<String, dynamic>> get _usersCollection =>
@@ -158,23 +163,36 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<AppUserModel> signInWithGoogle() async {
     try {
-      final googleUser = await googleSignIn.signIn();
-      if (googleUser == null) throw const CancelledException();
-
-      final googleAuth = await googleUser.authentication;
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      final userCredential =
-          await firebaseAuth.signInWithCredential(credential);
+      final UserCredential userCredential;
+      if (kIsWeb) {
+        // Na web o google_sign_in 7 não tem authenticate(); usa o popup
+        // do próprio Firebase Auth.
+        userCredential =
+            await firebaseAuth.signInWithPopup(GoogleAuthProvider());
+      } else {
+        await _ensureGoogleInitialized();
+        final googleUser = await googleSignIn.authenticate();
+        final credential = GoogleAuthProvider.credential(
+          idToken: googleUser.authentication.idToken,
+        );
+        userCredential = await firebaseAuth.signInWithCredential(credential);
+      }
       final model =
           AppUserModel.fromFirebaseUser(userCredential.user!);
       return await _upsertUserProfile(model);
     } on CancelledException {
       rethrow;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const CancelledException();
+      }
+      AppLogger.error('Erro no login com Google', e);
+      throw const UnexpectedException();
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'popup-closed-by-user' ||
+          e.code == 'cancelled-popup-request') {
+        throw const CancelledException();
+      }
       throw _mapFirebaseAuthException(e);
     } catch (e, st) {
       AppLogger.error('Erro no login com Google', e, st);
@@ -197,10 +215,16 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> signOut() async {
     try {
-      await Future.wait([
-        firebaseAuth.signOut(),
-        if (await googleSignIn.isSignedIn()) googleSignIn.signOut(),
-      ]);
+      await firebaseAuth.signOut();
+      if (!kIsWeb) {
+        // Esquece a conta Google escolhida; falha aqui não impede o logout.
+        try {
+          await _ensureGoogleInitialized();
+          await googleSignIn.signOut();
+        } catch (e) {
+          AppLogger.warning('Falha ao sair da conta Google: $e');
+        }
+      }
     } catch (e, st) {
       AppLogger.error('Erro no logout', e, st);
       throw const UnexpectedException();

@@ -1,6 +1,6 @@
 // lib/core/theme/app_spacing.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tokens de espaçamento baseados em uma escala de 4pt.
 ///

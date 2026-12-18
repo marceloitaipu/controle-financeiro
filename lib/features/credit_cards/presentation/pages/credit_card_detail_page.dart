@@ -1,6 +1,6 @@
 // lib/features/credit_cards/presentation/pages/credit_card_detail_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
@@ -36,7 +36,7 @@ class CreditCardDetailPage extends ConsumerWidget {
     // Tenta usar o cartão passado ou procura na stream
     final cardsAsync = ref.watch(watchCreditCardsProvider);
     final card = creditCard ??
-        cardsAsync.valueOrNull?.where((c) => c.id == cardId).firstOrNull;
+        cardsAsync.value?.where((c) => c.id == cardId).firstOrNull;
 
     if (card == null) {
       return Scaffold(
@@ -48,7 +48,7 @@ class CreditCardDetailPage extends ConsumerWidget {
     final now = DateTime.now();
     final currentYearMonth = computeInvoiceYearMonth(now, card.closingDay);
 
-    final invoices = invoicesAsync.valueOrNull ?? [];
+    final invoices = invoicesAsync.value ?? [];
     Invoice? currentInvoice;
     try {
       currentInvoice =
@@ -200,7 +200,7 @@ class CreditCardDetailPage extends ConsumerWidget {
 
     if (confirmed == true) {
       final success = await ref
-          .read(creditCardNotifierProvider.notifier)
+          .read(creditCardProvider.notifier)
           .deleteCreditCard(card.id);
       if (success && context.mounted) {
         context.pop();

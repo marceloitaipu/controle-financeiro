@@ -1,6 +1,5 @@
 // lib/features/accounts/presentation/providers/account_providers.dart
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../shared/providers/firebase_providers.dart';
@@ -40,7 +39,7 @@ Stream<List<Account>> watchAccounts(Ref ref) {
 /// Derivado do stream de contas — atualiza automaticamente.
 @riverpod
 int totalBalance(Ref ref) {
-  final accounts = ref.watch(watchAccountsProvider).valueOrNull ?? [];
+  final accounts = ref.watch(watchAccountsProvider).value ?? [];
   return accounts
       .where((a) => a.includeInTotal)
       .fold<int>(0, (sum, a) => sum + a.balance);

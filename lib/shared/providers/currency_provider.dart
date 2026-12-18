@@ -37,8 +37,8 @@ enum CurrencyOption {
 /// Persiste em [SharedPreferences] sob [AppConstants.kCurrencyKey].
 /// keepAlive: true — mantém o estado durante toda a sessão.
 ///
-/// Leitura: `ref.watch(currencyNotifierProvider)`
-/// Escrita:  `ref.read(currencyNotifierProvider.notifier).setCurrency(CurrencyOption.usd)`
+/// Leitura: `ref.watch(currencyProvider)`
+/// Escrita:  `ref.read(currencyProvider.notifier).setCurrency(CurrencyOption.usd)`
 @Riverpod(keepAlive: true)
 class CurrencyNotifier extends _$CurrencyNotifier {
   @override

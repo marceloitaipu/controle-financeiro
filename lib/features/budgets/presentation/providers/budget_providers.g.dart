@@ -6,258 +6,284 @@ part of 'budget_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(budgetRemoteDataSource)
+final budgetRemoteDataSourceProvider = BudgetRemoteDataSourceProvider._();
+
+final class BudgetRemoteDataSourceProvider extends $FunctionalProvider<
+    BudgetRemoteDataSource,
+    BudgetRemoteDataSource,
+    BudgetRemoteDataSource> with $Provider<BudgetRemoteDataSource> {
+  BudgetRemoteDataSourceProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'budgetRemoteDataSourceProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$budgetRemoteDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<BudgetRemoteDataSource> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BudgetRemoteDataSource create(Ref ref) {
+    return budgetRemoteDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BudgetRemoteDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BudgetRemoteDataSource>(value),
+    );
+  }
+}
+
 String _$budgetRemoteDataSourceHash() =>
     r'ccd4321ff616510c9c2ef33583ce33b0596e1173';
 
-/// See also [budgetRemoteDataSource].
-@ProviderFor(budgetRemoteDataSource)
-final budgetRemoteDataSourceProvider =
-    Provider<BudgetRemoteDataSource>.internal(
-  budgetRemoteDataSource,
-  name: r'budgetRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$budgetRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef BudgetRemoteDataSourceRef = ProviderRef<BudgetRemoteDataSource>;
-String _$budgetRepositoryHash() => r'8f6493a48a9039400e095f90ef14085cd6d22c1a';
-
-/// See also [budgetRepository].
 @ProviderFor(budgetRepository)
-final budgetRepositoryProvider = Provider<BudgetRepository>.internal(
-  budgetRepository,
-  name: r'budgetRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$budgetRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final budgetRepositoryProvider = BudgetRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef BudgetRepositoryRef = ProviderRef<BudgetRepository>;
-String _$watchBudgetsHash() => r'2bf7ff5245b9e4b3cb9f8c86946c1973f5de204c';
-
-/// Stream de orçamentos ativos do usuário.
-///
-/// Copied from [watchBudgets].
-@ProviderFor(watchBudgets)
-final watchBudgetsProvider = AutoDisposeStreamProvider<List<Budget>>.internal(
-  watchBudgets,
-  name: r'watchBudgetsProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$watchBudgetsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef WatchBudgetsRef = AutoDisposeStreamProviderRef<List<Budget>>;
-String _$budgetProgressListHash() =>
-    r'4c366af82b6d09e4a62e91c1a7e3e60383e2e73e';
-
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
-
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
-  }
-
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
-  }
-}
-
-/// Lista de [BudgetProgress] calculada para o mês informado.
-///
-/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
-///
-/// Copied from [budgetProgressList].
-@ProviderFor(budgetProgressList)
-const budgetProgressListProvider = BudgetProgressListFamily();
-
-/// Lista de [BudgetProgress] calculada para o mês informado.
-///
-/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
-///
-/// Copied from [budgetProgressList].
-class BudgetProgressListFamily
-    extends Family<AsyncValue<List<BudgetProgress>>> {
-  /// Lista de [BudgetProgress] calculada para o mês informado.
-  ///
-  /// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
-  ///
-  /// Copied from [budgetProgressList].
-  const BudgetProgressListFamily();
-
-  /// Lista de [BudgetProgress] calculada para o mês informado.
-  ///
-  /// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
-  ///
-  /// Copied from [budgetProgressList].
-  BudgetProgressListProvider call(
-    DateTime month,
-  ) {
-    return BudgetProgressListProvider(
-      month,
-    );
-  }
-
-  @override
-  BudgetProgressListProvider getProviderOverride(
-    covariant BudgetProgressListProvider provider,
-  ) {
-    return call(
-      provider.month,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'budgetProgressListProvider';
-}
-
-/// Lista de [BudgetProgress] calculada para o mês informado.
-///
-/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
-///
-/// Copied from [budgetProgressList].
-class BudgetProgressListProvider
-    extends AutoDisposeFutureProvider<List<BudgetProgress>> {
-  /// Lista de [BudgetProgress] calculada para o mês informado.
-  ///
-  /// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
-  ///
-  /// Copied from [budgetProgressList].
-  BudgetProgressListProvider(
-    DateTime month,
-  ) : this._internal(
-          (ref) => budgetProgressList(
-            ref as BudgetProgressListRef,
-            month,
-          ),
-          from: budgetProgressListProvider,
-          name: r'budgetProgressListProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$budgetProgressListHash,
-          dependencies: BudgetProgressListFamily._dependencies,
-          allTransitiveDependencies:
-              BudgetProgressListFamily._allTransitiveDependencies,
-          month: month,
+final class BudgetRepositoryProvider extends $FunctionalProvider<
+    BudgetRepository,
+    BudgetRepository,
+    BudgetRepository> with $Provider<BudgetRepository> {
+  BudgetRepositoryProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'budgetRepositoryProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
         );
 
-  BudgetProgressListProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.month,
-  }) : super.internal();
+  @override
+  String debugGetCreateSourceHash() => _$budgetRepositoryHash();
 
-  final DateTime month;
+  @$internal
+  @override
+  $ProviderElement<BudgetRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  Override overrideWith(
-    FutureOr<List<BudgetProgress>> Function(BudgetProgressListRef provider)
-        create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: BudgetProgressListProvider._internal(
-        (ref) => create(ref as BudgetProgressListRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        month: month,
-      ),
-    );
+  BudgetRepository create(Ref ref) {
+    return budgetRepository(ref);
   }
 
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BudgetRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BudgetRepository>(value),
+    );
+  }
+}
+
+String _$budgetRepositoryHash() => r'8f6493a48a9039400e095f90ef14085cd6d22c1a';
+
+/// Stream de orçamentos ativos do usuário.
+
+@ProviderFor(watchBudgets)
+final watchBudgetsProvider = WatchBudgetsProvider._();
+
+/// Stream de orçamentos ativos do usuário.
+
+final class WatchBudgetsProvider extends $FunctionalProvider<
+        AsyncValue<List<Budget>>, List<Budget>, Stream<List<Budget>>>
+    with $FutureModifier<List<Budget>>, $StreamProvider<List<Budget>> {
+  /// Stream de orçamentos ativos do usuário.
+  WatchBudgetsProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'watchBudgetsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
   @override
-  AutoDisposeFutureProviderElement<List<BudgetProgress>> createElement() {
-    return _BudgetProgressListProviderElement(this);
+  String debugGetCreateSourceHash() => _$watchBudgetsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Budget>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Budget>> create(Ref ref) {
+    return watchBudgets(ref);
+  }
+}
+
+String _$watchBudgetsHash() => r'2bf7ff5245b9e4b3cb9f8c86946c1973f5de204c';
+
+/// Lista de [BudgetProgress] calculada para o mês informado.
+///
+/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+
+@ProviderFor(budgetProgressList)
+final budgetProgressListProvider = BudgetProgressListFamily._();
+
+/// Lista de [BudgetProgress] calculada para o mês informado.
+///
+/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+
+final class BudgetProgressListProvider extends $FunctionalProvider<
+        AsyncValue<List<BudgetProgress>>,
+        List<BudgetProgress>,
+        FutureOr<List<BudgetProgress>>>
+    with
+        $FutureModifier<List<BudgetProgress>>,
+        $FutureProvider<List<BudgetProgress>> {
+  /// Lista de [BudgetProgress] calculada para o mês informado.
+  ///
+  /// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+  BudgetProgressListProvider._(
+      {required BudgetProgressListFamily super.from,
+      required DateTime super.argument})
+      : super(
+          retry: null,
+          name: r'budgetProgressListProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$budgetProgressListHash();
+
+  @override
+  String toString() {
+    return r'budgetProgressListProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<BudgetProgress>> $createElement(
+          $ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<BudgetProgress>> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return budgetProgressList(
+      ref,
+      argument,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is BudgetProgressListProvider && other.month == month;
+    return other is BudgetProgressListProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, month.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin BudgetProgressListRef
-    on AutoDisposeFutureProviderRef<List<BudgetProgress>> {
-  /// The parameter `month` of this provider.
-  DateTime get month;
-}
+String _$budgetProgressListHash() =>
+    r'41228dbb55c5d53ab885d7b66d25aa6ff961b06d';
 
-class _BudgetProgressListProviderElement
-    extends AutoDisposeFutureProviderElement<List<BudgetProgress>>
-    with BudgetProgressListRef {
-  _BudgetProgressListProviderElement(super.provider);
+/// Lista de [BudgetProgress] calculada para o mês informado.
+///
+/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+
+final class BudgetProgressListFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<BudgetProgress>>, DateTime> {
+  BudgetProgressListFamily._()
+      : super(
+          retry: null,
+          name: r'budgetProgressListProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Lista de [BudgetProgress] calculada para o mês informado.
+  ///
+  /// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+
+  BudgetProgressListProvider call(
+    DateTime month,
+  ) =>
+      BudgetProgressListProvider._(argument: month, from: this);
 
   @override
-  DateTime get month => (origin as BudgetProgressListProvider).month;
+  String toString() => r'budgetProgressListProvider';
 }
 
-String _$budgetNotifierHash() => r'fde2a6aa385cd8782726201e65fcda67194d9bad';
+/// Notifier responsável por criar, editar e remover orçamentos.
+
+@ProviderFor(BudgetNotifier)
+final budgetProvider = BudgetNotifierProvider._();
 
 /// Notifier responsável por criar, editar e remover orçamentos.
-///
-/// Copied from [BudgetNotifier].
-@ProviderFor(BudgetNotifier)
-final budgetNotifierProvider =
-    AutoDisposeNotifierProvider<BudgetNotifier, AsyncValue<void>>.internal(
-  BudgetNotifier.new,
-  name: r'budgetNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$budgetNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final class BudgetNotifierProvider
+    extends $NotifierProvider<BudgetNotifier, AsyncValue<void>> {
+  /// Notifier responsável por criar, editar e remover orçamentos.
+  BudgetNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'budgetProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
 
-typedef _$BudgetNotifier = AutoDisposeNotifier<AsyncValue<void>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+  @override
+  String debugGetCreateSourceHash() => _$budgetNotifierHash();
+
+  @$internal
+  @override
+  BudgetNotifier create() => BudgetNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<void>>(value),
+    );
+  }
+}
+
+String _$budgetNotifierHash() => r'a1a4cc015cef068cd2838336db4d690390e1b3d6';
+
+/// Notifier responsável por criar, editar e remover orçamentos.
+
+abstract class _$BudgetNotifier extends $Notifier<AsyncValue<void>> {
+  AsyncValue<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}

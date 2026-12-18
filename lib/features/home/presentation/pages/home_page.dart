@@ -1,6 +1,6 @@
 // lib/features/home/presentation/pages/home_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,6 +8,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_scheduler_provider.dart';
+import '../../../fixed_bills/presentation/widgets/home_bills_section.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/accounts_carousel.dart';
 import '../widgets/balance_card.dart';
@@ -25,7 +26,7 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
-    final currentUser = authState.valueOrNull;
+    final currentUser = authState.value;
     final firstName = currentUser?.displayName?.split(' ').first ?? 'você';
 
     // Ativa o agendador de notificações (keepAlive) ao abrir o app
@@ -129,11 +130,11 @@ class _DashboardBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedMonth = ref.watch(selectedMonthNotifierProvider);
+    final selectedMonth = ref.watch(selectedMonthProvider);
 
     return RefreshIndicator(
       onRefresh: () async {
-        ref.invalidate(selectedMonthNotifierProvider);
+        ref.invalidate(selectedMonthProvider);
       },
       child: ListView(
         padding: const EdgeInsets.only(bottom: 100),
@@ -184,6 +185,9 @@ class _DashboardBody extends ConsumerWidget {
           ),
 
           const SizedBox(height: AppSpacing.xl),
+
+          // ── Contas fixas do período ───────────────────────────────────────
+          HomeBillsSection(month: selectedMonth),
 
           // ── Gráfico mensal ────────────────────────────────────────────────
           const SectionHeader(

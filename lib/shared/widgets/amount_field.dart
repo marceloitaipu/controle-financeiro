@@ -1,6 +1,6 @@
 // lib/shared/widgets/amount_field.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/currency_input_formatter.dart';
 import '../../core/utils/validators.dart';

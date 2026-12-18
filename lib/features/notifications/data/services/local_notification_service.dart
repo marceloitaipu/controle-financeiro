@@ -63,7 +63,10 @@ final class LocalNotificationService {
     );
 
     await _plugin.initialize(
-      const InitializationSettings(android: androidSettings, iOS: iosSettings),
+      settings: const InitializationSettings(
+        android: androidSettings,
+        iOS: iosSettings,
+      ),
     );
 
     await _createChannels();
@@ -149,11 +152,11 @@ final class LocalNotificationService {
   /// Agenda lembrete diário às [hour]:[minute] no fuso local.
   Future<void> scheduleDailyReminder(int hour, int minute) async {
     await _plugin.zonedSchedule(
-      _idDailyReminder,
-      'Controle Financeiro',
-      'Não esqueça de registrar suas transações de hoje 💰',
-      _nextInstanceOf(hour, minute),
-      const NotificationDetails(
+      id: _idDailyReminder,
+      title: 'Controle Financeiro',
+      body: 'Não esqueça de registrar suas transações de hoje 💰',
+      scheduledDate: _nextInstanceOf(hour, minute),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelDailyId,
           _channelDailyName,
@@ -168,8 +171,6 @@ final class LocalNotificationService {
           presentSound: true,
         ),
       ),
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
@@ -178,7 +179,7 @@ final class LocalNotificationService {
   }
 
   Future<void> cancelDailyReminder() async {
-    await _plugin.cancel(_idDailyReminder);
+    await _plugin.cancel(id: _idDailyReminder);
     AppLogger.debug('Lembrete diário cancelado');
   }
 
@@ -187,11 +188,11 @@ final class LocalNotificationService {
   /// Agenda relatório semanal toda domingo às 9h.
   Future<void> scheduleWeeklyReport() async {
     await _plugin.zonedSchedule(
-      _idWeeklyReport,
-      'Resumo semanal',
-      'Confira como foi sua semana financeira 📊',
-      _nextSunday9am(),
-      const NotificationDetails(
+      id: _idWeeklyReport,
+      title: 'Resumo semanal',
+      body: 'Confira como foi sua semana financeira 📊',
+      scheduledDate: _nextSunday9am(),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelReportId,
           _channelReportName,
@@ -206,8 +207,6 @@ final class LocalNotificationService {
           presentSound: false,
         ),
       ),
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
     );
@@ -215,7 +214,7 @@ final class LocalNotificationService {
   }
 
   Future<void> cancelWeeklyReport() async {
-    await _plugin.cancel(_idWeeklyReport);
+    await _plugin.cancel(id: _idWeeklyReport);
     AppLogger.debug('Relatório semanal cancelado');
   }
 
@@ -228,10 +227,10 @@ final class LocalNotificationService {
     int id = 100,
   }) async {
     await _plugin.show(
-      id,
-      title,
-      body,
-      const NotificationDetails(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelBudgetId,
           _channelBudgetName,
@@ -259,10 +258,10 @@ final class LocalNotificationService {
     required int id,
   }) async {
     await _plugin.show(
-      id,
-      title,
-      body,
-      const NotificationDetails(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelGoalId,
           _channelGoalName,

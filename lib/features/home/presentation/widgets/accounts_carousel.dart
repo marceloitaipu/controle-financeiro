@@ -1,6 +1,6 @@
 // lib/features/home/presentation/widgets/accounts_carousel.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
@@ -14,6 +14,7 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../accounts/domain/entities/account.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
 import '../providers/dashboard_provider.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 /// Carrossel horizontal com cards de contas do usuário.
 class AccountsCarousel extends ConsumerWidget {
@@ -22,7 +23,7 @@ class AccountsCarousel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accountsAsync = ref.watch(watchAccountsProvider);
-    final isVisible = ref.watch(balanceVisibilityNotifierProvider);
+    final isVisible = ref.watch(balanceVisibilityProvider);
 
     return accountsAsync.when(
       loading: () => _buildShimmer(),
@@ -101,10 +102,7 @@ class _AccountCard extends StatelessWidget {
     return Color(int.parse('FF$hex', radix: 16));
   }
 
-  IconData get _icon => IconData(
-        account.iconCodePoint,
-        fontFamily: account.iconFontFamily,
-      );
+  IconData get _icon => IconRegistry.fromCodePoint(account.iconCodePoint);
 
   @override
   Widget build(BuildContext context) {

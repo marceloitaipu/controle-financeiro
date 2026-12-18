@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_radius.dart';
@@ -397,13 +397,12 @@ class _AttachmentPickerSheet extends StatelessWidget {
   }
 
   Future<void> _pickFile(BuildContext context) async {
-    final result = await FilePicker.platform.pickFiles(
-      allowMultiple: true,
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'png', 'jpg'],
     );
-    if (result == null) return;
-    final xFiles = result.files
+    if (files.isEmpty) return;
+    final xFiles = files
         .where((f) => f.path != null)
         .map((f) => XFile(f.path!, name: f.name))
         .toList();

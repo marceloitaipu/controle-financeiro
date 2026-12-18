@@ -1,6 +1,5 @@
 // lib/features/reports/presentation/providers/report_providers.dart
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../categories/domain/entities/category.dart';
@@ -8,6 +7,9 @@ import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../transactions/domain/entities/transaction.dart';
 import '../../../transactions/domain/repositories/transaction_repository.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
+import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 
 part 'report_providers.g.dart';
 
@@ -25,33 +27,34 @@ extension ReportPeriodLabel on ReportPeriod {
         ReportPeriod.custom => 'Personalizado',
       };
 
+  /// Intervalo do período, contado em períodos financeiros que começam
+  /// no dia [startDay] (ver [FinancialPeriod]).
   (DateTime start, DateTime end) dateRange(
-      DateTime? customStart, DateTime? customEnd) {
-    final now = DateTime.now();
+    DateTime? customStart,
+    DateTime? customEnd, {
+    int startDay = 1,
+  }) {
+    final current = FinancialPeriod.current(startDay);
+    DateTime back(int n) => DateTime(current.year, current.month - n);
+    final endCurrent = FinancialPeriod.end(current, startDay);
     return switch (this) {
-      ReportPeriod.thisMonth => (
-          DateTime(now.year, now.month),
-          DateTime(now.year, now.month + 1, 0, 23, 59, 59),
-        ),
-      ReportPeriod.lastMonth => (
-          DateTime(now.year, now.month - 1),
-          DateTime(now.year, now.month, 0, 23, 59, 59),
-        ),
+      ReportPeriod.thisMonth => FinancialPeriod.range(current, startDay),
+      ReportPeriod.lastMonth => FinancialPeriod.range(back(1), startDay),
       ReportPeriod.last3Months => (
-          DateTime(now.year, now.month - 2),
-          DateTime(now.year, now.month + 1, 0, 23, 59, 59),
+          FinancialPeriod.start(back(2), startDay),
+          endCurrent,
         ),
       ReportPeriod.last6Months => (
-          DateTime(now.year, now.month - 5),
-          DateTime(now.year, now.month + 1, 0, 23, 59, 59),
+          FinancialPeriod.start(back(5), startDay),
+          endCurrent,
         ),
       ReportPeriod.thisYear => (
-          DateTime(now.year),
-          DateTime(now.year, 12, 31, 23, 59, 59),
+          FinancialPeriod.start(DateTime(current.year, 1), startDay),
+          FinancialPeriod.end(DateTime(current.year, 12), startDay),
         ),
       ReportPeriod.custom => (
-          customStart ?? DateTime(now.year, now.month),
-          customEnd ?? DateTime(now.year, now.month + 1, 0, 23, 59, 59),
+          customStart ?? FinancialPeriod.start(current, startDay),
+          customEnd ?? endCurrent,
         ),
     };
   }
@@ -66,16 +69,20 @@ final class ReportFilterState {
     this.customEnd,
     this.categoryId,
     this.accountId,
+    this.monthStartDay = 1,
   });
 
   final ReportPeriod period;
+
+  /// Dia de início do período financeiro (ver [FinancialPeriod]).
+  final int monthStartDay;
   final DateTime? customStart;
   final DateTime? customEnd;
   final String? categoryId;
   final String? accountId;
 
   (DateTime start, DateTime end) get dateRange =>
-      period.dateRange(customStart, customEnd);
+      period.dateRange(customStart, customEnd, startDay: monthStartDay);
 
   ReportFilterState copyWith({
     ReportPeriod? period,
@@ -92,6 +99,7 @@ final class ReportFilterState {
         customEnd: customEnd ?? this.customEnd,
         categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
         accountId: clearAccount ? null : (accountId ?? this.accountId),
+        monthStartDay: monthStartDay,
       );
 }
 
@@ -100,7 +108,8 @@ final class ReportFilterState {
 @riverpod
 class ReportFilter extends _$ReportFilter {
   @override
-  ReportFilterState build() => const ReportFilterState();
+  ReportFilterState build() =>
+      ReportFilterState(monthStartDay: ref.watch(monthStartDayProvider));
 
   void setPeriod(ReportPeriod period) =>
       state = state.copyWith(period: period);
@@ -117,7 +126,8 @@ class ReportFilter extends _$ReportFilter {
   void setAccountId(String? id) =>
       state = id == null ? state.copyWith(clearAccount: true) : state.copyWith(accountId: id);
 
-  void reset() => state = const ReportFilterState();
+  void reset() => state =
+      ReportFilterState(monthStartDay: ref.read(monthStartDayProvider));
 }
 
 // ── Modelos de dados ──────────────────────────────────────────────────────
@@ -261,7 +271,7 @@ Future<List<CategoryExpense>> reportByCategory(Ref ref) async {
       categoryId: entry.key,
       categoryName: cat?.name ?? 'Sem categoria',
       colorHex: cat?.colorHex ?? '#78909C',
-      iconCodePoint: cat?.iconCodePoint ?? 0xe532,
+      iconCodePoint: cat?.iconCodePoint ?? IconRegistry.fallback.codePoint,
       iconFontFamily: cat?.iconFontFamily ?? 'MaterialIcons',
       total: entry.value,
       percentage: grandTotal > 0 ? entry.value / grandTotal : 0,
@@ -281,11 +291,12 @@ Future<List<MonthlyEvolution>> reportEvolution(Ref ref) async {
   final repo = ref.watch(transactionRepositoryProvider);
 
   final List<MonthlyEvolution> result = [];
-  var cursor = DateTime(start.year, start.month);
+  final startDay = filter.monthStartDay;
+  var cursor = FinancialPeriod.monthOf(start, startDay);
+  final last = FinancialPeriod.monthOf(end, startDay);
 
-  while (!cursor.isAfter(DateTime(end.year, end.month))) {
-    final mStart = DateTime(cursor.year, cursor.month);
-    final mEnd = DateTime(cursor.year, cursor.month + 1, 0, 23, 59, 59);
+  while (!cursor.isAfter(last)) {
+    final (mStart, mEnd) = FinancialPeriod.range(cursor, startDay);
 
     final incR = await repo.getTotalIncome(startDate: mStart, endDate: mEnd);
     final expR = await repo.getTotalExpense(startDate: mStart, endDate: mEnd);

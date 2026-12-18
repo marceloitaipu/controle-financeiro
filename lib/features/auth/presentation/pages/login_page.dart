@@ -1,6 +1,6 @@
-﻿// lib/features/auth/presentation/pages/login_page.dart
+// lib/features/auth/presentation/pages/login_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -41,20 +41,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (!_formKey.currentState!.validate()) return;
     _emailFocusNode.unfocus();
     _passwordFocusNode.unfocus();
-    await ref.read(authNotifierProvider.notifier).signInWithEmailAndPassword(
+    await ref.read(authProvider.notifier).signInWithEmailAndPassword(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
   }
 
   Future<void> _signInWithGoogle() async {
-    await ref.read(authNotifierProvider.notifier).signInWithGoogle();
+    await ref.read(authProvider.notifier).signInWithGoogle();
   }
 
   @override
   Widget build(BuildContext context) {
     // Exibe erros via SnackBar automaticamente.
-    ref.listen<AsyncValue<void>>(authNotifierProvider, (_, next) {
+    ref.listen<AsyncValue<void>>(authProvider, (_, next) {
       next.whenOrNull(
         error: (e, _) => AppSnackBar.error(
           context,
@@ -63,7 +63,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       );
     });
 
-    final isLoading = ref.watch(authNotifierProvider).isLoading;
+    final isLoading = ref.watch(authProvider).isLoading;
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(

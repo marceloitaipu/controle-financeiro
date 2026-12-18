@@ -1,6 +1,6 @@
 // lib/features/goals/presentation/pages/goal_detail_page.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,6 +13,7 @@ import '../../../../core/utils/currency_input_formatter.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/goal.dart';
 import '../providers/goal_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 class GoalDetailPage extends ConsumerWidget {
   const GoalDetailPage({
@@ -92,8 +93,7 @@ class GoalDetailPage extends ConsumerWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
-                              IconData(goal.iconCodePoint,
-                                  fontFamily: goal.iconFontFamily),
+                              IconRegistry.fromCodePoint(goal.iconCodePoint),
                               color: Colors.white,
                               size: 36,
                             ),
@@ -232,7 +232,7 @@ class GoalDetailPage extends ConsumerWidget {
     );
     if ((ok ?? false) && context.mounted) {
       final deleted = await ref
-          .read(goalNotifierProvider.notifier)
+          .read(goalProvider.notifier)
           .deleteGoal(goal.id);
       if (deleted && context.mounted) context.pop();
     }
@@ -403,7 +403,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
     setState(() => _isSaving = true);
     final cents = (amount * 100).round();
     final ok = await ref
-        .read(goalNotifierProvider.notifier)
+        .read(goalProvider.notifier)
         .addProgress(widget.goal.id, cents);
     if (mounted) {
       setState(() => _isSaving = false);
