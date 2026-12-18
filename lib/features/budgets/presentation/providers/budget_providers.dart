@@ -7,6 +7,8 @@ import '../../data/datasources/budget_remote_datasource.dart';
 import '../../data/repositories/budget_repository_impl.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/repositories/budget_repository.dart';
+import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 
 part 'budget_providers.g.dart';
 
@@ -65,16 +67,19 @@ final class BudgetProgress {
 }
 
 /// Retorna a data de início e fim para um orçamento no mês de referência.
-(DateTime start, DateTime end) budgetDateRange(Budget budget, DateTime month) {
+///
+/// Orçamentos mensais e anuais seguem o período financeiro que começa no dia
+/// [startDay] (ver [FinancialPeriod]).
+(DateTime start, DateTime end) budgetDateRange(
+  Budget budget,
+  DateTime month, {
+  int startDay = 1,
+}) {
   return switch (budget.period) {
-    BudgetPeriod.monthly => (
-        DateTime(month.year, month.month, 1),
-        DateTime(month.year, month.month + 1, 1)
-            .subtract(const Duration(seconds: 1)),
-      ),
+    BudgetPeriod.monthly => FinancialPeriod.range(month, startDay),
     BudgetPeriod.yearly => (
-        DateTime(month.year, 1, 1),
-        DateTime(month.year + 1, 1, 1).subtract(const Duration(seconds: 1)),
+        FinancialPeriod.start(DateTime(month.year, 1), startDay),
+        FinancialPeriod.end(DateTime(month.year, 12), startDay),
       ),
     BudgetPeriod.weekly => () {
         // Início da semana atual (segunda-feira ISO)
@@ -113,7 +118,11 @@ Future<List<BudgetProgress>> budgetProgressList(
   final results = <BudgetProgress>[];
 
   for (final budget in budgets) {
-    final (start, end) = budgetDateRange(budget, month);
+    final (start, end) = budgetDateRange(
+      budget,
+      month,
+      startDay: ref.watch(monthStartDayProvider),
+    );
     final spentResult = await repo.getSpentAmount(
       categoryId: budget.categoryId,
       startDate: start,

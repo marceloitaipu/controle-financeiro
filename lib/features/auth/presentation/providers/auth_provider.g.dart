@@ -229,14 +229,14 @@ final class CurrentUserProvider
   }
 }
 
-String _$currentUserHash() => r'9ed5b88e991b74aff66a1006fc4df7aac90057d5';
+String _$currentUserHash() => r'2556b1de4e0d1d00b0cbeedfa3cde86d4e66a6ae';
 
 /// Gerencia o estado das operações de autenticação (login, cadastro, logout...).
 ///
 /// Padrão de uso nas páginas:
 /// ```dart
 /// // Listen para erros:
-/// ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+/// ref.listen<AsyncValue<void>>(authProvider, (prev, next) {
 ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
 /// });
 /// ```
@@ -249,7 +249,7 @@ final authProvider = AuthNotifierProvider._();
 /// Padrão de uso nas páginas:
 /// ```dart
 /// // Listen para erros:
-/// ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+/// ref.listen<AsyncValue<void>>(authProvider, (prev, next) {
 ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
 /// });
 /// ```
@@ -260,7 +260,7 @@ final class AuthNotifierProvider
   /// Padrão de uso nas páginas:
   /// ```dart
   /// // Listen para erros:
-  /// ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+  /// ref.listen<AsyncValue<void>>(authProvider, (prev, next) {
   ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
   /// });
   /// ```
@@ -298,7 +298,7 @@ String _$authNotifierHash() => r'92e3571713d8282ab524ce0d52fedd2ee56631a1';
 /// Padrão de uso nas páginas:
 /// ```dart
 /// // Listen para erros:
-/// ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+/// ref.listen<AsyncValue<void>>(authProvider, (prev, next) {
 ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
 /// });
 /// ```

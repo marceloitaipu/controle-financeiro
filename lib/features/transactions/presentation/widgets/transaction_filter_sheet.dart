@@ -12,6 +12,8 @@ import '../../../categories/domain/entities/category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../domain/entities/transaction.dart';
 import '../providers/transaction_providers.dart';
+import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 
 /// Exibe o bottom sheet de filtros de transações.
 ///
@@ -362,24 +364,23 @@ class _TransactionFilterSheetState
 
   // ── Period helpers ──────────────────────────────────────────────────────────
 
-  DateTime get _thisMonthStart {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month);
-  }
+  int get _startDay => ref.read(monthStartDayProvider);
 
-  DateTime get _thisMonthEnd {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month + 1, 0, 23, 59, 59);
-  }
+  DateTime get _currentPeriod => FinancialPeriod.current(_startDay);
 
-  DateTime get _lastMonthStart {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month - 1);
-  }
+  DateTime get _previousPeriod =>
+      DateTime(_currentPeriod.year, _currentPeriod.month - 1);
+
+  DateTime get _thisMonthStart =>
+      FinancialPeriod.start(_currentPeriod, _startDay);
+
+  DateTime get _thisMonthEnd => FinancialPeriod.end(_currentPeriod, _startDay);
+
+  DateTime get _lastMonthStart =>
+      FinancialPeriod.start(_previousPeriod, _startDay);
 
   DateTime get _lastMonthEnd {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month, 0, 23, 59, 59);
+    return FinancialPeriod.end(_previousPeriod, _startDay);
   }
 
   bool get _isThisMonth =>

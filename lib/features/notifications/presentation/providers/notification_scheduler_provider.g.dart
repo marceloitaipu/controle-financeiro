@@ -10,7 +10,7 @@ part of 'notification_scheduler_provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// Agendador reativo de notificações locais.
 ///
-/// Observa [notificationPreferencesNotifierProvider] e reagenda ou cancela
+/// Observa [notificationPreferencesProvider] e reagenda ou cancela
 /// os alertas de lembrete diário e relatório semanal sempre que as
 /// preferências forem alteradas.
 ///
@@ -22,7 +22,7 @@ final notificationSchedulerProvider = NotificationSchedulerProvider._();
 
 /// Agendador reativo de notificações locais.
 ///
-/// Observa [notificationPreferencesNotifierProvider] e reagenda ou cancela
+/// Observa [notificationPreferencesProvider] e reagenda ou cancela
 /// os alertas de lembrete diário e relatório semanal sempre que as
 /// preferências forem alteradas.
 ///
@@ -34,7 +34,7 @@ final class NotificationSchedulerProvider
     with $FutureModifier<void>, $FutureProvider<void> {
   /// Agendador reativo de notificações locais.
   ///
-  /// Observa [notificationPreferencesNotifierProvider] e reagenda ou cancela
+  /// Observa [notificationPreferencesProvider] e reagenda ou cancela
   /// os alertas de lembrete diário e relatório semanal sempre que as
   /// preferências forem alteradas.
   ///
@@ -66,4 +66,4 @@ final class NotificationSchedulerProvider
 }
 
 String _$notificationSchedulerHash() =>
-    r'd70b0d004dbfab1070cf2dc8cf9c383b3684209e';
+    r'566f6550dd0c00a21a55f95f2a9e352c0b60ac76';

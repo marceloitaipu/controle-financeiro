@@ -13,7 +13,9 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_dialog.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/utils/financial_period.dart';
 import '../../../../shared/providers/currency_provider.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 import '../../../../shared/providers/theme_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
@@ -25,6 +27,7 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final currency = ref.watch(currencyProvider);
+    final startDay = ref.watch(monthStartDayProvider);
     final isLoading = ref.watch(authProvider).isLoading;
 
     ref.listen<AsyncValue<void>>(authProvider, (_, next) {
@@ -57,6 +60,15 @@ class SettingsPage extends ConsumerWidget {
             title: 'Moeda',
             subtitle: '${currency.name} (${currency.symbol})',
             onTap: () => _showCurrencyPicker(context, ref, currency),
+          ),
+          _SettingsTile(
+            icon: Icons.event_repeat_rounded,
+            iconColor: AppColors.info,
+            title: 'Início do mês',
+            subtitle: startDay == 1
+                ? 'Dia 1 (mês de calendário)'
+                : 'Dia $startDay (ex.: ${FinancialPeriod.rangeLabel(DateTime(2027, 1), startDay)})',
+            onTap: () => _showStartDayPicker(context, ref, startDay),
           ),
 
           const _SectionLabel('Notificações'),
@@ -165,6 +177,60 @@ class SettingsPage extends ConsumerWidget {
                 },
               ),
             const SizedBox(height: AppSpacing.sm),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showStartDayPicker(BuildContext context, WidgetRef ref, int current) {
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
+              child: Text(
+                'Início do mês',
+                style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Text(
+                'Dia em que o mês financeiro começa, como o dia do salário. '
+                'Com 25, o mês de janeiro vai de 25/12 a 24/01.',
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (var day = 1; day <= FinancialPeriod.maxStartDay; day++)
+                    ChoiceChip(
+                      label: Text('$day'),
+                      selected: day == current,
+                      onSelected: (_) {
+                        ref.read(monthStartDayProvider.notifier).setDay(day);
+                        Navigator.of(ctx).pop();
+                      },
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
           ],
         ),
       ),

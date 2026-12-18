@@ -13,8 +13,8 @@ part of 'currency_provider.dart';
 /// Persiste em [SharedPreferences] sob [AppConstants.kCurrencyKey].
 /// keepAlive: true — mantém o estado durante toda a sessão.
 ///
-/// Leitura: `ref.watch(currencyNotifierProvider)`
-/// Escrita:  `ref.read(currencyNotifierProvider.notifier).setCurrency(CurrencyOption.usd)`
+/// Leitura: `ref.watch(currencyProvider)`
+/// Escrita:  `ref.read(currencyProvider.notifier).setCurrency(CurrencyOption.usd)`
 
 @ProviderFor(CurrencyNotifier)
 final currencyProvider = CurrencyNotifierProvider._();
@@ -24,8 +24,8 @@ final currencyProvider = CurrencyNotifierProvider._();
 /// Persiste em [SharedPreferences] sob [AppConstants.kCurrencyKey].
 /// keepAlive: true — mantém o estado durante toda a sessão.
 ///
-/// Leitura: `ref.watch(currencyNotifierProvider)`
-/// Escrita:  `ref.read(currencyNotifierProvider.notifier).setCurrency(CurrencyOption.usd)`
+/// Leitura: `ref.watch(currencyProvider)`
+/// Escrita:  `ref.read(currencyProvider.notifier).setCurrency(CurrencyOption.usd)`
 final class CurrencyNotifierProvider
     extends $NotifierProvider<CurrencyNotifier, CurrencyOption> {
   /// Gerenciador da preferência de moeda do usuário.
@@ -33,8 +33,8 @@ final class CurrencyNotifierProvider
   /// Persiste em [SharedPreferences] sob [AppConstants.kCurrencyKey].
   /// keepAlive: true — mantém o estado durante toda a sessão.
   ///
-  /// Leitura: `ref.watch(currencyNotifierProvider)`
-  /// Escrita:  `ref.read(currencyNotifierProvider.notifier).setCurrency(CurrencyOption.usd)`
+  /// Leitura: `ref.watch(currencyProvider)`
+  /// Escrita:  `ref.read(currencyProvider.notifier).setCurrency(CurrencyOption.usd)`
   CurrencyNotifierProvider._()
       : super(
           from: null,
@@ -69,8 +69,8 @@ String _$currencyNotifierHash() => r'76da8a7ad4a43ecd1c6d82cdf3ba5399f348a49b';
 /// Persiste em [SharedPreferences] sob [AppConstants.kCurrencyKey].
 /// keepAlive: true — mantém o estado durante toda a sessão.
 ///
-/// Leitura: `ref.watch(currencyNotifierProvider)`
-/// Escrita:  `ref.read(currencyNotifierProvider.notifier).setCurrency(CurrencyOption.usd)`
+/// Leitura: `ref.watch(currencyProvider)`
+/// Escrita:  `ref.read(currencyProvider.notifier).setCurrency(CurrencyOption.usd)`
 
 abstract class _$CurrencyNotifier extends $Notifier<CurrencyOption> {
   CurrencyOption build();

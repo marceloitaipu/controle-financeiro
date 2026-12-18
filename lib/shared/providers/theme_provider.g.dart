@@ -13,9 +13,9 @@ part of 'theme_provider.dart';
 /// Persiste a preferência em [SharedPreferences] sob [AppConstants.kThemeModeKey].
 /// keepAlive: true garante que o estado do tema nunca seja descartado.
 ///
-/// Leitura: ref.watch(themeModeNotifierProvider)
-/// Escrita:  ref.read(themeModeNotifierProvider.notifier).setThemeMode(ThemeMode.dark)
-/// Toggle:   ref.read(themeModeNotifierProvider.notifier).toggleTheme()
+/// Leitura: ref.watch(themeModeProvider)
+/// Escrita:  ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark)
+/// Toggle:   ref.read(themeModeProvider.notifier).toggleTheme()
 
 @ProviderFor(ThemeModeNotifier)
 final themeModeProvider = ThemeModeNotifierProvider._();
@@ -25,9 +25,9 @@ final themeModeProvider = ThemeModeNotifierProvider._();
 /// Persiste a preferência em [SharedPreferences] sob [AppConstants.kThemeModeKey].
 /// keepAlive: true garante que o estado do tema nunca seja descartado.
 ///
-/// Leitura: ref.watch(themeModeNotifierProvider)
-/// Escrita:  ref.read(themeModeNotifierProvider.notifier).setThemeMode(ThemeMode.dark)
-/// Toggle:   ref.read(themeModeNotifierProvider.notifier).toggleTheme()
+/// Leitura: ref.watch(themeModeProvider)
+/// Escrita:  ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark)
+/// Toggle:   ref.read(themeModeProvider.notifier).toggleTheme()
 final class ThemeModeNotifierProvider
     extends $NotifierProvider<ThemeModeNotifier, ThemeMode> {
   /// Gerenciador do tema do aplicativo (claro, escuro, sistema).
@@ -35,9 +35,9 @@ final class ThemeModeNotifierProvider
   /// Persiste a preferência em [SharedPreferences] sob [AppConstants.kThemeModeKey].
   /// keepAlive: true garante que o estado do tema nunca seja descartado.
   ///
-  /// Leitura: ref.watch(themeModeNotifierProvider)
-  /// Escrita:  ref.read(themeModeNotifierProvider.notifier).setThemeMode(ThemeMode.dark)
-  /// Toggle:   ref.read(themeModeNotifierProvider.notifier).toggleTheme()
+  /// Leitura: ref.watch(themeModeProvider)
+  /// Escrita:  ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark)
+  /// Toggle:   ref.read(themeModeProvider.notifier).toggleTheme()
   ThemeModeNotifierProvider._()
       : super(
           from: null,
@@ -72,9 +72,9 @@ String _$themeModeNotifierHash() => r'84bc0aa80b8613271e977905aaf803dd5a3157a5';
 /// Persiste a preferência em [SharedPreferences] sob [AppConstants.kThemeModeKey].
 /// keepAlive: true garante que o estado do tema nunca seja descartado.
 ///
-/// Leitura: ref.watch(themeModeNotifierProvider)
-/// Escrita:  ref.read(themeModeNotifierProvider.notifier).setThemeMode(ThemeMode.dark)
-/// Toggle:   ref.read(themeModeNotifierProvider.notifier).toggleTheme()
+/// Leitura: ref.watch(themeModeProvider)
+/// Escrita:  ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark)
+/// Toggle:   ref.read(themeModeProvider.notifier).toggleTheme()
 
 abstract class _$ThemeModeNotifier extends $Notifier<ThemeMode> {
   ThemeMode build();

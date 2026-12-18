@@ -203,7 +203,7 @@ final class BudgetProgressListProvider extends $FunctionalProvider<
 }
 
 String _$budgetProgressListHash() =>
-    r'4c366af82b6d09e4a62e91c1a7e3e60383e2e73e';
+    r'41228dbb55c5d53ab885d7b66d25aa6ff961b06d';
 
 /// Lista de [BudgetProgress] calculada para o mês informado.
 ///

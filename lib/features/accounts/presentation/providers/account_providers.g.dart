@@ -181,7 +181,7 @@ final class TotalBalanceProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$totalBalanceHash() => r'327d20568c1619d71fc452f0652b318fb152a4f6';
+String _$totalBalanceHash() => r'd216f0ad043b73949485ebbbc09bcf7f1b67ba92';
 
 /// Notifier para criação, edição e exclusão de contas.
 ///

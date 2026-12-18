@@ -50,7 +50,7 @@ final class CurrentMonthTransactionsProvider extends $FunctionalProvider<
 }
 
 String _$currentMonthTransactionsHash() =>
-    r'3de3af8632a0dee9dd0a2e44bf7640b9619f975d';
+    r'eca45f11aa75768c9218cbcc625ae420c9da2376';
 
 /// Gera a lista de insights financeiros para o usuário no mês corrente.
 ///
@@ -99,4 +99,4 @@ final class CurrentMonthInsightsProvider extends $FunctionalProvider<
 }
 
 String _$currentMonthInsightsHash() =>
-    r'884330e75c12bec39e8096614418eac7529539e3';
+    r'8aa02abc245e60f2d3720eea3e2a8de1a1ec333a';

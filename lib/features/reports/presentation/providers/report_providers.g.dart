@@ -41,7 +41,7 @@ final class ReportFilterProvider
   }
 }
 
-String _$reportFilterHash() => r'0990e00db765750b1418bb63c59738aad8525a07';
+String _$reportFilterHash() => r'fad0d0fe2e5c4df5eddacf38a8d8a44ce68a270a';
 
 abstract class _$ReportFilter extends $Notifier<ReportFilterState> {
   ReportFilterState build();
@@ -225,4 +225,4 @@ final class ReportEvolutionProvider extends $FunctionalProvider<
   }
 }
 
-String _$reportEvolutionHash() => r'5723ff70cd6f23acb776cd0b129a818f6841813a';
+String _$reportEvolutionHash() => r'dbfd13cb5d1626ca749a2d2afdd320779fd684c3';

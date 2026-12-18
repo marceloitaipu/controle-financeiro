@@ -10,16 +10,22 @@ part of 'dashboard_provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// Controla o mês de referência exibido no dashboard.
 /// Inicializa com o mês atual e não permite navegar para o futuro.
+/// Controla o período (mês do salário) exibido no dashboard.
+/// Inicializa com o período atual e não permite navegar para o futuro.
 
 @ProviderFor(SelectedMonthNotifier)
 final selectedMonthProvider = SelectedMonthNotifierProvider._();
 
 /// Controla o mês de referência exibido no dashboard.
 /// Inicializa com o mês atual e não permite navegar para o futuro.
+/// Controla o período (mês do salário) exibido no dashboard.
+/// Inicializa com o período atual e não permite navegar para o futuro.
 final class SelectedMonthNotifierProvider
     extends $NotifierProvider<SelectedMonthNotifier, DateTime> {
   /// Controla o mês de referência exibido no dashboard.
   /// Inicializa com o mês atual e não permite navegar para o futuro.
+  /// Controla o período (mês do salário) exibido no dashboard.
+  /// Inicializa com o período atual e não permite navegar para o futuro.
   SelectedMonthNotifierProvider._()
       : super(
           from: null,
@@ -48,10 +54,12 @@ final class SelectedMonthNotifierProvider
 }
 
 String _$selectedMonthNotifierHash() =>
-    r'872e93dd9b67c79e961f7bf727e6206362983233';
+    r'114af2f3be49d416cf1bed4fb3b04a4aff5ba7f2';
 
 /// Controla o mês de referência exibido no dashboard.
 /// Inicializa com o mês atual e não permite navegar para o futuro.
+/// Controla o período (mês do salário) exibido no dashboard.
+/// Inicializa com o período atual e não permite navegar para o futuro.
 
 abstract class _$SelectedMonthNotifier extends $Notifier<DateTime> {
   DateTime build();

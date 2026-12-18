@@ -202,7 +202,7 @@ final class MonthlyIncomeProvider
   }
 }
 
-String _$monthlyIncomeHash() => r'446eb6658c9a1f108ea51d844bfc62bc08b31307';
+String _$monthlyIncomeHash() => r'831713e557306f95303838d9cfad4bda42eaf6bb';
 
 /// Total de receitas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
@@ -290,7 +290,7 @@ final class MonthlyExpenseProvider
   }
 }
 
-String _$monthlyExpenseHash() => r'c515b41e2fc6930ea73c847f8f4b2a515094b90a';
+String _$monthlyExpenseHash() => r'b1ac56fdfdbb187a918ca3ede76926ec0301094c';
 
 /// Total de despesas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
@@ -360,7 +360,7 @@ final class MonthlySummaryListProvider extends $FunctionalProvider<
 }
 
 String _$monthlySummaryListHash() =>
-    r'37fe777145f5897d416a738a6a829f6a2ad61ff0';
+    r'c1f8d8264c513bdeb40b05c8dd9983348db8f279';
 
 /// Notifier do estado de filtros da tela de transações.
 
@@ -462,7 +462,7 @@ final class WatchFilteredTransactionsProvider extends $FunctionalProvider<
 }
 
 String _$watchFilteredTransactionsHash() =>
-    r'e6b43079887330673a8003a3ca07a8a23d82d8dc';
+    r'7d57feb534ec72a052f5c1ff416be7f3f107e641';
 
 /// Notifier para operações de criação, edição e exclusão de transações.
 ///

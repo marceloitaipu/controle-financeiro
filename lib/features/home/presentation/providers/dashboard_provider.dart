@@ -2,45 +2,44 @@
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
+
 part 'dashboard_provider.g.dart';
 
 // ── Mês selecionado ───────────────────────────────────────────────────────────
 
 /// Controla o mês de referência exibido no dashboard.
 /// Inicializa com o mês atual e não permite navegar para o futuro.
+/// Controla o período (mês do salário) exibido no dashboard.
+/// Inicializa com o período atual e não permite navegar para o futuro.
 @riverpod
 class SelectedMonthNotifier extends _$SelectedMonthNotifier {
-  @override
-  DateTime build() {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month);
-  }
+  DateTime get _current =>
+      FinancialPeriod.current(ref.read(monthStartDayProvider));
 
-  /// Navega para o mês anterior.
+  @override
+  DateTime build() =>
+      FinancialPeriod.current(ref.watch(monthStartDayProvider));
+
+  /// Navega para o período anterior.
   void selectPrevious() {
     state = DateTime(state.year, state.month - 1);
   }
 
-  /// Navega para o próximo mês, bloqueando meses futuros.
+  /// Navega para o próximo período, bloqueando períodos futuros.
   void selectNext() {
-    final now = DateTime.now();
     final candidate = DateTime(state.year, state.month + 1);
-    final notFuture = candidate.year < now.year ||
-        (candidate.year == now.year && candidate.month <= now.month);
-    if (notFuture) state = candidate;
+    if (!candidate.isAfter(_current)) state = candidate;
   }
 
-  /// Volta para o mês atual.
+  /// Volta para o período atual.
   void resetToCurrentMonth() {
-    final now = DateTime.now();
-    state = DateTime(now.year, now.month);
+    state = _current;
   }
 
-  /// Verdadeiro se o mês selecionado é o mês atual.
-  bool get isCurrentMonth {
-    final now = DateTime.now();
-    return state.year == now.year && state.month == now.month;
-  }
+  /// Verdadeiro se o período selecionado é o atual.
+  bool get isCurrentMonth => state == _current;
 }
 
 // ── Visibilidade do saldo ─────────────────────────────────────────────────────

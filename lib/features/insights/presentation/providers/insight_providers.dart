@@ -14,6 +14,8 @@ import '../../../goals/presentation/providers/goal_providers.dart';
 import '../../../transactions/domain/entities/transaction.dart';
 import '../../../transactions/domain/repositories/transaction_repository.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 
 part 'insight_providers.g.dart';
 
@@ -82,9 +84,9 @@ final class Insight {
 /// Stream de transações do mês atual, usadas para apurar a principal categoria.
 @riverpod
 Stream<List<Transaction>> currentMonthTransactions(Ref ref) {
-  final now = DateTime.now();
-  final start = DateTime(now.year, now.month);
-  final end = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+  final startDay = ref.watch(monthStartDayProvider);
+  final (start, end) =
+      FinancialPeriod.range(FinancialPeriod.current(startDay), startDay);
   return ref.watch(transactionRepositoryProvider).watchTransactions(
     filter: TransactionFilter(
       startDate: start,
@@ -102,7 +104,6 @@ Stream<List<Transaction>> currentMonthTransactions(Ref ref) {
 /// produzir análises automáticas, ordenadas por severidade decrescente.
 @riverpod
 Future<List<Insight>> currentMonthInsights(Ref ref) async {
-  final now = DateTime.now();
   final insights = <Insight>[];
 
   // ── Resumo mensal (últimos 6 meses via monthlySummaryListProvider) ──────
@@ -119,7 +120,9 @@ Future<List<Insight>> currentMonthInsights(Ref ref) async {
 
   // ── Insights de orçamento ────────────────────────────────────────────────
   final budgetProgress =
-      await ref.watch(budgetProgressListProvider(now).future);
+      await ref.watch(budgetProgressListProvider(
+              FinancialPeriod.current(ref.watch(monthStartDayProvider)))
+          .future);
   for (final bp in budgetProgress) {
     final cat = categories.cast<Category?>().firstWhere(
           (c) => c?.id == bp.budget.categoryId,
