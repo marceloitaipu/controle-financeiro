@@ -16,7 +16,7 @@ part 'auth_provider.g.dart';
 // ── Infra providers (keepAlive — usados em toda a sessão) ─────────────────────
 
 @Riverpod(keepAlive: true)
-GoogleSignIn googleSignIn(Ref ref) => GoogleSignIn();
+GoogleSignIn googleSignIn(Ref ref) => GoogleSignIn.instance;
 
 @Riverpod(keepAlive: true)
 AuthRemoteDataSource authRemoteDataSource(Ref ref) {
