@@ -34,7 +34,7 @@ class InvoicePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Tenta buscar a fatura atualizada via stream
     final invoicesAsync = ref.watch(watchInvoicesProvider(cardId));
-    final Invoice? currentInvoice = invoicesAsync.valueOrNull
+    final Invoice? currentInvoice = invoicesAsync.value
             ?.where((inv) => inv.yearMonth == yearMonth)
             .firstOrNull ??
         invoice;
@@ -46,7 +46,7 @@ class InvoicePage extends ConsumerWidget {
 
     final cardsAsync = ref.watch(watchCreditCardsProvider);
     final card =
-        cardsAsync.valueOrNull?.where((c) => c.id == cardId).firstOrNull;
+        cardsAsync.value?.where((c) => c.id == cardId).firstOrNull;
 
     final colorScheme = Theme.of(context).colorScheme;
     final title = _formatYearMonth(yearMonth);
@@ -254,7 +254,7 @@ class _PayInvoiceBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final payState = ref.watch(payInvoiceNotifierProvider);
+    final payState = ref.watch(payInvoiceProvider);
     final isLoading = payState.isLoading;
 
     return SafeArea(
@@ -301,7 +301,7 @@ class _PayInvoiceBar extends ConsumerWidget {
 
     final userId = ref.read(currentUserIdProvider);
     final success = await ref
-        .read(payInvoiceNotifierProvider.notifier)
+        .read(payInvoiceProvider.notifier)
         .payInvoice(
           cardId: cardId,
           invoice: invoice,
@@ -315,7 +315,7 @@ class _PayInvoiceBar extends ConsumerWidget {
         content: Text(
           success
               ? 'Fatura paga com sucesso!'
-              : ref.read(payInvoiceNotifierProvider).error?.toString() ??
+              : ref.read(payInvoiceProvider).error?.toString() ??
                   'Erro ao pagar fatura.',
         ),
         backgroundColor: success ? AppColors.income : AppColors.expense,

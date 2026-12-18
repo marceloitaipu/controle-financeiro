@@ -6,49 +6,57 @@ part of 'category_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Repositório de categorias com escopo no usuário autenticado.
+
+@ProviderFor(categoryRepository)
+final categoryRepositoryProvider = CategoryRepositoryProvider._();
+
+/// Repositório de categorias com escopo no usuário autenticado.
+
+final class CategoryRepositoryProvider extends $FunctionalProvider<
+    CategoryRepository,
+    CategoryRepository,
+    CategoryRepository> with $Provider<CategoryRepository> {
+  /// Repositório de categorias com escopo no usuário autenticado.
+  CategoryRepositoryProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'categoryRepositoryProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$categoryRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<CategoryRepository> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CategoryRepository create(Ref ref) {
+    return categoryRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CategoryRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CategoryRepository>(value),
+    );
+  }
+}
+
 String _$categoryRepositoryHash() =>
     r'2813bcc5f924412b9a1ec94f00427ed8ce2daff2';
 
-/// Repositório de categorias com escopo no usuário autenticado.
-///
-/// Copied from [categoryRepository].
-@ProviderFor(categoryRepository)
-final categoryRepositoryProvider = Provider<CategoryRepository>.internal(
-  categoryRepository,
-  name: r'categoryRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$categoryRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef CategoryRepositoryRef = ProviderRef<CategoryRepository>;
-String _$watchCategoriesHash() => r'd26b72620d0b0ce35c34a5408f57c52d365da784';
-
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
-
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
-  }
-
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
-  }
-}
-
 /// Stream de categorias do usuário com filtro opcional por tipo.
 ///
 /// Uso:
@@ -56,10 +64,9 @@ class _SystemHash {
 /// ref.watch(watchCategoriesProvider(null))           // todas
 /// ref.watch(watchCategoriesProvider(CategoryType.expense)) // despesas
 /// ```
-///
-/// Copied from [watchCategories].
+
 @ProviderFor(watchCategories)
-const watchCategoriesProvider = WatchCategoriesFamily();
+final watchCategoriesProvider = WatchCategoriesFamily._();
 
 /// Stream de categorias do usuário com filtro opcional por tipo.
 ///
@@ -68,9 +75,10 @@ const watchCategoriesProvider = WatchCategoriesFamily();
 /// ref.watch(watchCategoriesProvider(null))           // todas
 /// ref.watch(watchCategoriesProvider(CategoryType.expense)) // despesas
 /// ```
-///
-/// Copied from [watchCategories].
-class WatchCategoriesFamily extends Family<AsyncValue<List<Category>>> {
+
+final class WatchCategoriesProvider extends $FunctionalProvider<
+        AsyncValue<List<Category>>, List<Category>, Stream<List<Category>>>
+    with $FutureModifier<List<Category>>, $StreamProvider<List<Category>> {
   /// Stream de categorias do usuário com filtro opcional por tipo.
   ///
   /// Uso:
@@ -78,172 +86,142 @@ class WatchCategoriesFamily extends Family<AsyncValue<List<Category>>> {
   /// ref.watch(watchCategoriesProvider(null))           // todas
   /// ref.watch(watchCategoriesProvider(CategoryType.expense)) // despesas
   /// ```
-  ///
-  /// Copied from [watchCategories].
-  const WatchCategoriesFamily();
-
-  /// Stream de categorias do usuário com filtro opcional por tipo.
-  ///
-  /// Uso:
-  /// ```dart
-  /// ref.watch(watchCategoriesProvider(null))           // todas
-  /// ref.watch(watchCategoriesProvider(CategoryType.expense)) // despesas
-  /// ```
-  ///
-  /// Copied from [watchCategories].
-  WatchCategoriesProvider call(
-    CategoryType? type,
-  ) {
-    return WatchCategoriesProvider(
-      type,
-    );
-  }
-
-  @override
-  WatchCategoriesProvider getProviderOverride(
-    covariant WatchCategoriesProvider provider,
-  ) {
-    return call(
-      provider.type,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'watchCategoriesProvider';
-}
-
-/// Stream de categorias do usuário com filtro opcional por tipo.
-///
-/// Uso:
-/// ```dart
-/// ref.watch(watchCategoriesProvider(null))           // todas
-/// ref.watch(watchCategoriesProvider(CategoryType.expense)) // despesas
-/// ```
-///
-/// Copied from [watchCategories].
-class WatchCategoriesProvider
-    extends AutoDisposeStreamProvider<List<Category>> {
-  /// Stream de categorias do usuário com filtro opcional por tipo.
-  ///
-  /// Uso:
-  /// ```dart
-  /// ref.watch(watchCategoriesProvider(null))           // todas
-  /// ref.watch(watchCategoriesProvider(CategoryType.expense)) // despesas
-  /// ```
-  ///
-  /// Copied from [watchCategories].
-  WatchCategoriesProvider(
-    CategoryType? type,
-  ) : this._internal(
-          (ref) => watchCategories(
-            ref as WatchCategoriesRef,
-            type,
-          ),
-          from: watchCategoriesProvider,
+  WatchCategoriesProvider._(
+      {required WatchCategoriesFamily super.from,
+      required CategoryType? super.argument})
+      : super(
+          retry: null,
           name: r'watchCategoriesProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$watchCategoriesHash,
-          dependencies: WatchCategoriesFamily._dependencies,
-          allTransitiveDependencies:
-              WatchCategoriesFamily._allTransitiveDependencies,
-          type: type,
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
         );
 
-  WatchCategoriesProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.type,
-  }) : super.internal();
-
-  final CategoryType? type;
+  @override
+  String debugGetCreateSourceHash() => _$watchCategoriesHash();
 
   @override
-  Override overrideWith(
-    Stream<List<Category>> Function(WatchCategoriesRef provider) create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: WatchCategoriesProvider._internal(
-        (ref) => create(ref as WatchCategoriesRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        type: type,
-      ),
-    );
+  String toString() {
+    return r'watchCategoriesProvider'
+        ''
+        '($argument)';
   }
 
+  @$internal
   @override
-  AutoDisposeStreamProviderElement<List<Category>> createElement() {
-    return _WatchCategoriesProviderElement(this);
+  $StreamProviderElement<List<Category>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Category>> create(Ref ref) {
+    final argument = this.argument as CategoryType?;
+    return watchCategories(
+      ref,
+      argument,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is WatchCategoriesProvider && other.type == type;
+    return other is WatchCategoriesProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, type.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin WatchCategoriesRef on AutoDisposeStreamProviderRef<List<Category>> {
-  /// The parameter `type` of this provider.
-  CategoryType? get type;
-}
+String _$watchCategoriesHash() => r'd26b72620d0b0ce35c34a5408f57c52d365da784';
 
-class _WatchCategoriesProviderElement
-    extends AutoDisposeStreamProviderElement<List<Category>>
-    with WatchCategoriesRef {
-  _WatchCategoriesProviderElement(super.provider);
+/// Stream de categorias do usuário com filtro opcional por tipo.
+///
+/// Uso:
+/// ```dart
+/// ref.watch(watchCategoriesProvider(null))           // todas
+/// ref.watch(watchCategoriesProvider(CategoryType.expense)) // despesas
+/// ```
+
+final class WatchCategoriesFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Category>>, CategoryType?> {
+  WatchCategoriesFamily._()
+      : super(
+          retry: null,
+          name: r'watchCategoriesProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Stream de categorias do usuário com filtro opcional por tipo.
+  ///
+  /// Uso:
+  /// ```dart
+  /// ref.watch(watchCategoriesProvider(null))           // todas
+  /// ref.watch(watchCategoriesProvider(CategoryType.expense)) // despesas
+  /// ```
+
+  WatchCategoriesProvider call(
+    CategoryType? type,
+  ) =>
+      WatchCategoriesProvider._(argument: type, from: this);
 
   @override
-  CategoryType? get type => (origin as WatchCategoriesProvider).type;
+  String toString() => r'watchCategoriesProvider';
+}
+
+/// Notifier responsável por criar, editar e remover categorias.
+
+@ProviderFor(CategoryNotifier)
+final categoryProvider = CategoryNotifierProvider._();
+
+/// Notifier responsável por criar, editar e remover categorias.
+final class CategoryNotifierProvider
+    extends $NotifierProvider<CategoryNotifier, AsyncValue<void>> {
+  /// Notifier responsável por criar, editar e remover categorias.
+  CategoryNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'categoryProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$categoryNotifierHash();
+
+  @$internal
+  @override
+  CategoryNotifier create() => CategoryNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<void>>(value),
+    );
+  }
 }
 
 String _$categoryNotifierHash() => r'73fa599de8b64af11c298b41a9206b95e1a96839';
 
 /// Notifier responsável por criar, editar e remover categorias.
-///
-/// Copied from [CategoryNotifier].
-@ProviderFor(CategoryNotifier)
-final categoryNotifierProvider =
-    AutoDisposeNotifierProvider<CategoryNotifier, AsyncValue<void>>.internal(
-  CategoryNotifier.new,
-  name: r'categoryNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$categoryNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$CategoryNotifier = AutoDisposeNotifier<AsyncValue<void>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+abstract class _$CategoryNotifier extends $Notifier<AsyncValue<void>> {
+  AsyncValue<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}

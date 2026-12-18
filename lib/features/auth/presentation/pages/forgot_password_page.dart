@@ -33,7 +33,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    await ref.read(authNotifierProvider.notifier).sendPasswordResetEmail(
+    await ref.read(authProvider.notifier).sendPasswordResetEmail(
           email: _emailController.text.trim(),
         );
   }
@@ -41,7 +41,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   @override
   Widget build(BuildContext context) {
     // Listen: transição de loading → data = sucesso; erro = SnackBar.
-    ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+    ref.listen<AsyncValue<void>>(authProvider, (prev, next) {
       if (prev?.isLoading == true && next.hasValue) {
         if (mounted) setState(() => _emailSent = true);
         return;
@@ -54,7 +54,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       );
     });
 
-    final isLoading = ref.watch(authNotifierProvider).isLoading;
+    final isLoading = ref.watch(authProvider).isLoading;
 
     return Scaffold(
       appBar: AppBar(
@@ -212,7 +212,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
         OutlinedButton(
           onPressed: () {
             // Permite reenviar o e-mail
-            ref.read(authNotifierProvider.notifier).resetState();
+            ref.read(authProvider.notifier).resetState();
             setState(() => _emailSent = false);
           },
           child: const Text('Reenviar e-mail'),

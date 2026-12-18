@@ -6,97 +6,291 @@ part of 'auth_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$googleSignInHash() => r'4df13ef226b172967e2ad6fef31c4648f6d52fd9';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [googleSignIn].
 @ProviderFor(googleSignIn)
-final googleSignInProvider = Provider<GoogleSignIn>.internal(
-  googleSignIn,
-  name: r'googleSignInProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$googleSignInHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final googleSignInProvider = GoogleSignInProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef GoogleSignInRef = ProviderRef<GoogleSignIn>;
+final class GoogleSignInProvider
+    extends $FunctionalProvider<GoogleSignIn, GoogleSignIn, GoogleSignIn>
+    with $Provider<GoogleSignIn> {
+  GoogleSignInProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'googleSignInProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$googleSignInHash();
+
+  @$internal
+  @override
+  $ProviderElement<GoogleSignIn> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GoogleSignIn create(Ref ref) {
+    return googleSignIn(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GoogleSignIn value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GoogleSignIn>(value),
+    );
+  }
+}
+
+String _$googleSignInHash() => r'be6e657edfb1790d127cff1d3820a50c34e65011';
+
+@ProviderFor(authRemoteDataSource)
+final authRemoteDataSourceProvider = AuthRemoteDataSourceProvider._();
+
+final class AuthRemoteDataSourceProvider extends $FunctionalProvider<
+    AuthRemoteDataSource,
+    AuthRemoteDataSource,
+    AuthRemoteDataSource> with $Provider<AuthRemoteDataSource> {
+  AuthRemoteDataSourceProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'authRemoteDataSourceProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$authRemoteDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<AuthRemoteDataSource> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AuthRemoteDataSource create(Ref ref) {
+    return authRemoteDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AuthRemoteDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AuthRemoteDataSource>(value),
+    );
+  }
+}
+
 String _$authRemoteDataSourceHash() =>
     r'930f755b5e84d4acd7f5457668c7042ebfb639f7';
 
-/// See also [authRemoteDataSource].
-@ProviderFor(authRemoteDataSource)
-final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>.internal(
-  authRemoteDataSource,
-  name: r'authRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$authRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AuthRemoteDataSourceRef = ProviderRef<AuthRemoteDataSource>;
-String _$authRepositoryHash() => r'30cfea8a2e8fac262468c7bccf4f2d3f1bf711ad';
-
-/// See also [authRepository].
 @ProviderFor(authRepository)
-final authRepositoryProvider = Provider<AuthRepository>.internal(
-  authRepository,
-  name: r'authRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$authRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final authRepositoryProvider = AuthRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AuthRepositoryRef = ProviderRef<AuthRepository>;
-String _$authStateHash() => r'728a1e9029d10a5ab917582fc36fa78ce3746de4';
+final class AuthRepositoryProvider
+    extends $FunctionalProvider<AuthRepository, AuthRepository, AuthRepository>
+    with $Provider<AuthRepository> {
+  AuthRepositoryProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'authRepositoryProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$authRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<AuthRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AuthRepository create(Ref ref) {
+    return authRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AuthRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AuthRepository>(value),
+    );
+  }
+}
+
+String _$authRepositoryHash() => r'30cfea8a2e8fac262468c7bccf4f2d3f1bf711ad';
 
 /// Stream do usuário autenticado.
 /// Null quando deslogado, AsyncLoading no boot inicial.
 /// keepAlive: true — usado pelo GoRouter e em toda a sessão.
-///
-/// Copied from [authState].
-@ProviderFor(authState)
-final authStateProvider = StreamProvider<AppUser?>.internal(
-  authState,
-  name: r'authStateProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$authStateHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AuthStateRef = StreamProviderRef<AppUser?>;
-String _$currentUserHash() => r'9ed5b88e991b74aff66a1006fc4df7aac90057d5';
+@ProviderFor(authState)
+final authStateProvider = AuthStateProvider._();
+
+/// Stream do usuário autenticado.
+/// Null quando deslogado, AsyncLoading no boot inicial.
+/// keepAlive: true — usado pelo GoRouter e em toda a sessão.
+
+final class AuthStateProvider extends $FunctionalProvider<AsyncValue<AppUser?>,
+        AppUser?, Stream<AppUser?>>
+    with $FutureModifier<AppUser?>, $StreamProvider<AppUser?> {
+  /// Stream do usuário autenticado.
+  /// Null quando deslogado, AsyncLoading no boot inicial.
+  /// keepAlive: true — usado pelo GoRouter e em toda a sessão.
+  AuthStateProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'authStateProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$authStateHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<AppUser?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<AppUser?> create(Ref ref) {
+    return authState(ref);
+  }
+}
+
+String _$authStateHash() => r'728a1e9029d10a5ab917582fc36fa78ce3746de4';
 
 /// Snapshot síncrono do usuário atual.
 /// Retorna null enquanto carrega ou quando deslogado.
 /// Use para acesso rápido ao user sem await.
-///
-/// Copied from [currentUser].
-@ProviderFor(currentUser)
-final currentUserProvider = Provider<AppUser?>.internal(
-  currentUser,
-  name: r'currentUserProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$currentUserHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef CurrentUserRef = ProviderRef<AppUser?>;
+@ProviderFor(currentUser)
+final currentUserProvider = CurrentUserProvider._();
+
+/// Snapshot síncrono do usuário atual.
+/// Retorna null enquanto carrega ou quando deslogado.
+/// Use para acesso rápido ao user sem await.
+
+final class CurrentUserProvider
+    extends $FunctionalProvider<AppUser?, AppUser?, AppUser?>
+    with $Provider<AppUser?> {
+  /// Snapshot síncrono do usuário atual.
+  /// Retorna null enquanto carrega ou quando deslogado.
+  /// Use para acesso rápido ao user sem await.
+  CurrentUserProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'currentUserProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentUserHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppUser?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppUser? create(Ref ref) {
+    return currentUser(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppUser? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppUser?>(value),
+    );
+  }
+}
+
+String _$currentUserHash() => r'9ed5b88e991b74aff66a1006fc4df7aac90057d5';
+
+/// Gerencia o estado das operações de autenticação (login, cadastro, logout...).
+///
+/// Padrão de uso nas páginas:
+/// ```dart
+/// // Listen para erros:
+/// ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
+/// });
+/// ```
+
+@ProviderFor(AuthNotifier)
+final authProvider = AuthNotifierProvider._();
+
+/// Gerencia o estado das operações de autenticação (login, cadastro, logout...).
+///
+/// Padrão de uso nas páginas:
+/// ```dart
+/// // Listen para erros:
+/// ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
+/// });
+/// ```
+final class AuthNotifierProvider
+    extends $NotifierProvider<AuthNotifier, AsyncValue<void>> {
+  /// Gerencia o estado das operações de autenticação (login, cadastro, logout...).
+  ///
+  /// Padrão de uso nas páginas:
+  /// ```dart
+  /// // Listen para erros:
+  /// ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+  ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
+  /// });
+  /// ```
+  AuthNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'authProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$authNotifierHash();
+
+  @$internal
+  @override
+  AuthNotifier create() => AuthNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<void>>(value),
+    );
+  }
+}
+
 String _$authNotifierHash() => r'92e3571713d8282ab524ce0d52fedd2ee56631a1';
 
 /// Gerencia o estado das operações de autenticação (login, cadastro, logout...).
@@ -108,19 +302,18 @@ String _$authNotifierHash() => r'92e3571713d8282ab524ce0d52fedd2ee56631a1';
 ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
 /// });
 /// ```
-///
-/// Copied from [AuthNotifier].
-@ProviderFor(AuthNotifier)
-final authNotifierProvider =
-    AutoDisposeNotifierProvider<AuthNotifier, AsyncValue<void>>.internal(
-  AuthNotifier.new,
-  name: r'authNotifierProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$authNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$AuthNotifier = AutoDisposeNotifier<AsyncValue<void>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+abstract class _$AuthNotifier extends $Notifier<AsyncValue<void>> {
+  AsyncValue<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}

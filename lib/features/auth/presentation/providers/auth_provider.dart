@@ -1,6 +1,5 @@
-﻿// lib/features/auth/presentation/providers/auth_provider.dart
+// lib/features/auth/presentation/providers/auth_provider.dart
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -49,7 +48,7 @@ Stream<AppUser?> authState(Ref ref) {
 /// Use para acesso rápido ao user sem await.
 @Riverpod(keepAlive: true)
 AppUser? currentUser(Ref ref) {
-  return ref.watch(authStateProvider).valueOrNull;
+  return ref.watch(authStateProvider).value;
 }
 
 // ── Notifier de ações de auth ─────────────────────────────────────────────────
@@ -59,7 +58,7 @@ AppUser? currentUser(Ref ref) {
 /// Padrão de uso nas páginas:
 /// ```dart
 /// // Listen para erros:
-/// ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+/// ref.listen<AsyncValue<void>>(authProvider, (prev, next) {
 ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
 /// });
 /// ```

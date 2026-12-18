@@ -17,14 +17,14 @@ import 'shared/providers/theme_provider.dart';
 /// Responsabilidades:
 /// - Monta o [MaterialApp.router] com tema, roteador e localização.
 /// - Consome [appRouterProvider] (keepAlive, nunca recriado).
-/// - Consome [themeModeNotifierProvider] para tema claro/escuro/sistema.
+/// - Consome [themeModeProvider] para tema claro/escuro/sistema.
 class App extends ConsumerWidget {
   const App({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    final themeMode = ref.watch(themeModeNotifierProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     // Determina se está em dark mode de fato (considera system theme).
     final platformBrightness =

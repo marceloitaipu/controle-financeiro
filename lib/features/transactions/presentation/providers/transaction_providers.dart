@@ -1,6 +1,5 @@
 // lib/features/transactions/presentation/providers/transaction_providers.dart
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../shared/providers/firebase_providers.dart';
@@ -206,7 +205,7 @@ class TransactionFilterNotifier extends _$TransactionFilterNotifier {
 /// Stream de transações com filtros dinâmicos aplicados.
 @riverpod
 Stream<List<Transaction>> watchFilteredTransactions(Ref ref) {
-  final filterState = ref.watch(transactionFilterNotifierProvider);
+  final filterState = ref.watch(transactionFilterProvider);
   return ref
       .watch(transactionRepositoryProvider)
       .watchTransactions(filter: filterState.toFilter());

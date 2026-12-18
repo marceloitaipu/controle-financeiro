@@ -40,9 +40,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     // Ativa o scheduler keepAlive enquanto a página está montada
     ref.watch(notificationSchedulerProvider);
 
-    final prefs = ref.watch(notificationPreferencesNotifierProvider);
+    final prefs = ref.watch(notificationPreferencesProvider);
     final notifier =
-        ref.read(notificationPreferencesNotifierProvider.notifier);
+        ref.read(notificationPreferencesProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
@@ -210,9 +210,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   Future<void> _sendAlerts() async {
     setState(() => _sendingAlerts = true);
     try {
-      final prefs = ref.read(notificationPreferencesNotifierProvider);
+      final prefs = ref.read(notificationPreferencesProvider);
       final insights =
-          ref.read(currentMonthInsightsProvider).valueOrNull ?? [];
+          ref.read(currentMonthInsightsProvider).value ?? [];
       final service = LocalNotificationService.instance;
 
       var budgetId = 200;

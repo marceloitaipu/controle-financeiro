@@ -48,7 +48,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     await ref
-        .read(authNotifierProvider.notifier)
+        .read(authProvider.notifier)
         .createUserWithEmailAndPassword(
           email: _emailController.text.trim(),
           password: _passwordController.text,
@@ -58,7 +58,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<AsyncValue<void>>(authNotifierProvider, (_, next) {
+    ref.listen<AsyncValue<void>>(authProvider, (_, next) {
       next.whenOrNull(
         error: (e, _) => AppSnackBar.error(
           context,
@@ -67,7 +67,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       );
     });
 
-    final isLoading = ref.watch(authNotifierProvider).isLoading;
+    final isLoading = ref.watch(authProvider).isLoading;
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(

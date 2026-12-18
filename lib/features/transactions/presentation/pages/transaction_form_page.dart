@@ -143,8 +143,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final notifierState = ref.watch(transactionNotifierProvider);
-    final purchaseState = ref.watch(purchaseNotifierProvider);
+    final notifierState = ref.watch(transactionProvider);
+    final purchaseState = ref.watch(purchaseProvider);
     final isLoading = notifierState.isLoading || purchaseState.isLoading;
 
     return Scaffold(
@@ -401,7 +401,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     // ── Compra no cartão de crédito ───────────────────────────────────────
     if (_useCreditCard && !_isEditMode && _selectedCreditCard != null) {
       final success = await ref
-          .read(purchaseNotifierProvider.notifier)
+          .read(purchaseProvider.notifier)
           .createPurchase(
             card: _selectedCreditCard!,
             description: _descriptionController.text.trim(),
@@ -417,7 +417,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       if (success && mounted) {
         Navigator.of(context).pop();
       } else if (!success && mounted) {
-        final errorState = ref.read(purchaseNotifierProvider);
+        final errorState = ref.read(purchaseProvider);
         _showSnack(
           errorState.error?.toString() ?? 'Erro ao salvar compra.',
         );
@@ -477,11 +477,11 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     bool success;
     if (_isEditMode) {
       success = await ref
-          .read(transactionNotifierProvider.notifier)
+          .read(transactionProvider.notifier)
           .updateTransaction(newTx, widget.transaction!);
     } else {
       success = await ref
-          .read(transactionNotifierProvider.notifier)
+          .read(transactionProvider.notifier)
           .createTransaction(newTx);
     }
 
@@ -495,7 +495,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       }
       if (mounted) Navigator.of(context).pop();
     } else if (!success && mounted) {
-      final errorState = ref.read(transactionNotifierProvider);
+      final errorState = ref.read(transactionProvider);
       _showSnack(errorState.error?.toString() ?? 'Erro ao salvar transação.');
     }
   }
@@ -749,7 +749,7 @@ class _CategorySelector extends ConsumerWidget {
       watchCategoriesProvider(catType),
     );
 
-    final selected = categoriesAsync.valueOrNull
+    final selected = categoriesAsync.value
         ?.where((c) => c.id == selectedId)
         .firstOrNull;
 
@@ -951,7 +951,7 @@ class _CreditCardSelector extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     // Resolve o cartão: usa selectedCard se disponível, senão busca pelo ID.
-    final cards = ref.watch(watchCreditCardsProvider).valueOrNull ?? [];
+    final cards = ref.watch(watchCreditCardsProvider).value ?? [];
     final resolved = selectedCard ??
         (initialCardId != null
             ? cards.where((c) => c.id == initialCardId).firstOrNull

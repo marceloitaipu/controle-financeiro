@@ -44,7 +44,7 @@ class _TransactionFilterSheetState
   @override
   void initState() {
     super.initState();
-    _draft = ref.read(transactionFilterNotifierProvider);
+    _draft = ref.read(transactionFilterProvider);
   }
 
   @override
@@ -57,8 +57,8 @@ class _TransactionFilterSheetState
         ref.watch(watchCategoriesProvider(CategoryType.income));
 
     final allCategories = [
-      ...?expenseCategoriesAsync.valueOrNull,
-      ...?incomeCategoriesAsync.valueOrNull,
+      ...?expenseCategoriesAsync.value,
+      ...?incomeCategoriesAsync.value,
     ];
 
     return DraggableScrollableSheet(
@@ -335,16 +335,16 @@ class _TransactionFilterSheetState
               child: FilledButton(
                 onPressed: () {
                   ref
-                      .read(transactionFilterNotifierProvider.notifier)
+                      .read(transactionFilterProvider.notifier)
                       .setType(_draft.type);
                   ref
-                      .read(transactionFilterNotifierProvider.notifier)
+                      .read(transactionFilterProvider.notifier)
                       .setDateRange(_draft.startDate, _draft.endDate);
                   ref
-                      .read(transactionFilterNotifierProvider.notifier)
+                      .read(transactionFilterProvider.notifier)
                       .setAccount(_draft.accountId);
                   ref
-                      .read(transactionFilterNotifierProvider.notifier)
+                      .read(transactionFilterProvider.notifier)
                       .setCategory(_draft.categoryId);
                   Navigator.of(context).pop();
                 },

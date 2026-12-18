@@ -2,7 +2,6 @@
 
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -72,7 +71,7 @@ GoRouter appRouter(Ref ref) {
   ref.listen<AsyncValue<OnboardingStatus?>>(
     onboardingStatusProvider,
     (_, next) {
-      final status = next.valueOrNull;
+      final status = next.value;
       authNotifier.updateOnboarding(status?.isCompleted);
     },
     fireImmediately: true,
@@ -452,7 +451,7 @@ class _RouterAuthNotifier extends ChangeNotifier {
   void update(AsyncValue<AppUser?> newState) {
     _authState = newState;
     // Ao fazer logout, resetar status de onboarding
-    if (newState.valueOrNull == null && !newState.isLoading) {
+    if (newState.value == null && !newState.isLoading) {
       _onboardingCompleted = null;
     }
     notifyListeners();
@@ -467,7 +466,7 @@ class _RouterAuthNotifier extends ChangeNotifier {
   /// e sempre que [notifyListeners] é acionado.
   String? redirect(GoRouterState state) {
     final isAuthLoading = _authState.isLoading;
-    final isAuthenticated = _authState.valueOrNull != null;
+    final isAuthenticated = _authState.value != null;
     final location = state.matchedLocation;
     final isOnAuthRoute = location.startsWith('/auth');
     final isOnSplash = location == AppRoutes.splash;

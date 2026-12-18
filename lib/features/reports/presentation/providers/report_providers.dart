@@ -1,6 +1,5 @@
 // lib/features/reports/presentation/providers/report_providers.dart
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../categories/domain/entities/category.dart';

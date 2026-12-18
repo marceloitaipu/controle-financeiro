@@ -397,13 +397,12 @@ class _AttachmentPickerSheet extends StatelessWidget {
   }
 
   Future<void> _pickFile(BuildContext context) async {
-    final result = await FilePicker.platform.pickFiles(
-      allowMultiple: true,
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'png', 'jpg'],
     );
-    if (result == null) return;
-    final xFiles = result.files
+    if (files.isEmpty) return;
+    final xFiles = files
         .where((f) => f.path != null)
         .map((f) => XFile(f.path!, name: f.name))
         .toList();

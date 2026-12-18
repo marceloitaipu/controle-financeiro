@@ -15,8 +15,8 @@ class MonthSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(selectedMonthNotifierProvider.notifier);
-    final selectedMonth = ref.watch(selectedMonthNotifierProvider);
+    final notifier = ref.read(selectedMonthProvider.notifier);
+    final selectedMonth = ref.watch(selectedMonthProvider);
     final isCurrentMonth = notifier.isCurrentMonth;
 
     return Row(

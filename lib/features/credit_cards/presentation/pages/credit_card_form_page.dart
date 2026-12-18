@@ -82,7 +82,7 @@ class _CreditCardFormPageState extends ConsumerState<CreditCardFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final notifierState = ref.watch(creditCardNotifierProvider);
+    final notifierState = ref.watch(creditCardProvider);
     final isLoading = notifierState.isLoading;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -277,18 +277,18 @@ class _CreditCardFormPageState extends ConsumerState<CreditCardFormPage> {
     bool success;
     if (_isEditMode) {
       success = await ref
-          .read(creditCardNotifierProvider.notifier)
+          .read(creditCardProvider.notifier)
           .updateCreditCard(card);
     } else {
       success = await ref
-          .read(creditCardNotifierProvider.notifier)
+          .read(creditCardProvider.notifier)
           .createCreditCard(card);
     }
 
     if (success && mounted) {
       Navigator.of(context).pop();
     } else if (!success && mounted) {
-      final errorState = ref.read(creditCardNotifierProvider);
+      final errorState = ref.read(creditCardProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -449,7 +449,7 @@ class _PaymentAccountSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final accountsAsync = ref.watch(watchAccountsProvider);
-    final selected = accountsAsync.valueOrNull
+    final selected = accountsAsync.value
         ?.where((a) => a.id == selectedId)
         .firstOrNull;
 

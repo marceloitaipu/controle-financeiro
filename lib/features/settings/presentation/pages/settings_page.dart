@@ -23,11 +23,11 @@ class SettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeNotifierProvider);
-    final currency = ref.watch(currencyNotifierProvider);
-    final isLoading = ref.watch(authNotifierProvider).isLoading;
+    final themeMode = ref.watch(themeModeProvider);
+    final currency = ref.watch(currencyProvider);
+    final isLoading = ref.watch(authProvider).isLoading;
 
-    ref.listen<AsyncValue<void>>(authNotifierProvider, (_, next) {
+    ref.listen<AsyncValue<void>>(authProvider, (_, next) {
       next.whenOrNull(
         error: (e, _) => AppSnackBar.error(context, 'Erro ao sair da conta.'),
       );
@@ -159,7 +159,7 @@ class SettingsPage extends ConsumerWidget {
                 selected: mode == current,
                 onTap: () {
                   ref
-                      .read(themeModeNotifierProvider.notifier)
+                      .read(themeModeProvider.notifier)
                       .setThemeMode(mode);
                   Navigator.of(ctx).pop();
                 },
@@ -207,7 +207,7 @@ class SettingsPage extends ConsumerWidget {
                 selected: option == current,
                 onTap: () {
                   ref
-                      .read(currencyNotifierProvider.notifier)
+                      .read(currencyProvider.notifier)
                       .setCurrency(option);
                   Navigator.of(ctx).pop();
                 },
@@ -229,7 +229,7 @@ class SettingsPage extends ConsumerWidget {
       icon: Icons.logout_rounded,
     );
     if (confirmed == true && context.mounted) {
-      await ref.read(authNotifierProvider.notifier).signOut();
+      await ref.read(authProvider.notifier).signOut();
     }
   }
 

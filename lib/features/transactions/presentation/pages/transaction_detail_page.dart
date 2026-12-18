@@ -259,7 +259,7 @@ class _DetailContent extends ConsumerWidget {
 
     if (confirmed == true && context.mounted) {
       final success = await ref
-          .read(transactionNotifierProvider.notifier)
+          .read(transactionProvider.notifier)
           .deleteTransaction(transaction);
 
       if (success && context.mounted) {
@@ -332,7 +332,7 @@ class _AccountTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accountsAsync = ref.watch(watchAccountsProvider);
-    final account = accountsAsync.valueOrNull
+    final account = accountsAsync.value
         ?.where((a) => a.id == accountId)
         .firstOrNull;
 
@@ -354,8 +354,8 @@ class _CategoryTile extends ConsumerWidget {
     final income = ref.watch(watchCategoriesProvider(CategoryType.income));
 
     final all = [
-      ...?expense.valueOrNull,
-      ...?income.valueOrNull,
+      ...?expense.value,
+      ...?income.value,
     ];
     final cat = all.where((c) => c.id == categoryId).firstOrNull;
 

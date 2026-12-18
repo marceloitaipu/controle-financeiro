@@ -120,7 +120,7 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
       updatedAt: _isEditMode ? now : null,
     );
 
-    final notifier = ref.read(accountNotifierProvider.notifier);
+    final notifier = ref.read(accountProvider.notifier);
     final success = _isEditMode
         ? await notifier.updateAccount(account)
         : await notifier.createAccount(account);
@@ -128,7 +128,7 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     if (success && mounted) {
       context.pop();
     } else if (mounted) {
-      final error = ref.read(accountNotifierProvider).asError?.error;
+      final error = ref.read(accountProvider).asError?.error;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error != null ? '$error' : 'Erro ao salvar conta.')),
       );
@@ -139,7 +139,7 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isLoading =
-        ref.watch(accountNotifierProvider).isLoading;
+        ref.watch(accountProvider).isLoading;
 
     return Scaffold(
       appBar: AppBar(

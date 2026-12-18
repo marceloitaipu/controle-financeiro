@@ -53,7 +53,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<AsyncValue<void>>(authNotifierProvider, (_, next) {
+    ref.listen<AsyncValue<void>>(authProvider, (_, next) {
       next.whenOrNull(
         error: (e, _) => AppSnackBar.error(
           context,
@@ -63,7 +63,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     });
 
     final user = ref.watch(currentUserProvider);
-    final isLoading = ref.watch(authNotifierProvider).isLoading;
+    final isLoading = ref.watch(authProvider).isLoading;
 
     return Scaffold(
       appBar: AppBar(
@@ -170,10 +170,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    await ref.read(authNotifierProvider.notifier).updateProfile(
+    await ref.read(authProvider.notifier).updateProfile(
           displayName: _nameController.text.trim(),
         );
-    if (mounted && !ref.read(authNotifierProvider).hasError) {
+    if (mounted && !ref.read(authProvider).hasError) {
       setState(() => _hasChanges = false);
       AppSnackBar.success(context, 'Perfil atualizado com sucesso!');
     }
@@ -189,7 +189,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       icon: Icons.logout_rounded,
     );
     if (confirmed == true && mounted) {
-      await ref.read(authNotifierProvider.notifier).signOut();
+      await ref.read(authProvider.notifier).signOut();
     }
   }
 }

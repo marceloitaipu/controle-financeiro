@@ -143,7 +143,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
       updatedAt: _isEditMode ? now : null,
     );
 
-    final notifier = ref.read(categoryNotifierProvider.notifier);
+    final notifier = ref.read(categoryProvider.notifier);
     final success = _isEditMode
         ? await notifier.updateCategory(category)
         : await notifier.createCategory(category);
@@ -151,7 +151,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
     if (success && mounted) {
       context.pop();
     } else if (mounted) {
-      final error = ref.read(categoryNotifierProvider).asError?.error;
+      final error = ref.read(categoryProvider).asError?.error;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -164,7 +164,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
   @override
   Widget build(BuildContext context) {
     final isLoading =
-        ref.watch(categoryNotifierProvider).isLoading;
+        ref.watch(categoryProvider).isLoading;
 
     return Scaffold(
       appBar: AppBar(

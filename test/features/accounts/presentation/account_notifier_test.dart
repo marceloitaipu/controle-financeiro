@@ -55,7 +55,7 @@ void main() {
       addTearDown(container.dispose);
 
       expect(
-        container.read(accountNotifierProvider),
+        container.read(accountProvider),
         const AsyncData<void>(null),
       );
     });
@@ -72,11 +72,11 @@ void main() {
           .thenAnswer((_) async => Right(account));
 
       final result = await container
-          .read(accountNotifierProvider.notifier)
+          .read(accountProvider.notifier)
           .createAccount(account);
 
       expect(result, isTrue);
-      expect(container.read(accountNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(accountProvider), const AsyncData<void>(null));
     });
 
     test('retorna false e estado → AsyncError em caso de falha', () async {
@@ -89,12 +89,12 @@ void main() {
       );
 
       final result = await container
-          .read(accountNotifierProvider.notifier)
+          .read(accountProvider.notifier)
           .createAccount(account);
 
       expect(result, isFalse);
       expect(
-        container.read(accountNotifierProvider),
+        container.read(accountProvider),
         isA<AsyncError<void>>(),
       );
     });
@@ -110,11 +110,11 @@ void main() {
       );
 
       await container
-          .read(accountNotifierProvider.notifier)
+          .read(accountProvider.notifier)
           .createAccount(account);
 
       final stateError =
-          container.read(accountNotifierProvider) as AsyncError<void>;
+          container.read(accountProvider) as AsyncError<void>;
       expect(stateError.error, msg);
     });
   });
@@ -130,11 +130,11 @@ void main() {
           .thenAnswer((_) async => Right(account));
 
       final result = await container
-          .read(accountNotifierProvider.notifier)
+          .read(accountProvider.notifier)
           .updateAccount(account);
 
       expect(result, isTrue);
-      expect(container.read(accountNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(accountProvider), const AsyncData<void>(null));
     });
 
     test('retorna false em caso de falha', () async {
@@ -147,7 +147,7 @@ void main() {
       );
 
       final result = await container
-          .read(accountNotifierProvider.notifier)
+          .read(accountProvider.notifier)
           .updateAccount(account);
 
       expect(result, isFalse);
@@ -164,11 +164,11 @@ void main() {
           .thenAnswer((_) async => const Right(null));
 
       final result = await container
-          .read(accountNotifierProvider.notifier)
+          .read(accountProvider.notifier)
           .deleteAccount('acc-1');
 
       expect(result, isTrue);
-      expect(container.read(accountNotifierProvider), const AsyncData<void>(null));
+      expect(container.read(accountProvider), const AsyncData<void>(null));
     });
 
     test('retorna false e estado → AsyncError em caso de falha', () async {
@@ -180,12 +180,12 @@ void main() {
       );
 
       final result = await container
-          .read(accountNotifierProvider.notifier)
+          .read(accountProvider.notifier)
           .deleteAccount('acc-99');
 
       expect(result, isFalse);
       expect(
-        container.read(accountNotifierProvider),
+        container.read(accountProvider),
         isA<AsyncError<void>>(),
       );
     });

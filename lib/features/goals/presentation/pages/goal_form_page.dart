@@ -116,7 +116,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
       );
     }
 
-    final notifier = ref.read(goalNotifierProvider.notifier);
+    final notifier = ref.read(goalProvider.notifier);
     final ok = _isEditMode
         ? await notifier.updateGoal(goal)
         : await notifier.createGoal(goal);
@@ -182,6 +182,9 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Mantém o notifier vivo enquanto o formulário salva: no Riverpod 3,
+    // alterar o estado de um notifier já descartado lança exceção.
+    ref.watch(goalProvider);
     final theme = Theme.of(context);
     final color = _parseColor(_selectedColor);
 
@@ -396,7 +399,7 @@ class _LinkedAccountField extends ConsumerWidget {
     final theme = Theme.of(context);
 
     // Resolve o nome da conta vinculada a partir do stream de contas.
-    final accounts = ref.watch(watchAccountsProvider).valueOrNull ?? [];
+    final accounts = ref.watch(watchAccountsProvider).value ?? [];
     final accountName = accounts
         .where((a) => a.id == linkedAccountId)
         .firstOrNull

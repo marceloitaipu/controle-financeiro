@@ -6,568 +6,683 @@ part of 'transaction_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(transactionRemoteDataSource)
+final transactionRemoteDataSourceProvider =
+    TransactionRemoteDataSourceProvider._();
+
+final class TransactionRemoteDataSourceProvider extends $FunctionalProvider<
+    TransactionRemoteDataSource,
+    TransactionRemoteDataSource,
+    TransactionRemoteDataSource> with $Provider<TransactionRemoteDataSource> {
+  TransactionRemoteDataSourceProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'transactionRemoteDataSourceProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$transactionRemoteDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<TransactionRemoteDataSource> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  TransactionRemoteDataSource create(Ref ref) {
+    return transactionRemoteDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TransactionRemoteDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TransactionRemoteDataSource>(value),
+    );
+  }
+}
+
 String _$transactionRemoteDataSourceHash() =>
     r'f5a424dcabfa2d76422424784f9d6bf0e046963e';
 
-/// See also [transactionRemoteDataSource].
-@ProviderFor(transactionRemoteDataSource)
-final transactionRemoteDataSourceProvider =
-    Provider<TransactionRemoteDataSource>.internal(
-  transactionRemoteDataSource,
-  name: r'transactionRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$transactionRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+@ProviderFor(transactionRepository)
+final transactionRepositoryProvider = TransactionRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef TransactionRemoteDataSourceRef
-    = ProviderRef<TransactionRemoteDataSource>;
+final class TransactionRepositoryProvider extends $FunctionalProvider<
+    TransactionRepository,
+    TransactionRepository,
+    TransactionRepository> with $Provider<TransactionRepository> {
+  TransactionRepositoryProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'transactionRepositoryProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$transactionRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<TransactionRepository> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  TransactionRepository create(Ref ref) {
+    return transactionRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TransactionRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TransactionRepository>(value),
+    );
+  }
+}
+
 String _$transactionRepositoryHash() =>
     r'0d6a466eb1547ea5f715ba214719fa13314a0db8';
 
-/// See also [transactionRepository].
-@ProviderFor(transactionRepository)
-final transactionRepositoryProvider = Provider<TransactionRepository>.internal(
-  transactionRepository,
-  name: r'transactionRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$transactionRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+/// Últimas 10 transações do usuário, ordenadas por data desc.
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef TransactionRepositoryRef = ProviderRef<TransactionRepository>;
+@ProviderFor(watchRecentTransactions)
+final watchRecentTransactionsProvider = WatchRecentTransactionsProvider._();
+
+/// Últimas 10 transações do usuário, ordenadas por data desc.
+
+final class WatchRecentTransactionsProvider extends $FunctionalProvider<
+        AsyncValue<List<Transaction>>,
+        List<Transaction>,
+        Stream<List<Transaction>>>
+    with
+        $FutureModifier<List<Transaction>>,
+        $StreamProvider<List<Transaction>> {
+  /// Últimas 10 transações do usuário, ordenadas por data desc.
+  WatchRecentTransactionsProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'watchRecentTransactionsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchRecentTransactionsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Transaction>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Transaction>> create(Ref ref) {
+    return watchRecentTransactions(ref);
+  }
+}
+
 String _$watchRecentTransactionsHash() =>
     r'b00f27792f7f7ee4386b967df5d4f211bd219385';
 
-/// Últimas 10 transações do usuário, ordenadas por data desc.
-///
-/// Copied from [watchRecentTransactions].
-@ProviderFor(watchRecentTransactions)
-final watchRecentTransactionsProvider =
-    AutoDisposeStreamProvider<List<Transaction>>.internal(
-  watchRecentTransactions,
-  name: r'watchRecentTransactionsProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$watchRecentTransactionsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef WatchRecentTransactionsRef
-    = AutoDisposeStreamProviderRef<List<Transaction>>;
-String _$monthlyIncomeHash() => r'446eb6658c9a1f108ea51d844bfc62bc08b31307';
-
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
-
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
-  }
-
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
-  }
-}
-
 /// Total de receitas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-///
-/// Copied from [monthlyIncome].
+
 @ProviderFor(monthlyIncome)
-const monthlyIncomeProvider = MonthlyIncomeFamily();
+final monthlyIncomeProvider = MonthlyIncomeFamily._();
 
 /// Total de receitas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-///
-/// Copied from [monthlyIncome].
-class MonthlyIncomeFamily extends Family<AsyncValue<int>> {
+
+final class MonthlyIncomeProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+    with $FutureModifier<int>, $FutureProvider<int> {
   /// Total de receitas em um determinado mês.
   /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-  ///
-  /// Copied from [monthlyIncome].
-  const MonthlyIncomeFamily();
-
-  /// Total de receitas em um determinado mês.
-  /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-  ///
-  /// Copied from [monthlyIncome].
-  MonthlyIncomeProvider call(
-    DateTime month,
-  ) {
-    return MonthlyIncomeProvider(
-      month,
-    );
-  }
-
-  @override
-  MonthlyIncomeProvider getProviderOverride(
-    covariant MonthlyIncomeProvider provider,
-  ) {
-    return call(
-      provider.month,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'monthlyIncomeProvider';
-}
-
-/// Total de receitas em um determinado mês.
-/// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-///
-/// Copied from [monthlyIncome].
-class MonthlyIncomeProvider extends AutoDisposeFutureProvider<int> {
-  /// Total de receitas em um determinado mês.
-  /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-  ///
-  /// Copied from [monthlyIncome].
-  MonthlyIncomeProvider(
-    DateTime month,
-  ) : this._internal(
-          (ref) => monthlyIncome(
-            ref as MonthlyIncomeRef,
-            month,
-          ),
-          from: monthlyIncomeProvider,
+  MonthlyIncomeProvider._(
+      {required MonthlyIncomeFamily super.from,
+      required DateTime super.argument})
+      : super(
+          retry: null,
           name: r'monthlyIncomeProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$monthlyIncomeHash,
-          dependencies: MonthlyIncomeFamily._dependencies,
-          allTransitiveDependencies:
-              MonthlyIncomeFamily._allTransitiveDependencies,
-          month: month,
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
         );
 
-  MonthlyIncomeProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.month,
-  }) : super.internal();
-
-  final DateTime month;
+  @override
+  String debugGetCreateSourceHash() => _$monthlyIncomeHash();
 
   @override
-  Override overrideWith(
-    FutureOr<int> Function(MonthlyIncomeRef provider) create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: MonthlyIncomeProvider._internal(
-        (ref) => create(ref as MonthlyIncomeRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        month: month,
-      ),
-    );
+  String toString() {
+    return r'monthlyIncomeProvider'
+        ''
+        '($argument)';
   }
 
+  @$internal
   @override
-  AutoDisposeFutureProviderElement<int> createElement() {
-    return _MonthlyIncomeProviderElement(this);
+  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return monthlyIncome(
+      ref,
+      argument,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is MonthlyIncomeProvider && other.month == month;
+    return other is MonthlyIncomeProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, month.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin MonthlyIncomeRef on AutoDisposeFutureProviderRef<int> {
-  /// The parameter `month` of this provider.
-  DateTime get month;
-}
+String _$monthlyIncomeHash() => r'446eb6658c9a1f108ea51d844bfc62bc08b31307';
 
-class _MonthlyIncomeProviderElement
-    extends AutoDisposeFutureProviderElement<int> with MonthlyIncomeRef {
-  _MonthlyIncomeProviderElement(super.provider);
+/// Total de receitas em um determinado mês.
+/// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
+
+final class MonthlyIncomeFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int>, DateTime> {
+  MonthlyIncomeFamily._()
+      : super(
+          retry: null,
+          name: r'monthlyIncomeProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Total de receitas em um determinado mês.
+  /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
+
+  MonthlyIncomeProvider call(
+    DateTime month,
+  ) =>
+      MonthlyIncomeProvider._(argument: month, from: this);
 
   @override
-  DateTime get month => (origin as MonthlyIncomeProvider).month;
+  String toString() => r'monthlyIncomeProvider';
+}
+
+/// Total de despesas em um determinado mês.
+/// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
+
+@ProviderFor(monthlyExpense)
+final monthlyExpenseProvider = MonthlyExpenseFamily._();
+
+/// Total de despesas em um determinado mês.
+/// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
+
+final class MonthlyExpenseProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+    with $FutureModifier<int>, $FutureProvider<int> {
+  /// Total de despesas em um determinado mês.
+  /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
+  MonthlyExpenseProvider._(
+      {required MonthlyExpenseFamily super.from,
+      required DateTime super.argument})
+      : super(
+          retry: null,
+          name: r'monthlyExpenseProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$monthlyExpenseHash();
+
+  @override
+  String toString() {
+    return r'monthlyExpenseProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return monthlyExpense(
+      ref,
+      argument,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MonthlyExpenseProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
 String _$monthlyExpenseHash() => r'c515b41e2fc6930ea73c847f8f4b2a515094b90a';
 
 /// Total de despesas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-///
-/// Copied from [monthlyExpense].
-@ProviderFor(monthlyExpense)
-const monthlyExpenseProvider = MonthlyExpenseFamily();
 
-/// Total de despesas em um determinado mês.
-/// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-///
-/// Copied from [monthlyExpense].
-class MonthlyExpenseFamily extends Family<AsyncValue<int>> {
-  /// Total de despesas em um determinado mês.
-  /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-  ///
-  /// Copied from [monthlyExpense].
-  const MonthlyExpenseFamily();
-
-  /// Total de despesas em um determinado mês.
-  /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-  ///
-  /// Copied from [monthlyExpense].
-  MonthlyExpenseProvider call(
-    DateTime month,
-  ) {
-    return MonthlyExpenseProvider(
-      month,
-    );
-  }
-
-  @override
-  MonthlyExpenseProvider getProviderOverride(
-    covariant MonthlyExpenseProvider provider,
-  ) {
-    return call(
-      provider.month,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'monthlyExpenseProvider';
-}
-
-/// Total de despesas em um determinado mês.
-/// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-///
-/// Copied from [monthlyExpense].
-class MonthlyExpenseProvider extends AutoDisposeFutureProvider<int> {
-  /// Total de despesas em um determinado mês.
-  /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
-  ///
-  /// Copied from [monthlyExpense].
-  MonthlyExpenseProvider(
-    DateTime month,
-  ) : this._internal(
-          (ref) => monthlyExpense(
-            ref as MonthlyExpenseRef,
-            month,
-          ),
-          from: monthlyExpenseProvider,
+final class MonthlyExpenseFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int>, DateTime> {
+  MonthlyExpenseFamily._()
+      : super(
+          retry: null,
           name: r'monthlyExpenseProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$monthlyExpenseHash,
-          dependencies: MonthlyExpenseFamily._dependencies,
-          allTransitiveDependencies:
-              MonthlyExpenseFamily._allTransitiveDependencies,
-          month: month,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
         );
 
-  MonthlyExpenseProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.month,
-  }) : super.internal();
+  /// Total de despesas em um determinado mês.
+  /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 
-  final DateTime month;
+  MonthlyExpenseProvider call(
+    DateTime month,
+  ) =>
+      MonthlyExpenseProvider._(argument: month, from: this);
 
   @override
-  Override overrideWith(
-    FutureOr<int> Function(MonthlyExpenseRef provider) create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: MonthlyExpenseProvider._internal(
-        (ref) => create(ref as MonthlyExpenseRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        month: month,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeFutureProviderElement<int> createElement() {
-    return _MonthlyExpenseProviderElement(this);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is MonthlyExpenseProvider && other.month == month;
-  }
-
-  @override
-  int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, month.hashCode);
-
-    return _SystemHash.finish(hash);
-  }
+  String toString() => r'monthlyExpenseProvider';
 }
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin MonthlyExpenseRef on AutoDisposeFutureProviderRef<int> {
-  /// The parameter `month` of this provider.
-  DateTime get month;
-}
+/// Retorna o resumo dos últimos 6 meses para exibição em gráfico.
 
-class _MonthlyExpenseProviderElement
-    extends AutoDisposeFutureProviderElement<int> with MonthlyExpenseRef {
-  _MonthlyExpenseProviderElement(super.provider);
+@ProviderFor(monthlySummaryList)
+final monthlySummaryListProvider = MonthlySummaryListProvider._();
+
+/// Retorna o resumo dos últimos 6 meses para exibição em gráfico.
+
+final class MonthlySummaryListProvider extends $FunctionalProvider<
+        AsyncValue<List<MonthlySummary>>,
+        List<MonthlySummary>,
+        FutureOr<List<MonthlySummary>>>
+    with
+        $FutureModifier<List<MonthlySummary>>,
+        $FutureProvider<List<MonthlySummary>> {
+  /// Retorna o resumo dos últimos 6 meses para exibição em gráfico.
+  MonthlySummaryListProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'monthlySummaryListProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
 
   @override
-  DateTime get month => (origin as MonthlyExpenseProvider).month;
+  String debugGetCreateSourceHash() => _$monthlySummaryListHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<MonthlySummary>> $createElement(
+          $ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<MonthlySummary>> create(Ref ref) {
+    return monthlySummaryList(ref);
+  }
 }
 
 String _$monthlySummaryListHash() =>
     r'37fe777145f5897d416a738a6a829f6a2ad61ff0';
 
-/// Retorna o resumo dos últimos 6 meses para exibição em gráfico.
-///
-/// Copied from [monthlySummaryList].
-@ProviderFor(monthlySummaryList)
-final monthlySummaryListProvider =
-    AutoDisposeFutureProvider<List<MonthlySummary>>.internal(
-  monthlySummaryList,
-  name: r'monthlySummaryListProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$monthlySummaryListHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+/// Notifier do estado de filtros da tela de transações.
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef MonthlySummaryListRef
-    = AutoDisposeFutureProviderRef<List<MonthlySummary>>;
+@ProviderFor(TransactionFilterNotifier)
+final transactionFilterProvider = TransactionFilterNotifierProvider._();
+
+/// Notifier do estado de filtros da tela de transações.
+final class TransactionFilterNotifierProvider extends $NotifierProvider<
+    TransactionFilterNotifier, TransactionFilterState> {
+  /// Notifier do estado de filtros da tela de transações.
+  TransactionFilterNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'transactionFilterProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$transactionFilterNotifierHash();
+
+  @$internal
+  @override
+  TransactionFilterNotifier create() => TransactionFilterNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TransactionFilterState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TransactionFilterState>(value),
+    );
+  }
+}
+
+String _$transactionFilterNotifierHash() =>
+    r'08191aa0d7fee06e3f6f7147e99713c34fa19b3b';
+
+/// Notifier do estado de filtros da tela de transações.
+
+abstract class _$TransactionFilterNotifier
+    extends $Notifier<TransactionFilterState> {
+  TransactionFilterState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<TransactionFilterState, TransactionFilterState>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<TransactionFilterState, TransactionFilterState>,
+        TransactionFilterState,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Stream de transações com filtros dinâmicos aplicados.
+
+@ProviderFor(watchFilteredTransactions)
+final watchFilteredTransactionsProvider = WatchFilteredTransactionsProvider._();
+
+/// Stream de transações com filtros dinâmicos aplicados.
+
+final class WatchFilteredTransactionsProvider extends $FunctionalProvider<
+        AsyncValue<List<Transaction>>,
+        List<Transaction>,
+        Stream<List<Transaction>>>
+    with
+        $FutureModifier<List<Transaction>>,
+        $StreamProvider<List<Transaction>> {
+  /// Stream de transações com filtros dinâmicos aplicados.
+  WatchFilteredTransactionsProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'watchFilteredTransactionsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchFilteredTransactionsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Transaction>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Transaction>> create(Ref ref) {
+    return watchFilteredTransactions(ref);
+  }
+}
+
 String _$watchFilteredTransactionsHash() =>
     r'e6b43079887330673a8003a3ca07a8a23d82d8dc';
 
-/// Stream de transações com filtros dinâmicos aplicados.
+/// Notifier para operações de criação, edição e exclusão de transações.
 ///
-/// Copied from [watchFilteredTransactions].
-@ProviderFor(watchFilteredTransactions)
-final watchFilteredTransactionsProvider =
-    AutoDisposeStreamProvider<List<Transaction>>.internal(
-  watchFilteredTransactions,
-  name: r'watchFilteredTransactionsProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$watchFilteredTransactionsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+/// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
+/// AsyncError = falha com mensagem.
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef WatchFilteredTransactionsRef
-    = AutoDisposeStreamProviderRef<List<Transaction>>;
-String _$transactionByIdHash() => r'b9bffbca49f9cb950eee5050833f0d6eb8316861';
+@ProviderFor(TransactionNotifier)
+final transactionProvider = TransactionNotifierProvider._();
 
-/// Carrega uma transação específica por ID (para tela de detalhe).
+/// Notifier para operações de criação, edição e exclusão de transações.
 ///
-/// Copied from [transactionById].
-@ProviderFor(transactionById)
-const transactionByIdProvider = TransactionByIdFamily();
-
-/// Carrega uma transação específica por ID (para tela de detalhe).
-///
-/// Copied from [transactionById].
-class TransactionByIdFamily extends Family<AsyncValue<Transaction?>> {
-  /// Carrega uma transação específica por ID (para tela de detalhe).
+/// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
+/// AsyncError = falha com mensagem.
+final class TransactionNotifierProvider
+    extends $NotifierProvider<TransactionNotifier, AsyncValue<void>> {
+  /// Notifier para operações de criação, edição e exclusão de transações.
   ///
-  /// Copied from [transactionById].
-  const TransactionByIdFamily();
+  /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
+  /// AsyncError = falha com mensagem.
+  TransactionNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'transactionProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
 
-  /// Carrega uma transação específica por ID (para tela de detalhe).
-  ///
-  /// Copied from [transactionById].
-  TransactionByIdProvider call(
-    String id,
-  ) {
-    return TransactionByIdProvider(
-      id,
+  @override
+  String debugGetCreateSourceHash() => _$transactionNotifierHash();
+
+  @$internal
+  @override
+  TransactionNotifier create() => TransactionNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<void>>(value),
     );
   }
+}
 
+String _$transactionNotifierHash() =>
+    r'b1fe50b1be98d6b0032ac08510686e1abc443934';
+
+/// Notifier para operações de criação, edição e exclusão de transações.
+///
+/// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
+/// AsyncError = falha com mensagem.
+
+abstract class _$TransactionNotifier extends $Notifier<AsyncValue<void>> {
+  AsyncValue<void> build();
+  @$mustCallSuper
   @override
-  TransactionByIdProvider getProviderOverride(
-    covariant TransactionByIdProvider provider,
-  ) {
-    return call(
-      provider.id,
-    );
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
   }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'transactionByIdProvider';
 }
 
 /// Carrega uma transação específica por ID (para tela de detalhe).
-///
-/// Copied from [transactionById].
-class TransactionByIdProvider extends AutoDisposeFutureProvider<Transaction?> {
+
+@ProviderFor(transactionById)
+final transactionByIdProvider = TransactionByIdFamily._();
+
+/// Carrega uma transação específica por ID (para tela de detalhe).
+
+final class TransactionByIdProvider extends $FunctionalProvider<
+        AsyncValue<Transaction?>, Transaction?, FutureOr<Transaction?>>
+    with $FutureModifier<Transaction?>, $FutureProvider<Transaction?> {
   /// Carrega uma transação específica por ID (para tela de detalhe).
-  ///
-  /// Copied from [transactionById].
-  TransactionByIdProvider(
-    String id,
-  ) : this._internal(
-          (ref) => transactionById(
-            ref as TransactionByIdRef,
-            id,
-          ),
-          from: transactionByIdProvider,
+  TransactionByIdProvider._(
+      {required TransactionByIdFamily super.from,
+      required String super.argument})
+      : super(
+          retry: null,
           name: r'transactionByIdProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$transactionByIdHash,
-          dependencies: TransactionByIdFamily._dependencies,
-          allTransitiveDependencies:
-              TransactionByIdFamily._allTransitiveDependencies,
-          id: id,
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
         );
 
-  TransactionByIdProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.id,
-  }) : super.internal();
-
-  final String id;
+  @override
+  String debugGetCreateSourceHash() => _$transactionByIdHash();
 
   @override
-  Override overrideWith(
-    FutureOr<Transaction?> Function(TransactionByIdRef provider) create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: TransactionByIdProvider._internal(
-        (ref) => create(ref as TransactionByIdRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        id: id,
-      ),
-    );
+  String toString() {
+    return r'transactionByIdProvider'
+        ''
+        '($argument)';
   }
 
+  @$internal
   @override
-  AutoDisposeFutureProviderElement<Transaction?> createElement() {
-    return _TransactionByIdProviderElement(this);
+  $FutureProviderElement<Transaction?> $createElement(
+          $ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Transaction?> create(Ref ref) {
+    final argument = this.argument as String;
+    return transactionById(
+      ref,
+      argument,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is TransactionByIdProvider && other.id == id;
+    return other is TransactionByIdProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, id.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin TransactionByIdRef on AutoDisposeFutureProviderRef<Transaction?> {
-  /// The parameter `id` of this provider.
-  String get id;
-}
+String _$transactionByIdHash() => r'b9bffbca49f9cb950eee5050833f0d6eb8316861';
 
-class _TransactionByIdProviderElement
-    extends AutoDisposeFutureProviderElement<Transaction?>
-    with TransactionByIdRef {
-  _TransactionByIdProviderElement(super.provider);
+/// Carrega uma transação específica por ID (para tela de detalhe).
+
+final class TransactionByIdFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Transaction?>, String> {
+  TransactionByIdFamily._()
+      : super(
+          retry: null,
+          name: r'transactionByIdProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Carrega uma transação específica por ID (para tela de detalhe).
+
+  TransactionByIdProvider call(
+    String id,
+  ) =>
+      TransactionByIdProvider._(argument: id, from: this);
 
   @override
-  String get id => (origin as TransactionByIdProvider).id;
+  String toString() => r'transactionByIdProvider';
+}
+
+/// Stream das últimas 30 transações de uma conta específica.
+///
+/// Usado na tela de detalhe da conta para exibir o extrato.
+
+@ProviderFor(watchAccountTransactions)
+final watchAccountTransactionsProvider = WatchAccountTransactionsFamily._();
+
+/// Stream das últimas 30 transações de uma conta específica.
+///
+/// Usado na tela de detalhe da conta para exibir o extrato.
+
+final class WatchAccountTransactionsProvider extends $FunctionalProvider<
+        AsyncValue<List<Transaction>>,
+        List<Transaction>,
+        Stream<List<Transaction>>>
+    with
+        $FutureModifier<List<Transaction>>,
+        $StreamProvider<List<Transaction>> {
+  /// Stream das últimas 30 transações de uma conta específica.
+  ///
+  /// Usado na tela de detalhe da conta para exibir o extrato.
+  WatchAccountTransactionsProvider._(
+      {required WatchAccountTransactionsFamily super.from,
+      required String super.argument})
+      : super(
+          retry: null,
+          name: r'watchAccountTransactionsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchAccountTransactionsHash();
+
+  @override
+  String toString() {
+    return r'watchAccountTransactionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Transaction>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Transaction>> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchAccountTransactions(
+      ref,
+      argument,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchAccountTransactionsProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
 String _$watchAccountTransactionsHash() =>
@@ -576,160 +691,110 @@ String _$watchAccountTransactionsHash() =>
 /// Stream das últimas 30 transações de uma conta específica.
 ///
 /// Usado na tela de detalhe da conta para exibir o extrato.
-///
-/// Copied from [watchAccountTransactions].
-@ProviderFor(watchAccountTransactions)
-const watchAccountTransactionsProvider = WatchAccountTransactionsFamily();
 
-/// Stream das últimas 30 transações de uma conta específica.
-///
-/// Usado na tela de detalhe da conta para exibir o extrato.
-///
-/// Copied from [watchAccountTransactions].
-class WatchAccountTransactionsFamily
-    extends Family<AsyncValue<List<Transaction>>> {
-  /// Stream das últimas 30 transações de uma conta específica.
-  ///
-  /// Usado na tela de detalhe da conta para exibir o extrato.
-  ///
-  /// Copied from [watchAccountTransactions].
-  const WatchAccountTransactionsFamily();
-
-  /// Stream das últimas 30 transações de uma conta específica.
-  ///
-  /// Usado na tela de detalhe da conta para exibir o extrato.
-  ///
-  /// Copied from [watchAccountTransactions].
-  WatchAccountTransactionsProvider call(
-    String accountId,
-  ) {
-    return WatchAccountTransactionsProvider(
-      accountId,
-    );
-  }
-
-  @override
-  WatchAccountTransactionsProvider getProviderOverride(
-    covariant WatchAccountTransactionsProvider provider,
-  ) {
-    return call(
-      provider.accountId,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'watchAccountTransactionsProvider';
-}
-
-/// Stream das últimas 30 transações de uma conta específica.
-///
-/// Usado na tela de detalhe da conta para exibir o extrato.
-///
-/// Copied from [watchAccountTransactions].
-class WatchAccountTransactionsProvider
-    extends AutoDisposeStreamProvider<List<Transaction>> {
-  /// Stream das últimas 30 transações de uma conta específica.
-  ///
-  /// Usado na tela de detalhe da conta para exibir o extrato.
-  ///
-  /// Copied from [watchAccountTransactions].
-  WatchAccountTransactionsProvider(
-    String accountId,
-  ) : this._internal(
-          (ref) => watchAccountTransactions(
-            ref as WatchAccountTransactionsRef,
-            accountId,
-          ),
-          from: watchAccountTransactionsProvider,
+final class WatchAccountTransactionsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Transaction>>, String> {
+  WatchAccountTransactionsFamily._()
+      : super(
+          retry: null,
           name: r'watchAccountTransactionsProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$watchAccountTransactionsHash,
-          dependencies: WatchAccountTransactionsFamily._dependencies,
-          allTransitiveDependencies:
-              WatchAccountTransactionsFamily._allTransitiveDependencies,
-          accountId: accountId,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
         );
 
-  WatchAccountTransactionsProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.accountId,
-  }) : super.internal();
+  /// Stream das últimas 30 transações de uma conta específica.
+  ///
+  /// Usado na tela de detalhe da conta para exibir o extrato.
 
-  final String accountId;
+  WatchAccountTransactionsProvider call(
+    String accountId,
+  ) =>
+      WatchAccountTransactionsProvider._(argument: accountId, from: this);
 
   @override
-  Override overrideWith(
-    Stream<List<Transaction>> Function(WatchAccountTransactionsRef provider)
-        create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: WatchAccountTransactionsProvider._internal(
-        (ref) => create(ref as WatchAccountTransactionsRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        accountId: accountId,
-      ),
-    );
+  String toString() => r'watchAccountTransactionsProvider';
+}
+
+/// Stream das transações de um cartão de crédito para um período de fatura.
+///
+/// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
+/// ciclo de cobrança típico (mês anterior + mês atual).
+
+@ProviderFor(watchCreditCardTransactions)
+final watchCreditCardTransactionsProvider =
+    WatchCreditCardTransactionsFamily._();
+
+/// Stream das transações de um cartão de crédito para um período de fatura.
+///
+/// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
+/// ciclo de cobrança típico (mês anterior + mês atual).
+
+final class WatchCreditCardTransactionsProvider extends $FunctionalProvider<
+        AsyncValue<List<Transaction>>,
+        List<Transaction>,
+        Stream<List<Transaction>>>
+    with
+        $FutureModifier<List<Transaction>>,
+        $StreamProvider<List<Transaction>> {
+  /// Stream das transações de um cartão de crédito para um período de fatura.
+  ///
+  /// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
+  /// ciclo de cobrança típico (mês anterior + mês atual).
+  WatchCreditCardTransactionsProvider._(
+      {required WatchCreditCardTransactionsFamily super.from,
+      required (
+        String,
+        String,
+      )
+          super.argument})
+      : super(
+          retry: null,
+          name: r'watchCreditCardTransactionsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchCreditCardTransactionsHash();
+
+  @override
+  String toString() {
+    return r'watchCreditCardTransactionsProvider'
+        ''
+        '$argument';
   }
 
+  @$internal
   @override
-  AutoDisposeStreamProviderElement<List<Transaction>> createElement() {
-    return _WatchAccountTransactionsProviderElement(this);
+  $StreamProviderElement<List<Transaction>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Transaction>> create(Ref ref) {
+    final argument = this.argument as (
+      String,
+      String,
+    );
+    return watchCreditCardTransactions(
+      ref,
+      argument.$1,
+      argument.$2,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is WatchAccountTransactionsProvider &&
-        other.accountId == accountId;
+    return other is WatchCreditCardTransactionsProvider &&
+        other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, accountId.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
-}
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin WatchAccountTransactionsRef
-    on AutoDisposeStreamProviderRef<List<Transaction>> {
-  /// The parameter `accountId` of this provider.
-  String get accountId;
-}
-
-class _WatchAccountTransactionsProviderElement
-    extends AutoDisposeStreamProviderElement<List<Transaction>>
-    with WatchAccountTransactionsRef {
-  _WatchAccountTransactionsProviderElement(super.provider);
-
-  @override
-  String get accountId =>
-      (origin as WatchAccountTransactionsProvider).accountId;
 }
 
 String _$watchCreditCardTransactionsHash() =>
@@ -739,224 +804,38 @@ String _$watchCreditCardTransactionsHash() =>
 ///
 /// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
 /// ciclo de cobrança típico (mês anterior + mês atual).
-///
-/// Copied from [watchCreditCardTransactions].
-@ProviderFor(watchCreditCardTransactions)
-const watchCreditCardTransactionsProvider = WatchCreditCardTransactionsFamily();
 
-/// Stream das transações de um cartão de crédito para um período de fatura.
-///
-/// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-/// ciclo de cobrança típico (mês anterior + mês atual).
-///
-/// Copied from [watchCreditCardTransactions].
-class WatchCreditCardTransactionsFamily
-    extends Family<AsyncValue<List<Transaction>>> {
-  /// Stream das transações de um cartão de crédito para um período de fatura.
-  ///
-  /// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-  /// ciclo de cobrança típico (mês anterior + mês atual).
-  ///
-  /// Copied from [watchCreditCardTransactions].
-  const WatchCreditCardTransactionsFamily();
+final class WatchCreditCardTransactionsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+            Stream<List<Transaction>>,
+            (
+              String,
+              String,
+            )> {
+  WatchCreditCardTransactionsFamily._()
+      : super(
+          retry: null,
+          name: r'watchCreditCardTransactionsProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
 
   /// Stream das transações de um cartão de crédito para um período de fatura.
   ///
   /// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
   /// ciclo de cobrança típico (mês anterior + mês atual).
-  ///
-  /// Copied from [watchCreditCardTransactions].
+
   WatchCreditCardTransactionsProvider call(
     String cardId,
     String yearMonth,
-  ) {
-    return WatchCreditCardTransactionsProvider(
-      cardId,
-      yearMonth,
-    );
-  }
+  ) =>
+      WatchCreditCardTransactionsProvider._(argument: (
+        cardId,
+        yearMonth,
+      ), from: this);
 
   @override
-  WatchCreditCardTransactionsProvider getProviderOverride(
-    covariant WatchCreditCardTransactionsProvider provider,
-  ) {
-    return call(
-      provider.cardId,
-      provider.yearMonth,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'watchCreditCardTransactionsProvider';
+  String toString() => r'watchCreditCardTransactionsProvider';
 }
-
-/// Stream das transações de um cartão de crédito para um período de fatura.
-///
-/// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-/// ciclo de cobrança típico (mês anterior + mês atual).
-///
-/// Copied from [watchCreditCardTransactions].
-class WatchCreditCardTransactionsProvider
-    extends AutoDisposeStreamProvider<List<Transaction>> {
-  /// Stream das transações de um cartão de crédito para um período de fatura.
-  ///
-  /// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-  /// ciclo de cobrança típico (mês anterior + mês atual).
-  ///
-  /// Copied from [watchCreditCardTransactions].
-  WatchCreditCardTransactionsProvider(
-    String cardId,
-    String yearMonth,
-  ) : this._internal(
-          (ref) => watchCreditCardTransactions(
-            ref as WatchCreditCardTransactionsRef,
-            cardId,
-            yearMonth,
-          ),
-          from: watchCreditCardTransactionsProvider,
-          name: r'watchCreditCardTransactionsProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$watchCreditCardTransactionsHash,
-          dependencies: WatchCreditCardTransactionsFamily._dependencies,
-          allTransitiveDependencies:
-              WatchCreditCardTransactionsFamily._allTransitiveDependencies,
-          cardId: cardId,
-          yearMonth: yearMonth,
-        );
-
-  WatchCreditCardTransactionsProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.cardId,
-    required this.yearMonth,
-  }) : super.internal();
-
-  final String cardId;
-  final String yearMonth;
-
-  @override
-  Override overrideWith(
-    Stream<List<Transaction>> Function(WatchCreditCardTransactionsRef provider)
-        create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: WatchCreditCardTransactionsProvider._internal(
-        (ref) => create(ref as WatchCreditCardTransactionsRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        cardId: cardId,
-        yearMonth: yearMonth,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeStreamProviderElement<List<Transaction>> createElement() {
-    return _WatchCreditCardTransactionsProviderElement(this);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is WatchCreditCardTransactionsProvider &&
-        other.cardId == cardId &&
-        other.yearMonth == yearMonth;
-  }
-
-  @override
-  int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, cardId.hashCode);
-    hash = _SystemHash.combine(hash, yearMonth.hashCode);
-
-    return _SystemHash.finish(hash);
-  }
-}
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin WatchCreditCardTransactionsRef
-    on AutoDisposeStreamProviderRef<List<Transaction>> {
-  /// The parameter `cardId` of this provider.
-  String get cardId;
-
-  /// The parameter `yearMonth` of this provider.
-  String get yearMonth;
-}
-
-class _WatchCreditCardTransactionsProviderElement
-    extends AutoDisposeStreamProviderElement<List<Transaction>>
-    with WatchCreditCardTransactionsRef {
-  _WatchCreditCardTransactionsProviderElement(super.provider);
-
-  @override
-  String get cardId => (origin as WatchCreditCardTransactionsProvider).cardId;
-  @override
-  String get yearMonth =>
-      (origin as WatchCreditCardTransactionsProvider).yearMonth;
-}
-
-String _$transactionFilterNotifierHash() =>
-    r'08191aa0d7fee06e3f6f7147e99713c34fa19b3b';
-
-/// Notifier do estado de filtros da tela de transações.
-///
-/// Copied from [TransactionFilterNotifier].
-@ProviderFor(TransactionFilterNotifier)
-final transactionFilterNotifierProvider = AutoDisposeNotifierProvider<
-    TransactionFilterNotifier, TransactionFilterState>.internal(
-  TransactionFilterNotifier.new,
-  name: r'transactionFilterNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$transactionFilterNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef _$TransactionFilterNotifier
-    = AutoDisposeNotifier<TransactionFilterState>;
-String _$transactionNotifierHash() =>
-    r'b1fe50b1be98d6b0032ac08510686e1abc443934';
-
-/// Notifier para operações de criação, edição e exclusão de transações.
-///
-/// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
-/// AsyncError = falha com mensagem.
-///
-/// Copied from [TransactionNotifier].
-@ProviderFor(TransactionNotifier)
-final transactionNotifierProvider =
-    AutoDisposeNotifierProvider<TransactionNotifier, AsyncValue<void>>.internal(
-  TransactionNotifier.new,
-  name: r'transactionNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$transactionNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef _$TransactionNotifier = AutoDisposeNotifier<AsyncValue<void>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

@@ -12,49 +12,40 @@ final class AppProviderObserver extends ProviderObserver {
   const AppProviderObserver();
 
   @override
-  void didAddProvider(
-    ProviderBase<Object?> provider,
-    Object? value,
-    ProviderContainer container,
-  ) {
-    AppLogger.debug('[Riverpod] ← ${_name(provider)}');
+  void didAddProvider(ProviderObserverContext context, Object? value) {
+    AppLogger.debug('[Riverpod] ← ${_name(context)}');
   }
 
   @override
   void didUpdateProvider(
-    ProviderBase<Object?> provider,
+    ProviderObserverContext context,
     Object? previousValue,
     Object? newValue,
-    ProviderContainer container,
   ) {
     // Só loga se o valor realmente mudou (evita spam em providers de stream)
     if (previousValue != newValue) {
-      AppLogger.debug('[Riverpod] ↺ ${_name(provider)}');
+      AppLogger.debug('[Riverpod] ↺ ${_name(context)}');
     }
   }
 
   @override
-  void didDisposeProvider(
-    ProviderBase<Object?> provider,
-    ProviderContainer container,
-  ) {
-    AppLogger.debug('[Riverpod] × ${_name(provider)}');
+  void didDisposeProvider(ProviderObserverContext context) {
+    AppLogger.debug('[Riverpod] × ${_name(context)}');
   }
 
   @override
   void providerDidFail(
-    ProviderBase<Object?> provider,
+    ProviderObserverContext context,
     Object error,
     StackTrace stackTrace,
-    ProviderContainer container,
   ) {
     AppLogger.error(
-      '[Riverpod] ✕ error in ${_name(provider)}',
+      '[Riverpod] ✕ error in ${_name(context)}',
       error,
       stackTrace,
     );
   }
 
-  String _name(ProviderBase<Object?> provider) =>
-      provider.name ?? provider.runtimeType.toString();
+  String _name(ProviderObserverContext context) =>
+      context.provider.name ?? context.provider.runtimeType.toString();
 }

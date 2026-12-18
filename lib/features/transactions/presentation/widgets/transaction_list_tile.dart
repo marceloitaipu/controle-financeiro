@@ -55,7 +55,7 @@ class TransactionListTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final categoriesAsync = ref.watch(watchCategoriesProvider(null));
-    final category = categoriesAsync.valueOrNull
+    final category = categoriesAsync.value
         ?.where((c) => c.id == transaction.categoryId)
         .firstOrNull;
 

@@ -21,7 +21,7 @@ class BudgetsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedMonth = ref.watch(selectedMonthNotifierProvider);
+    final selectedMonth = ref.watch(selectedMonthProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -49,7 +49,7 @@ class _MonthSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(selectedMonthNotifierProvider.notifier);
+    final notifier = ref.read(selectedMonthProvider.notifier);
     final months = [
       'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
       'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
@@ -75,7 +75,7 @@ class _MonthSelector extends ConsumerWidget {
         IconButton(
           icon: const Icon(Icons.chevron_right_rounded),
           onPressed:
-              ref.watch(selectedMonthNotifierProvider.notifier).isCurrentMonth
+              ref.watch(selectedMonthProvider.notifier).isCurrentMonth
                   ? null
                   : notifier.selectNext,
           tooltip: 'Próximo mês',
@@ -344,7 +344,7 @@ class _BudgetOptionsSheet extends StatelessWidget {
             onPressed: () async {
               Navigator.of(ctx).pop();
               await widgetRef
-                  .read(budgetNotifierProvider.notifier)
+                  .read(budgetProvider.notifier)
                   .deleteBudget(progress.budget.id);
               if (refContext.mounted) {
                 ScaffoldMessenger.of(refContext).showSnackBar(

@@ -23,7 +23,7 @@ class AccountsCarousel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accountsAsync = ref.watch(watchAccountsProvider);
-    final isVisible = ref.watch(balanceVisibilityNotifierProvider);
+    final isVisible = ref.watch(balanceVisibilityProvider);
 
     return accountsAsync.when(
       loading: () => _buildShimmer(),

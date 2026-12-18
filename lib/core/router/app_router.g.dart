@@ -6,27 +6,62 @@ part of 'app_router.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$appRouterHash() => r'1be3d097b6a5faab67176ad3244187bac7e03da0';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Provider do GoRouter — instância única (keepAlive: true).
+///
+/// Usa [_RouterAuthNotifier] com [GoRouter.refreshListenable] para reagir
+/// a mudanças de autenticação sem recriar o GoRouter. Isso preserva o
+/// histórico de navegação e evita flashes visuais ao fazer login/logout.
+
+@ProviderFor(appRouter)
+final appRouterProvider = AppRouterProvider._();
 
 /// Provider do GoRouter — instância única (keepAlive: true).
 ///
 /// Usa [_RouterAuthNotifier] com [GoRouter.refreshListenable] para reagir
 /// a mudanças de autenticação sem recriar o GoRouter. Isso preserva o
 /// histórico de navegação e evita flashes visuais ao fazer login/logout.
-///
-/// Copied from [appRouter].
-@ProviderFor(appRouter)
-final appRouterProvider = Provider<GoRouter>.internal(
-  appRouter,
-  name: r'appRouterProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$appRouterHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AppRouterRef = ProviderRef<GoRouter>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class AppRouterProvider
+    extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
+    with $Provider<GoRouter> {
+  /// Provider do GoRouter — instância única (keepAlive: true).
+  ///
+  /// Usa [_RouterAuthNotifier] com [GoRouter.refreshListenable] para reagir
+  /// a mudanças de autenticação sem recriar o GoRouter. Isso preserva o
+  /// histórico de navegação e evita flashes visuais ao fazer login/logout.
+  AppRouterProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'appRouterProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$appRouterHash();
+
+  @$internal
+  @override
+  $ProviderElement<GoRouter> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GoRouter create(Ref ref) {
+    return appRouter(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GoRouter value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GoRouter>(value),
+    );
+  }
+}
+
+String _$appRouterHash() => r'8339570c2bb11b07faf91064191f46ab7bf8e121';

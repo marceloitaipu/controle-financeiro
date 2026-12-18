@@ -194,8 +194,8 @@ class _ResultTile extends StatelessWidget {
       );
     }
 
-    final income = incomeAsync.valueOrNull ?? 0;
-    final expense = expenseAsync.valueOrNull ?? 0;
+    final income = incomeAsync.value ?? 0;
+    final expense = expenseAsync.value ?? 0;
     final result = income - expense;
     final isPositive = result >= 0;
     final color = isPositive ? AppColors.income : AppColors.expense;

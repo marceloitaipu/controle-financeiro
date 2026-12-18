@@ -51,7 +51,7 @@ final class ExportService {
       ),
     ];
 
-    final csv = const ListToCsvConverter(fieldDelimiter: ';').convert(rows);
+    final csv = const CsvEncoder(fieldDelimiter: ';').convert(rows);
 
     final dir = await getTemporaryDirectory();
     final filename =
@@ -61,9 +61,12 @@ final class ExportService {
 
     AppLogger.info('ExportService: CSV gerado em ${file.path}');
 
-    await Share.shareXFiles(
-      [XFile(file.path, mimeType: 'text/csv', name: filename)],
-      subject: 'Transações exportadas — ${_dateFmt.format(start)} a ${_dateFmt.format(end)}',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'text/csv', name: filename)],
+        subject: 'Transações exportadas — '
+            '${_dateFmt.format(start)} a ${_dateFmt.format(end)}',
+      ),
     );
   }
 

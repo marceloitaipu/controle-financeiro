@@ -130,7 +130,7 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
       );
     }
 
-    final notifier = ref.read(budgetNotifierProvider.notifier);
+    final notifier = ref.read(budgetProvider.notifier);
     final ok = _isEditMode
         ? await notifier.updateBudget(budget)
         : await notifier.createBudget(budget);
@@ -166,6 +166,9 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // Mantém o notifier vivo enquanto o formulário salva: no Riverpod 3,
+    // alterar o estado de um notifier já descartado lança exceção.
+    ref.watch(budgetProvider);
     final theme = Theme.of(context);
 
     return Padding(

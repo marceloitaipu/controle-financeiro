@@ -70,7 +70,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     if (_currentPage == 1) {
       if (!_formKey.currentState!.validate()) return;
       FocusScope.of(context).unfocus();
-      await ref.read(onboardingNotifierProvider.notifier).savePartialProgress(
+      await ref.read(onboardingProvider.notifier).savePartialProgress(
             displayName: _nameController.text.trim(),
             preferredCurrency: _selectedCurrency,
           );
@@ -83,7 +83,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Future<void> _finishOnboarding() async {
-    await ref.read(onboardingNotifierProvider.notifier).completeOnboarding(
+    await ref.read(onboardingProvider.notifier).completeOnboarding(
           displayName: _nameController.text.trim(),
           preferredCurrency: _selectedCurrency,
         );
@@ -91,7 +91,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<AsyncValue<void>>(onboardingNotifierProvider, (prev, next) {
+    ref.listen<AsyncValue<void>>(onboardingProvider, (prev, next) {
       next.whenOrNull(
         error: (e, _) => AppSnackBar.error(
           context,
@@ -100,7 +100,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       );
     });
 
-    final isLoading = ref.watch(onboardingNotifierProvider).isLoading;
+    final isLoading = ref.watch(onboardingProvider).isLoading;
 
     return Scaffold(
       body: SafeArea(

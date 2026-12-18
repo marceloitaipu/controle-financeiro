@@ -23,7 +23,7 @@ class TransactionsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final filterState = ref.watch(transactionFilterNotifierProvider);
+    final filterState = ref.watch(transactionFilterProvider);
     final filterCount = filterState.activeFilterCount;
 
     return Scaffold(
@@ -114,7 +114,7 @@ class _TypeFilterBar extends StatelessWidget {
             isSelected: filterState.type == null,
             color: Theme.of(context).colorScheme.primary,
             onTap: () => ref
-                .read(transactionFilterNotifierProvider.notifier)
+                .read(transactionFilterProvider.notifier)
                 .setType(null),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -123,7 +123,7 @@ class _TypeFilterBar extends StatelessWidget {
             isSelected: filterState.type == TransactionType.income,
             color: AppColors.income,
             onTap: () => ref
-                .read(transactionFilterNotifierProvider.notifier)
+                .read(transactionFilterProvider.notifier)
                 .setType(filterState.type == TransactionType.income
                     ? null
                     : TransactionType.income),
@@ -134,7 +134,7 @@ class _TypeFilterBar extends StatelessWidget {
             isSelected: filterState.type == TransactionType.expense,
             color: AppColors.expense,
             onTap: () => ref
-                .read(transactionFilterNotifierProvider.notifier)
+                .read(transactionFilterProvider.notifier)
                 .setType(filterState.type == TransactionType.expense
                     ? null
                     : TransactionType.expense),
@@ -145,7 +145,7 @@ class _TypeFilterBar extends StatelessWidget {
             isSelected: filterState.type == TransactionType.transfer,
             color: AppColors.transfer,
             onTap: () => ref
-                .read(transactionFilterNotifierProvider.notifier)
+                .read(transactionFilterProvider.notifier)
                 .setType(filterState.type == TransactionType.transfer
                     ? null
                     : TransactionType.transfer),
@@ -239,7 +239,7 @@ class _ActivePeriodBanner extends StatelessWidget {
           ),
           GestureDetector(
             onTap: () => ref
-                .read(transactionFilterNotifierProvider.notifier)
+                .read(transactionFilterProvider.notifier)
                 .setDateRange(null, null),
             child: Icon(Icons.close,
                 size: 16, color: colorScheme.onSurfaceVariant),
@@ -326,7 +326,7 @@ class _TransactionsList extends ConsumerWidget {
 
   Widget _buildEmpty(BuildContext context, WidgetRef ref) {
     final hasFilters =
-        ref.watch(transactionFilterNotifierProvider).hasActiveFilters;
+        ref.watch(transactionFilterProvider).hasActiveFilters;
 
     return Center(
       child: Padding(
@@ -353,7 +353,7 @@ class _TransactionsList extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
               OutlinedButton.icon(
                 onPressed: () => ref
-                    .read(transactionFilterNotifierProvider.notifier)
+                    .read(transactionFilterProvider.notifier)
                     .reset(),
                 icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
                 label: const Text('Limpar filtros'),

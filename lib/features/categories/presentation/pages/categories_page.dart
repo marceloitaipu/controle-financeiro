@@ -302,7 +302,7 @@ class _CategoryTile extends ConsumerWidget {
 
     if (confirmed == true && context.mounted) {
       final success = await ref
-          .read(categoryNotifierProvider.notifier)
+          .read(categoryProvider.notifier)
           .deleteCategory(category.id);
       if (!success && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

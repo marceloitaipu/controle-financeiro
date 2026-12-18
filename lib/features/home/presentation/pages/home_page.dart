@@ -25,7 +25,7 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
-    final currentUser = authState.valueOrNull;
+    final currentUser = authState.value;
     final firstName = currentUser?.displayName?.split(' ').first ?? 'você';
 
     // Ativa o agendador de notificações (keepAlive) ao abrir o app
@@ -129,11 +129,11 @@ class _DashboardBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedMonth = ref.watch(selectedMonthNotifierProvider);
+    final selectedMonth = ref.watch(selectedMonthProvider);
 
     return RefreshIndicator(
       onRefresh: () async {
-        ref.invalidate(selectedMonthNotifierProvider);
+        ref.invalidate(selectedMonthProvider);
       },
       child: ListView(
         padding: const EdgeInsets.only(bottom: 100),

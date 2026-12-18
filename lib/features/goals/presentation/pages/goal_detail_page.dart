@@ -232,7 +232,7 @@ class GoalDetailPage extends ConsumerWidget {
     );
     if ((ok ?? false) && context.mounted) {
       final deleted = await ref
-          .read(goalNotifierProvider.notifier)
+          .read(goalProvider.notifier)
           .deleteGoal(goal.id);
       if (deleted && context.mounted) context.pop();
     }
@@ -403,7 +403,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
     setState(() => _isSaving = true);
     final cents = (amount * 100).round();
     final ok = await ref
-        .read(goalNotifierProvider.notifier)
+        .read(goalProvider.notifier)
         .addProgress(widget.goal.id, cents);
     if (mounted) {
       setState(() => _isSaving = false);

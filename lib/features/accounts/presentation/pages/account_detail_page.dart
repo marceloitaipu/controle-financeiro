@@ -245,7 +245,7 @@ class _DetailContent extends ConsumerWidget {
 
     if (confirmed == true && context.mounted) {
       final success = await ref
-          .read(accountNotifierProvider.notifier)
+          .read(accountProvider.notifier)
           .deleteAccount(account.id);
 
       if (success && context.mounted) {

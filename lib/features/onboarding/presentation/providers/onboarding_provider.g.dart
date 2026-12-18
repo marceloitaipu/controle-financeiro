@@ -6,100 +6,240 @@ part of 'onboarding_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(categoryRemoteDataSource)
+final categoryRemoteDataSourceProvider = CategoryRemoteDataSourceProvider._();
+
+final class CategoryRemoteDataSourceProvider extends $FunctionalProvider<
+    CategoryRemoteDataSource,
+    CategoryRemoteDataSource,
+    CategoryRemoteDataSource> with $Provider<CategoryRemoteDataSource> {
+  CategoryRemoteDataSourceProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'categoryRemoteDataSourceProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$categoryRemoteDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<CategoryRemoteDataSource> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CategoryRemoteDataSource create(Ref ref) {
+    return categoryRemoteDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CategoryRemoteDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CategoryRemoteDataSource>(value),
+    );
+  }
+}
+
 String _$categoryRemoteDataSourceHash() =>
     r'cd61fc8bf64981876a7a530913530974cd5c8d92';
 
-/// See also [categoryRemoteDataSource].
-@ProviderFor(categoryRemoteDataSource)
-final categoryRemoteDataSourceProvider =
-    Provider<CategoryRemoteDataSource>.internal(
-  categoryRemoteDataSource,
-  name: r'categoryRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$categoryRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+@ProviderFor(onboardingRemoteDataSource)
+final onboardingRemoteDataSourceProvider =
+    OnboardingRemoteDataSourceProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef CategoryRemoteDataSourceRef = ProviderRef<CategoryRemoteDataSource>;
+final class OnboardingRemoteDataSourceProvider extends $FunctionalProvider<
+    OnboardingRemoteDataSource,
+    OnboardingRemoteDataSource,
+    OnboardingRemoteDataSource> with $Provider<OnboardingRemoteDataSource> {
+  OnboardingRemoteDataSourceProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'onboardingRemoteDataSourceProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$onboardingRemoteDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<OnboardingRemoteDataSource> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  OnboardingRemoteDataSource create(Ref ref) {
+    return onboardingRemoteDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OnboardingRemoteDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OnboardingRemoteDataSource>(value),
+    );
+  }
+}
+
 String _$onboardingRemoteDataSourceHash() =>
     r'99c8d1d66239765659db387faef6935365cf4d90';
 
-/// See also [onboardingRemoteDataSource].
-@ProviderFor(onboardingRemoteDataSource)
-final onboardingRemoteDataSourceProvider =
-    Provider<OnboardingRemoteDataSource>.internal(
-  onboardingRemoteDataSource,
-  name: r'onboardingRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$onboardingRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+@ProviderFor(onboardingRepository)
+final onboardingRepositoryProvider = OnboardingRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef OnboardingRemoteDataSourceRef = ProviderRef<OnboardingRemoteDataSource>;
+final class OnboardingRepositoryProvider extends $FunctionalProvider<
+    OnboardingRepository,
+    OnboardingRepository,
+    OnboardingRepository> with $Provider<OnboardingRepository> {
+  OnboardingRepositoryProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'onboardingRepositoryProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$onboardingRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<OnboardingRepository> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  OnboardingRepository create(Ref ref) {
+    return onboardingRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OnboardingRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OnboardingRepository>(value),
+    );
+  }
+}
+
 String _$onboardingRepositoryHash() =>
     r'cd6f3ab218b474e7749be8f4521eac4150745030';
 
-/// See also [onboardingRepository].
-@ProviderFor(onboardingRepository)
-final onboardingRepositoryProvider = Provider<OnboardingRepository>.internal(
-  onboardingRepository,
-  name: r'onboardingRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$onboardingRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+/// Carrega o status de onboarding do usuário atual.
+/// Retorna null se não houver usuário autenticado.
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef OnboardingRepositoryRef = ProviderRef<OnboardingRepository>;
-String _$onboardingStatusHash() => r'4fd8323d3da5a2712ae3e505f251090a8c6f630e';
+@ProviderFor(onboardingStatus)
+final onboardingStatusProvider = OnboardingStatusProvider._();
 
 /// Carrega o status de onboarding do usuário atual.
 /// Retorna null se não houver usuário autenticado.
-///
-/// Copied from [onboardingStatus].
-@ProviderFor(onboardingStatus)
-final onboardingStatusProvider = FutureProvider<OnboardingStatus?>.internal(
-  onboardingStatus,
-  name: r'onboardingStatusProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$onboardingStatusHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef OnboardingStatusRef = FutureProviderRef<OnboardingStatus?>;
+final class OnboardingStatusProvider extends $FunctionalProvider<
+        AsyncValue<OnboardingStatus?>,
+        OnboardingStatus?,
+        FutureOr<OnboardingStatus?>>
+    with
+        $FutureModifier<OnboardingStatus?>,
+        $FutureProvider<OnboardingStatus?> {
+  /// Carrega o status de onboarding do usuário atual.
+  /// Retorna null se não houver usuário autenticado.
+  OnboardingStatusProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'onboardingStatusProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$onboardingStatusHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<OnboardingStatus?> $createElement(
+          $ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<OnboardingStatus?> create(Ref ref) {
+    return onboardingStatus(ref);
+  }
+}
+
+String _$onboardingStatusHash() => r'4fd8323d3da5a2712ae3e505f251090a8c6f630e';
+
+/// Estado do onboarding durante as ações (loading, error, data).
+
+@ProviderFor(OnboardingNotifier)
+final onboardingProvider = OnboardingNotifierProvider._();
+
+/// Estado do onboarding durante as ações (loading, error, data).
+final class OnboardingNotifierProvider
+    extends $NotifierProvider<OnboardingNotifier, AsyncValue<void>> {
+  /// Estado do onboarding durante as ações (loading, error, data).
+  OnboardingNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'onboardingProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$onboardingNotifierHash();
+
+  @$internal
+  @override
+  OnboardingNotifier create() => OnboardingNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<void>>(value),
+    );
+  }
+}
+
 String _$onboardingNotifierHash() =>
     r'064a377736c654e146a98457f74f8faa1eae8fda';
 
 /// Estado do onboarding durante as ações (loading, error, data).
-///
-/// Copied from [OnboardingNotifier].
-@ProviderFor(OnboardingNotifier)
-final onboardingNotifierProvider =
-    AutoDisposeNotifierProvider<OnboardingNotifier, AsyncValue<void>>.internal(
-  OnboardingNotifier.new,
-  name: r'onboardingNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$onboardingNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$OnboardingNotifier = AutoDisposeNotifier<AsyncValue<void>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+abstract class _$OnboardingNotifier extends $Notifier<AsyncValue<void>> {
+  AsyncValue<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}

@@ -6,274 +6,395 @@ part of 'credit_card_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(creditCardRemoteDataSource)
+final creditCardRemoteDataSourceProvider =
+    CreditCardRemoteDataSourceProvider._();
+
+final class CreditCardRemoteDataSourceProvider extends $FunctionalProvider<
+    CreditCardRemoteDataSource,
+    CreditCardRemoteDataSource,
+    CreditCardRemoteDataSource> with $Provider<CreditCardRemoteDataSource> {
+  CreditCardRemoteDataSourceProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'creditCardRemoteDataSourceProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$creditCardRemoteDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<CreditCardRemoteDataSource> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CreditCardRemoteDataSource create(Ref ref) {
+    return creditCardRemoteDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CreditCardRemoteDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CreditCardRemoteDataSource>(value),
+    );
+  }
+}
+
 String _$creditCardRemoteDataSourceHash() =>
     r'74879d5d3d6dc5f817c11d67c0f0865ebb867f9a';
 
-/// See also [creditCardRemoteDataSource].
-@ProviderFor(creditCardRemoteDataSource)
-final creditCardRemoteDataSourceProvider =
-    Provider<CreditCardRemoteDataSource>.internal(
-  creditCardRemoteDataSource,
-  name: r'creditCardRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$creditCardRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+@ProviderFor(creditCardRepository)
+final creditCardRepositoryProvider = CreditCardRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef CreditCardRemoteDataSourceRef = ProviderRef<CreditCardRemoteDataSource>;
+final class CreditCardRepositoryProvider extends $FunctionalProvider<
+    CreditCardRepository,
+    CreditCardRepository,
+    CreditCardRepository> with $Provider<CreditCardRepository> {
+  CreditCardRepositoryProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'creditCardRepositoryProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$creditCardRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<CreditCardRepository> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CreditCardRepository create(Ref ref) {
+    return creditCardRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CreditCardRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CreditCardRepository>(value),
+    );
+  }
+}
+
 String _$creditCardRepositoryHash() =>
     r'43a994415ecc0bf56e2a251cdecf4d98c07af3aa';
 
-/// See also [creditCardRepository].
-@ProviderFor(creditCardRepository)
-final creditCardRepositoryProvider = Provider<CreditCardRepository>.internal(
-  creditCardRepository,
-  name: r'creditCardRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$creditCardRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef CreditCardRepositoryRef = ProviderRef<CreditCardRepository>;
-String _$watchCreditCardsHash() => r'3c25d188763d28f8feb5012b9af3ff1b8c844544';
-
-/// See also [watchCreditCards].
 @ProviderFor(watchCreditCards)
-final watchCreditCardsProvider =
-    AutoDisposeStreamProvider<List<CreditCard>>.internal(
-  watchCreditCards,
-  name: r'watchCreditCardsProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$watchCreditCardsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final watchCreditCardsProvider = WatchCreditCardsProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef WatchCreditCardsRef = AutoDisposeStreamProviderRef<List<CreditCard>>;
-String _$watchInvoicesHash() => r'2578e6def6f49fb77b6dd65a475b96a1aa9de9c2';
-
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
-
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
-  }
-
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
-  }
-}
-
-/// See also [watchInvoices].
-@ProviderFor(watchInvoices)
-const watchInvoicesProvider = WatchInvoicesFamily();
-
-/// See also [watchInvoices].
-class WatchInvoicesFamily extends Family<AsyncValue<List<Invoice>>> {
-  /// See also [watchInvoices].
-  const WatchInvoicesFamily();
-
-  /// See also [watchInvoices].
-  WatchInvoicesProvider call(
-    String cardId,
-  ) {
-    return WatchInvoicesProvider(
-      cardId,
-    );
-  }
-
-  @override
-  WatchInvoicesProvider getProviderOverride(
-    covariant WatchInvoicesProvider provider,
-  ) {
-    return call(
-      provider.cardId,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'watchInvoicesProvider';
-}
-
-/// See also [watchInvoices].
-class WatchInvoicesProvider extends AutoDisposeStreamProvider<List<Invoice>> {
-  /// See also [watchInvoices].
-  WatchInvoicesProvider(
-    String cardId,
-  ) : this._internal(
-          (ref) => watchInvoices(
-            ref as WatchInvoicesRef,
-            cardId,
-          ),
-          from: watchInvoicesProvider,
-          name: r'watchInvoicesProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$watchInvoicesHash,
-          dependencies: WatchInvoicesFamily._dependencies,
-          allTransitiveDependencies:
-              WatchInvoicesFamily._allTransitiveDependencies,
-          cardId: cardId,
+final class WatchCreditCardsProvider extends $FunctionalProvider<
+        AsyncValue<List<CreditCard>>,
+        List<CreditCard>,
+        Stream<List<CreditCard>>>
+    with $FutureModifier<List<CreditCard>>, $StreamProvider<List<CreditCard>> {
+  WatchCreditCardsProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'watchCreditCardsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
         );
 
-  WatchInvoicesProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.cardId,
-  }) : super.internal();
+  @override
+  String debugGetCreateSourceHash() => _$watchCreditCardsHash();
 
-  final String cardId;
+  @$internal
+  @override
+  $StreamProviderElement<List<CreditCard>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
-  Override overrideWith(
-    Stream<List<Invoice>> Function(WatchInvoicesRef provider) create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: WatchInvoicesProvider._internal(
-        (ref) => create(ref as WatchInvoicesRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        cardId: cardId,
-      ),
-    );
+  Stream<List<CreditCard>> create(Ref ref) {
+    return watchCreditCards(ref);
+  }
+}
+
+String _$watchCreditCardsHash() => r'3c25d188763d28f8feb5012b9af3ff1b8c844544';
+
+@ProviderFor(watchInvoices)
+final watchInvoicesProvider = WatchInvoicesFamily._();
+
+final class WatchInvoicesProvider extends $FunctionalProvider<
+        AsyncValue<List<Invoice>>, List<Invoice>, Stream<List<Invoice>>>
+    with $FutureModifier<List<Invoice>>, $StreamProvider<List<Invoice>> {
+  WatchInvoicesProvider._(
+      {required WatchInvoicesFamily super.from, required String super.argument})
+      : super(
+          retry: null,
+          name: r'watchInvoicesProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchInvoicesHash();
+
+  @override
+  String toString() {
+    return r'watchInvoicesProvider'
+        ''
+        '($argument)';
   }
 
+  @$internal
   @override
-  AutoDisposeStreamProviderElement<List<Invoice>> createElement() {
-    return _WatchInvoicesProviderElement(this);
+  $StreamProviderElement<List<Invoice>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Invoice>> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchInvoices(
+      ref,
+      argument,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is WatchInvoicesProvider && other.cardId == cardId;
+    return other is WatchInvoicesProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, cardId.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin WatchInvoicesRef on AutoDisposeStreamProviderRef<List<Invoice>> {
-  /// The parameter `cardId` of this provider.
-  String get cardId;
-}
+String _$watchInvoicesHash() => r'2578e6def6f49fb77b6dd65a475b96a1aa9de9c2';
 
-class _WatchInvoicesProviderElement
-    extends AutoDisposeStreamProviderElement<List<Invoice>>
-    with WatchInvoicesRef {
-  _WatchInvoicesProviderElement(super.provider);
+final class WatchInvoicesFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Invoice>>, String> {
+  WatchInvoicesFamily._()
+      : super(
+          retry: null,
+          name: r'watchInvoicesProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  WatchInvoicesProvider call(
+    String cardId,
+  ) =>
+      WatchInvoicesProvider._(argument: cardId, from: this);
 
   @override
-  String get cardId => (origin as WatchInvoicesProvider).cardId;
+  String toString() => r'watchInvoicesProvider';
+}
+
+/// Notifier para operações de criação, edição e exclusão de cartões.
+
+@ProviderFor(CreditCardNotifier)
+final creditCardProvider = CreditCardNotifierProvider._();
+
+/// Notifier para operações de criação, edição e exclusão de cartões.
+final class CreditCardNotifierProvider
+    extends $NotifierProvider<CreditCardNotifier, AsyncValue<void>> {
+  /// Notifier para operações de criação, edição e exclusão de cartões.
+  CreditCardNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'creditCardProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$creditCardNotifierHash();
+
+  @$internal
+  @override
+  CreditCardNotifier create() => CreditCardNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<void>>(value),
+    );
+  }
 }
 
 String _$creditCardNotifierHash() =>
     r'2e0206a467da4d0a08a875582e648007694d4028';
 
 /// Notifier para operações de criação, edição e exclusão de cartões.
-///
-/// Copied from [CreditCardNotifier].
-@ProviderFor(CreditCardNotifier)
-final creditCardNotifierProvider =
-    AutoDisposeNotifierProvider<CreditCardNotifier, AsyncValue<void>>.internal(
-  CreditCardNotifier.new,
-  name: r'creditCardNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$creditCardNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$CreditCardNotifier = AutoDisposeNotifier<AsyncValue<void>>;
+abstract class _$CreditCardNotifier extends $Notifier<AsyncValue<void>> {
+  AsyncValue<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
+///
+/// Para cada parcela, cria uma transação com [accountId] vazio e atualiza o
+/// total da fatura do mês correspondente de forma atômica.
+
+@ProviderFor(PurchaseNotifier)
+final purchaseProvider = PurchaseNotifierProvider._();
+
+/// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
+///
+/// Para cada parcela, cria uma transação com [accountId] vazio e atualiza o
+/// total da fatura do mês correspondente de forma atômica.
+final class PurchaseNotifierProvider
+    extends $NotifierProvider<PurchaseNotifier, AsyncValue<void>> {
+  /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
+  ///
+  /// Para cada parcela, cria uma transação com [accountId] vazio e atualiza o
+  /// total da fatura do mês correspondente de forma atômica.
+  PurchaseNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'purchaseProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$purchaseNotifierHash();
+
+  @$internal
+  @override
+  PurchaseNotifier create() => PurchaseNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<void>>(value),
+    );
+  }
+}
+
 String _$purchaseNotifierHash() => r'7b2f395a2462689fc6f840e0374ca522bd4f3bc2';
 
 /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
 ///
 /// Para cada parcela, cria uma transação com [accountId] vazio e atualiza o
 /// total da fatura do mês correspondente de forma atômica.
-///
-/// Copied from [PurchaseNotifier].
-@ProviderFor(PurchaseNotifier)
-final purchaseNotifierProvider =
-    AutoDisposeNotifierProvider<PurchaseNotifier, AsyncValue<void>>.internal(
-  PurchaseNotifier.new,
-  name: r'purchaseNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$purchaseNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$PurchaseNotifier = AutoDisposeNotifier<AsyncValue<void>>;
-String _$payInvoiceNotifierHash() =>
-    r'4c237029891be3b058823c061c3515ccd6c6db9e';
+abstract class _$PurchaseNotifier extends $Notifier<AsyncValue<void>> {
+  AsyncValue<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
 
 /// Notifier para pagamento de fatura de cartão de crédito.
 ///
 /// 1. Cria uma transação de despesa na conta de pagamento.
 /// 2. Marca a fatura como paga com o ID da transação criada.
-///
-/// Copied from [PayInvoiceNotifier].
-@ProviderFor(PayInvoiceNotifier)
-final payInvoiceNotifierProvider =
-    AutoDisposeNotifierProvider<PayInvoiceNotifier, AsyncValue<void>>.internal(
-  PayInvoiceNotifier.new,
-  name: r'payInvoiceNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$payInvoiceNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$PayInvoiceNotifier = AutoDisposeNotifier<AsyncValue<void>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+@ProviderFor(PayInvoiceNotifier)
+final payInvoiceProvider = PayInvoiceNotifierProvider._();
+
+/// Notifier para pagamento de fatura de cartão de crédito.
+///
+/// 1. Cria uma transação de despesa na conta de pagamento.
+/// 2. Marca a fatura como paga com o ID da transação criada.
+final class PayInvoiceNotifierProvider
+    extends $NotifierProvider<PayInvoiceNotifier, AsyncValue<void>> {
+  /// Notifier para pagamento de fatura de cartão de crédito.
+  ///
+  /// 1. Cria uma transação de despesa na conta de pagamento.
+  /// 2. Marca a fatura como paga com o ID da transação criada.
+  PayInvoiceNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'payInvoiceProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$payInvoiceNotifierHash();
+
+  @$internal
+  @override
+  PayInvoiceNotifier create() => PayInvoiceNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<void>>(value),
+    );
+  }
+}
+
+String _$payInvoiceNotifierHash() =>
+    r'6e39386a78d4eb962839e8e8dc9c6b5729454dba';
+
+/// Notifier para pagamento de fatura de cartão de crédito.
+///
+/// 1. Cria uma transação de despesa na conta de pagamento.
+/// 2. Marca a fatura como paga com o ID da transação criada.
+
+abstract class _$PayInvoiceNotifier extends $Notifier<AsyncValue<void>> {
+  AsyncValue<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
