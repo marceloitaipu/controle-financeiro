@@ -102,51 +102,6 @@ final class FirebaseFirestoreProvider extends $FunctionalProvider<
 
 String _$firebaseFirestoreHash() => r'211c9d7cd91051da8adfacbf85a09b8bad1d41e8';
 
-/// Provider da instância do [FirebaseStorage].
-
-@ProviderFor(firebaseStorage)
-final firebaseStorageProvider = FirebaseStorageProvider._();
-
-/// Provider da instância do [FirebaseStorage].
-
-final class FirebaseStorageProvider extends $FunctionalProvider<FirebaseStorage,
-    FirebaseStorage, FirebaseStorage> with $Provider<FirebaseStorage> {
-  /// Provider da instância do [FirebaseStorage].
-  FirebaseStorageProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'firebaseStorageProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
-
-  @override
-  String debugGetCreateSourceHash() => _$firebaseStorageHash();
-
-  @$internal
-  @override
-  $ProviderElement<FirebaseStorage> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  FirebaseStorage create(Ref ref) {
-    return firebaseStorage(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(FirebaseStorage value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<FirebaseStorage>(value),
-    );
-  }
-}
-
-String _$firebaseStorageHash() => r'4d34fbbd82ac849c74805e19a05079afa5e20cad';
-
 /// Provider do ID do usuário autenticado.
 /// Retorna null se não houver usuário autenticado.
 /// Prefira este provider para evitar crashes fora do contexto autenticado.
@@ -198,7 +153,45 @@ final class CurrentUserIdOrNullProvider
 }
 
 String _$currentUserIdOrNullHash() =>
-    r'3b614b155f4b3f9b2d698ffec5dce3323ea9a4d2';
+    r'9a816dbc20bf7e294fcdd3962cf743d5227d381f';
+
+/// Usuário do Firebase Auth, atualizado a cada login e logout.
+
+@ProviderFor(firebaseAuthUser)
+final firebaseAuthUserProvider = FirebaseAuthUserProvider._();
+
+/// Usuário do Firebase Auth, atualizado a cada login e logout.
+
+final class FirebaseAuthUserProvider
+    extends $FunctionalProvider<AsyncValue<User?>, User?, Stream<User?>>
+    with $FutureModifier<User?>, $StreamProvider<User?> {
+  /// Usuário do Firebase Auth, atualizado a cada login e logout.
+  FirebaseAuthUserProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'firebaseAuthUserProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$firebaseAuthUserHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<User?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<User?> create(Ref ref) {
+    return firebaseAuthUser(ref);
+  }
+}
+
+String _$firebaseAuthUserHash() => r'ed1fc093f42f3f85c2d5cc78abaf612d80739e64';
 
 /// Provider do ID do usuário autenticado.
 /// Lança [StateError] apenas se chamado fora de uma rota autenticada

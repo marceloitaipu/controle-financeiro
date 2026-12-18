@@ -2,7 +2,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'firebase_providers.g.dart';
@@ -15,17 +14,21 @@ FirebaseAuth firebaseAuth(Ref ref) => FirebaseAuth.instance;
 @Riverpod(keepAlive: true)
 FirebaseFirestore firebaseFirestore(Ref ref) => FirebaseFirestore.instance;
 
-/// Provider da instância do [FirebaseStorage].
-@Riverpod(keepAlive: true)
-FirebaseStorage firebaseStorage(Ref ref) => FirebaseStorage.instance;
-
 /// Provider do ID do usuário autenticado.
 /// Retorna null se não houver usuário autenticado.
 /// Prefira este provider para evitar crashes fora do contexto autenticado.
 @riverpod
 String? currentUserIdOrNull(Ref ref) {
-  return FirebaseAuth.instance.currentUser?.uid;
+  // Reage a login e logout; antes do primeiro evento usa o usuário atual.
+  final user = ref.watch(firebaseAuthUserProvider);
+  if (user.hasValue) return user.value?.uid;
+  return ref.watch(firebaseAuthProvider).currentUser?.uid;
 }
+
+/// Usuário do Firebase Auth, atualizado a cada login e logout.
+@Riverpod(keepAlive: true)
+Stream<User?> firebaseAuthUser(Ref ref) =>
+    ref.watch(firebaseAuthProvider).authStateChanges();
 
 /// Provider do ID do usuário autenticado.
 /// Lança [StateError] apenas se chamado fora de uma rota autenticada

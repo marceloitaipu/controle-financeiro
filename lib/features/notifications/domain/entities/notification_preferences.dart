@@ -12,6 +12,7 @@ final class NotificationPreferences extends Equatable {
     this.budgetAlerts = true,
     this.goalReminders = true,
     this.weeklyReport = false,
+    this.billReminders = true,
   });
 
   /// Habilita o lembrete diário para registro de transações.
@@ -32,6 +33,9 @@ final class NotificationPreferences extends Equatable {
   /// Habilita relatório semanal aos domingos às 9h.
   final bool weeklyReport;
 
+  /// Avisa no dia do vencimento das contas fixas ainda em aberto.
+  final bool billReminders;
+
   /// [TimeOfDay] derivado dos campos de hora/minuto do lembrete diário.
   TimeOfDay get dailyReminderTime =>
       TimeOfDay(hour: dailyReminderHour, minute: dailyReminderMinute);
@@ -43,6 +47,7 @@ final class NotificationPreferences extends Equatable {
     bool? budgetAlerts,
     bool? goalReminders,
     bool? weeklyReport,
+    bool? billReminders,
   }) =>
       NotificationPreferences(
         dailyReminder: dailyReminder ?? this.dailyReminder,
@@ -51,6 +56,7 @@ final class NotificationPreferences extends Equatable {
         budgetAlerts: budgetAlerts ?? this.budgetAlerts,
         goalReminders: goalReminders ?? this.goalReminders,
         weeklyReport: weeklyReport ?? this.weeklyReport,
+        billReminders: billReminders ?? this.billReminders,
       );
 
   @override
@@ -61,5 +67,6 @@ final class NotificationPreferences extends Equatable {
         budgetAlerts,
         goalReminders,
         weeklyReport,
+        billReminders,
       ];
 }

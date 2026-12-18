@@ -110,6 +110,26 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
           const SizedBox(height: AppSpacing.md),
 
+          // ── Contas fixas ───────────────────────────────────────────────────
+          _SectionCard(
+            title: 'Contas fixas',
+            icon: Icons.receipt_long_rounded,
+            iconColor: AppColors.expense,
+            children: [
+              SwitchListTile(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                title: const Text('Vencimento das contas'),
+                subtitle: const Text(
+                    'Avisa às 9h no dia do vencimento das contas em aberto'),
+                value: prefs.billReminders,
+                onChanged: (v) => notifier.setBillReminders(v),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: AppSpacing.md),
+
           // ── Lembretes de metas ─────────────────────────────────────────────
           _SectionCard(
             title: 'Metas',

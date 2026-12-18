@@ -6,12 +6,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
-import '../../../attachments/presentation/pages/attachment_viewer_page.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../domain/entities/transaction.dart';
@@ -211,10 +209,6 @@ class _DetailContent extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl3),
 
           // ── Comprovantes ──────────────────────────────────────────────────
-          if (tx.attachmentUrls.isNotEmpty) ...[        
-            _AttachmentSection(urls: tx.attachmentUrls),
-            const SizedBox(height: AppSpacing.xl3),
-          ],
 
           // ── Botão Editar ──────────────────────────────────────────────────
           FilledButton.icon(
@@ -391,153 +385,3 @@ class _CategoryTile extends ConsumerWidget {
     );
   }
 }
-
-// ── Seção de comprovantes ─────────────────────────────────────────────────────
-
-class _AttachmentSection extends StatelessWidget {
-  const _AttachmentSection({required this.urls});
-
-  final List<String> urls;
-
-  static bool _isImage(String url) {
-    final ext = url.toLowerCase().split('.').last.split('?').first;
-    return ['jpg', 'jpeg', 'png', 'gif', 'webp'].contains(ext);
-  }
-
-  static String _nameFromUrl(String url) {
-    try {
-      final uri = Uri.parse(url);
-      final raw = Uri.decodeComponent(uri.pathSegments.last);
-      return raw.replaceFirst(RegExp(r'^\d+_'), '');
-    } catch (_) {
-      return 'anexo';
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.attach_file_rounded,
-                size: 16, color: colorScheme.onSurfaceVariant),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              'COMPROVANTES',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          height: 88,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: urls.length,
-            itemBuilder: (context, index) {
-              final url = urls[index];
-              final name = _nameFromUrl(url);
-              final isImg = _isImage(url);
-
-              return Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: InkWell(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => AttachmentViewerPage(
-                        url: url,
-                        fileName: name,
-                      ),
-                    ),
-                  ),
-                  borderRadius: AppRadius.cardRadius,
-                  child: Container(
-                    width: 72,
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest,
-                      borderRadius: AppRadius.cardRadius,
-                      border:
-                          Border.all(color: colorScheme.outlineVariant),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: AppRadius.cardRadius,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (isImg)
-                            Expanded(
-                              child: Image.network(
-                                url,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.broken_image_outlined,
-                                  size: 24,
-                                ),
-                                loadingBuilder: (_, child, progress) =>
-                                    progress == null
-                                        ? child
-                                        : const Center(
-                                            child: SizedBox(
-                                              width: 16,
-                                              height: 16,
-                                              child:
-                                                  CircularProgressIndicator(
-                                                      strokeWidth: 2),
-                                            ),
-                                          ),
-                              ),
-                            )
-                          else
-                            Icon(
-                              _fileIcon(name),
-                              size: 28,
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.xs),
-                            child: Text(
-                              name,
-                              style: theme.textTheme.labelSmall,
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  IconData _fileIcon(String name) {
-    final ext = name.toLowerCase().split('.').last;
-    return switch (ext) {
-      'pdf' => Icons.picture_as_pdf_outlined,
-      'doc' || 'docx' => Icons.description_outlined,
-      'xls' || 'xlsx' => Icons.table_chart_outlined,
-      _ => Icons.insert_drive_file_outlined,
-    };
-  }
-}
-

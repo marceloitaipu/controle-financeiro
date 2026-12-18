@@ -1,5 +1,6 @@
 // lib/features/fixed_bills/domain/fixed_bill_summary.dart
 
+import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/financial_period.dart';
 import '../../transactions/domain/entities/transaction.dart';
 import 'fixed_bill.dart';
@@ -168,4 +169,25 @@ AnnualSummary buildAnnualSummary({
       return a.name.compareTo(b.name);
     });
   return AnnualSummary(year: year, periods: periods, bills: active);
+}
+
+/// Avisos de vencimento: um por conta de despesa em aberto com dia de
+/// vencimento, na ordem das datas. Contas repetidas entre períodos
+/// aparecem uma vez para cada vencimento.
+List<({String title, String body, DateTime date})> billReminders(
+  Iterable<BillStatus> statuses,
+) {
+  final list = [
+    for (final s in statuses)
+      if (!s.isPaid && !s.bill.isIncome && s.dueDate != null)
+        (
+          title: 'Vence hoje: ${s.bill.name}',
+          body: s.bill.expectedAmount > 0
+              ? 'Valor previsto: ${CurrencyFormatter.format(s.bill.expectedAmount)}'
+              : 'Toque para abrir o app e registrar o pagamento.',
+          date: s.dueDate!,
+        ),
+  ];
+  list.sort((a, b) => a.date.compareTo(b.date));
+  return list;
 }

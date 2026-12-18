@@ -10,9 +10,9 @@ part of 'notification_scheduler_provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// Agendador reativo de notificações locais.
 ///
-/// Observa [notificationPreferencesProvider] e reagenda ou cancela
-/// os alertas de lembrete diário e relatório semanal sempre que as
-/// preferências forem alteradas.
+/// Observa as preferências e as contas fixas e reagenda ou cancela o
+/// lembrete diário, o relatório semanal e os avisos de vencimento sempre
+/// que algo muda (por exemplo, ao pagar uma conta o aviso dela some).
 ///
 /// Deve ser assistido (watched) em um widget de vida longa — ex: [HomePage] —
 /// para garantir que o agendamento ocorra ao abrir o app.
@@ -22,9 +22,9 @@ final notificationSchedulerProvider = NotificationSchedulerProvider._();
 
 /// Agendador reativo de notificações locais.
 ///
-/// Observa [notificationPreferencesProvider] e reagenda ou cancela
-/// os alertas de lembrete diário e relatório semanal sempre que as
-/// preferências forem alteradas.
+/// Observa as preferências e as contas fixas e reagenda ou cancela o
+/// lembrete diário, o relatório semanal e os avisos de vencimento sempre
+/// que algo muda (por exemplo, ao pagar uma conta o aviso dela some).
 ///
 /// Deve ser assistido (watched) em um widget de vida longa — ex: [HomePage] —
 /// para garantir que o agendamento ocorra ao abrir o app.
@@ -34,9 +34,9 @@ final class NotificationSchedulerProvider
     with $FutureModifier<void>, $FutureProvider<void> {
   /// Agendador reativo de notificações locais.
   ///
-  /// Observa [notificationPreferencesProvider] e reagenda ou cancela
-  /// os alertas de lembrete diário e relatório semanal sempre que as
-  /// preferências forem alteradas.
+  /// Observa as preferências e as contas fixas e reagenda ou cancela o
+  /// lembrete diário, o relatório semanal e os avisos de vencimento sempre
+  /// que algo muda (por exemplo, ao pagar uma conta o aviso dela some).
   ///
   /// Deve ser assistido (watched) em um widget de vida longa — ex: [HomePage] —
   /// para garantir que o agendamento ocorra ao abrir o app.
@@ -66,4 +66,4 @@ final class NotificationSchedulerProvider
 }
 
 String _$notificationSchedulerHash() =>
-    r'566f6550dd0c00a21a55f95f2a9e352c0b60ac76';
+    r'0850d71cfefbb8377ef0ecfe615b714530b94c23';

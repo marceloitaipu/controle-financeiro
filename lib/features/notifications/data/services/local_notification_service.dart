@@ -34,6 +34,12 @@ final class LocalNotificationService {
   static const String _channelGoalName = 'Lembretes de metas';
   static const String _channelReportId = 'weekly_report';
   static const String _channelReportName = 'Relatório semanal';
+  static const String _channelBillsId = 'bill_reminders';
+  static const String _channelBillsName = 'Vencimento de contas';
+
+  /// Faixa de ids dos avisos de vencimento (um por conta em aberto).
+  static const int _idBillsFirst = 1000;
+  static const int _maxBillReminders = 60;
 
   // ── Inicialização ─────────────────────────────────────────────────────────
 
@@ -98,6 +104,12 @@ final class LocalNotificationService {
         _channelGoalName,
         description: 'Lembretes de metas com prazo próximo',
         importance: Importance.defaultImportance,
+      ),
+      AndroidNotificationChannel(
+        _channelBillsId,
+        _channelBillsName,
+        description: 'Aviso no dia do vencimento das contas fixas',
+        importance: Importance.high,
       ),
       AndroidNotificationChannel(
         _channelReportId,
@@ -277,6 +289,78 @@ final class LocalNotificationService {
         ),
       ),
     );
+  }
+
+  // ── Vencimento das contas fixas ───────────────────────────────────────────
+
+  /// Substitui os avisos de vencimento pelos de [reminders].
+  ///
+  /// Cada aviso sai às 9h do dia; os que já passaram são ignorados.
+  ///
+  /// As chamadas entram numa fila: uma troca só começa quando a anterior
+  /// termina, e trocas que já ficaram velhas são puladas. Assim o resultado
+  /// final é sempre o da última chamada.
+  Future<void> scheduleBillReminders(
+    List<({String title, String body, DateTime date})> reminders,
+  ) =>
+      _enqueueBills(reminders);
+
+  Future<void> cancelBillReminders() => _enqueueBills(const []);
+
+  Future<void> _billQueue = Future.value();
+  int _billGeneration = 0;
+
+  Future<void> _enqueueBills(
+    List<({String title, String body, DateTime date})> reminders,
+  ) {
+    final generation = ++_billGeneration;
+    final next = _billQueue.then((_) async {
+      if (generation != _billGeneration) return;
+      await _replaceBillReminders(reminders);
+    });
+    _billQueue = next.catchError(
+      (Object e, StackTrace st) => AppLogger.error('BillReminders', e, st),
+    );
+    return _billQueue;
+  }
+
+  Future<void> _replaceBillReminders(
+    List<({String title, String body, DateTime date})> reminders,
+  ) async {
+    for (var i = 0; i < _maxBillReminders; i++) {
+      await _plugin.cancel(id: _idBillsFirst + i);
+    }
+    final now = tz.TZDateTime.now(tz.local);
+    var id = _idBillsFirst;
+    for (final r in reminders) {
+      if (id >= _idBillsFirst + _maxBillReminders) break;
+      final when = tz.TZDateTime(
+          tz.local, r.date.year, r.date.month, r.date.day, 9);
+      if (when.isBefore(now)) continue;
+      await _plugin.zonedSchedule(
+        id: id++,
+        title: r.title,
+        body: r.body,
+        scheduledDate: when,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channelBillsId,
+            _channelBillsName,
+            channelDescription: 'Aviso no dia do vencimento das contas fixas',
+            importance: Importance.high,
+            priority: Priority.high,
+            icon: '@mipmap/ic_launcher',
+          ),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: false,
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
+    AppLogger.debug('Avisos de vencimento: ${id - _idBillsFirst}');
   }
 
   // ── Cancelamento ──────────────────────────────────────────────────────────
