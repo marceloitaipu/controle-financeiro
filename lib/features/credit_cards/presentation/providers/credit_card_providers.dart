@@ -263,7 +263,7 @@ class PayInvoiceNotifier extends _$PayInvoiceNotifier {
         paymentTransactionId: createdTx.id,
       );
 
-      return payResult.fold(
+      return payResult.fold<bool>(
         (f) {
           state = AsyncError(f.message, StackTrace.current);
           return false;

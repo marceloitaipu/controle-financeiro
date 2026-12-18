@@ -1,6 +1,6 @@
 // lib/features/credit_cards/presentation/widgets/credit_card_widget.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/currency_formatter.dart';
 import '../../domain/entities/credit_card.dart';

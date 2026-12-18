@@ -1,6 +1,6 @@
 // lib/core/theme/app_shadows.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tokens de sombra (BoxShadow) do design system.
 ///

@@ -1,6 +1,6 @@
-﻿// lib/features/auth/presentation/widgets/google_sign_in_button.dart
+// lib/features/auth/presentation/widgets/google_sign_in_button.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Botão padronizado para "Continuar com Google".
 ///

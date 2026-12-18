@@ -1,6 +1,6 @@
 // lib/shared/widgets/color_indicator.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Círculo colorido para indicar cor de categorias e contas.
 ///

@@ -1,6 +1,6 @@
 // lib/core/theme/icon_registry.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Converte o `iconCodePoint` salvo no Firestore em um [IconData] constante.
 ///

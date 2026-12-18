@@ -1,6 +1,6 @@
 // lib/core/constants/default_categories.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/categories/domain/entities/category.dart';
 

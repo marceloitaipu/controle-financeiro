@@ -1,6 +1,6 @@
 // lib/features/reports/presentation/widgets/category_rank_list.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';

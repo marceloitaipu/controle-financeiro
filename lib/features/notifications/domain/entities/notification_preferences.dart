@@ -1,7 +1,7 @@
 // lib/features/notifications/domain/entities/notification_preferences.dart
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Preferências de notificação do usuário persistidas em [SharedPreferences].
 final class NotificationPreferences extends Equatable {

@@ -1,6 +1,6 @@
 // lib/core/theme/app_text_styles.dart
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Estilos de texto reutilizáveis que complementam o TextTheme do Material 3.
 /// Use esses estilos para casos específicos não cobertos pelo tema.
