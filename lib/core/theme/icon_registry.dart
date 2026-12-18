@@ -61,6 +61,7 @@ abstract final class IconRegistry {
     Icons.construction_rounded,
     Icons.electrical_services_rounded,
     Icons.child_care_rounded,
+    Icons.family_restroom_rounded,
     Icons.add_circle_outline_rounded,
     Icons.remove_circle_outline_rounded,
   ];

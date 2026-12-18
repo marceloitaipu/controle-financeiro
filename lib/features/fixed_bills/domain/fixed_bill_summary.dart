@@ -1,0 +1,171 @@
+// lib/features/fixed_bills/domain/fixed_bill_summary.dart
+
+import '../../../core/utils/financial_period.dart';
+import '../../transactions/domain/entities/transaction.dart';
+import 'fixed_bill.dart';
+
+/// Situação de uma conta fixa em um período: previsto x pago.
+final class BillStatus {
+  const BillStatus({
+    required this.bill,
+    required this.paid,
+    required this.dueDate,
+  });
+
+  final FixedBill bill;
+
+  /// Total lançado para a conta no período, em centavos.
+  final int paid;
+
+  final DateTime? dueDate;
+
+  bool get isPaid => paid > 0;
+
+  /// Diferença pago − previsto (positivo: pagou a mais).
+  int get difference => paid - bill.expectedAmount;
+
+  /// Em aberto e com vencimento já passado em relação a [today].
+  bool isOverdue(DateTime today) {
+    final due = dueDate;
+    if (isPaid || due == null) return false;
+    final t = DateTime(today.year, today.month, today.day);
+    return due.isBefore(t);
+  }
+}
+
+/// Lançamentos que contam nos totais: concluídos e que não são
+/// transferências.
+bool _counts(Transaction t) =>
+    t.status == TransactionStatus.completed &&
+    t.type != TransactionType.transfer;
+
+/// Situação das contas ativas no período de [month].
+///
+/// [transactions] pode trazer lançamentos de fora do período; eles são
+/// ignorados. A lista volta ordenada pelo vencimento.
+List<BillStatus> billStatusFor({
+  required List<FixedBill> bills,
+  required List<Transaction> transactions,
+  required DateTime month,
+  required int startDay,
+}) {
+  final (start, end) = FinancialPeriod.range(month, startDay);
+  final paid = <String, int>{};
+  for (final t in transactions) {
+    final id = t.fixedBillId;
+    if (id == null || !_counts(t)) continue;
+    if (t.date.isBefore(start) || t.date.isAfter(end)) continue;
+    paid[id] = (paid[id] ?? 0) + t.amount;
+  }
+  final list = [
+    for (final b in bills.where((b) => b.active))
+      BillStatus(
+        bill: b,
+        paid: paid[b.id] ?? 0,
+        dueDate: b.dueDateIn(month, startDay),
+      ),
+  ];
+  list.sort((a, b) {
+    final da = a.dueDate, db = b.dueDate;
+    if (da == null && db == null) return a.bill.name.compareTo(b.bill.name);
+    if (da == null) return 1;
+    if (db == null) return -1;
+    return da.compareTo(db);
+  });
+  return list;
+}
+
+/// Totais de um período no resumo anual.
+final class PeriodSummary {
+  const PeriodSummary({
+    required this.month,
+    required this.income,
+    required this.expense,
+    required this.paidByBill,
+  });
+
+  final DateTime month;
+
+  /// Todas as receitas concluídas do período, em centavos.
+  final int income;
+
+  /// Todas as despesas concluídas do período, em centavos.
+  final int expense;
+
+  /// Total lançado por conta fixa (id → centavos).
+  final Map<String, int> paidByBill;
+
+  /// O que sobrou no período (receitas − despesas).
+  int get balance => income - expense;
+}
+
+/// Resumo de um ano: 12 períodos e o previsto das contas fixas.
+final class AnnualSummary {
+  const AnnualSummary({
+    required this.year,
+    required this.periods,
+    required this.bills,
+  });
+
+  final int year;
+  final List<PeriodSummary> periods;
+
+  /// Contas ativas, na ordem em que aparecem no resumo.
+  final List<FixedBill> bills;
+
+  int get totalIncome => periods.fold(0, (s, p) => s + p.income);
+  int get totalExpense => periods.fold(0, (s, p) => s + p.expense);
+  int get totalBalance => totalIncome - totalExpense;
+
+  /// Receitas previstas por mês (soma das contas fixas de receita).
+  int get expectedIncomePerMonth =>
+      bills.where((b) => b.isIncome).fold(0, (s, b) => s + b.expectedAmount);
+
+  /// Despesas previstas por mês (soma das contas fixas de despesa).
+  int get expectedExpensePerMonth =>
+      bills.where((b) => !b.isIncome).fold(0, (s, b) => s + b.expectedAmount);
+
+  /// Total lançado para [billId] no ano.
+  int paidInYear(String billId) =>
+      periods.fold(0, (s, p) => s + (p.paidByBill[billId] ?? 0));
+}
+
+/// Monta o resumo dos 12 períodos de [year] (janeiro a dezembro).
+AnnualSummary buildAnnualSummary({
+  required List<FixedBill> bills,
+  required List<Transaction> transactions,
+  required int year,
+  required int startDay,
+}) {
+  final periods = <PeriodSummary>[];
+  for (var m = 1; m <= 12; m++) {
+    final month = DateTime(year, m);
+    final (start, end) = FinancialPeriod.range(month, startDay);
+    var income = 0;
+    var expense = 0;
+    final paid = <String, int>{};
+    for (final t in transactions) {
+      if (!_counts(t)) continue;
+      if (t.date.isBefore(start) || t.date.isAfter(end)) continue;
+      if (t.type == TransactionType.income) {
+        income += t.amount;
+      } else {
+        expense += t.amount;
+      }
+      final id = t.fixedBillId;
+      if (id != null) paid[id] = (paid[id] ?? 0) + t.amount;
+    }
+    periods.add(PeriodSummary(
+      month: month,
+      income: income,
+      expense: expense,
+      paidByBill: paid,
+    ));
+  }
+  final active = bills.where((b) => b.active).toList()
+    ..sort((a, b) {
+      if (a.isIncome != b.isIncome) return a.isIncome ? -1 : 1;
+      return a.name.compareTo(b.name);
+    });
+  return AnnualSummary(year: year, periods: periods, bills: active);
+}

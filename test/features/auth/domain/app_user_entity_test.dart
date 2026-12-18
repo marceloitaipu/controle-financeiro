@@ -102,7 +102,8 @@ void main() {
     });
 
     test('altera photoUrl de null para valor', () {
-      final copy = makeUser(photoUrl: null).copyWith(photoUrl: 'https://img.png');
+      final copy =
+          makeUser(photoUrl: null).copyWith(photoUrl: 'https://img.png');
       expect(copy.photoUrl, 'https://img.png');
     });
   });

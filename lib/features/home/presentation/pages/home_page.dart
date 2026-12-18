@@ -8,6 +8,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_scheduler_provider.dart';
+import '../../../fixed_bills/presentation/widgets/home_bills_section.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/accounts_carousel.dart';
 import '../widgets/balance_card.dart';
@@ -184,6 +185,9 @@ class _DashboardBody extends ConsumerWidget {
           ),
 
           const SizedBox(height: AppSpacing.xl),
+
+          // ── Contas fixas do período ───────────────────────────────────────
+          HomeBillsSection(month: selectedMonth),
 
           // ── Gráfico mensal ────────────────────────────────────────────────
           const SectionHeader(

@@ -78,7 +78,8 @@ void main() {
       );
     });
 
-    test('retorna Left(NetworkFailure) quando lança NetworkException', () async {
+    test('retorna Left(NetworkFailure) quando lança NetworkException',
+        () async {
       when(() => mockDataSource.signInWithEmailAndPassword(
             email: any(named: 'email'),
             password: any(named: 'password'),

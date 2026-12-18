@@ -97,6 +97,13 @@ class SettingsPage extends ConsumerWidget {
             subtitle: 'CSV ou PDF do período selecionado',
             onTap: () => context.push(AppRoutes.export),
           ),
+          _SettingsTile(
+            icon: Icons.upload_file_outlined,
+            iconColor: AppColors.info,
+            title: 'Importar planilha',
+            subtitle: 'Contas e lançamentos de um arquivo .xlsx',
+            onTap: () => context.push(AppRoutes.importSpreadsheet),
+          ),
 
           const _SectionLabel('Conta'),
           _SettingsTile(

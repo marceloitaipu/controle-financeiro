@@ -61,6 +61,7 @@ final class Transaction extends Equatable {
     required this.createdAt,
     this.updatedAt,
     this.balanceApplied = true,
+    this.fixedBillId,
   });
 
   final String id;
@@ -106,6 +107,9 @@ final class Transaction extends Equatable {
   /// canceladas também mexiam, não têm o campo e são lidos como `true`.
   final bool balanceApplied;
 
+  /// Conta fixa paga por esta transação (ex.: aluguel de março).
+  final String? fixedBillId;
+
   /// Transações concluídas são as únicas que afetam o saldo da conta.
   bool get affectsBalance => status == TransactionStatus.completed;
 
@@ -134,6 +138,7 @@ final class Transaction extends Equatable {
     DateTime? createdAt,
     DateTime? updatedAt,
     bool? balanceApplied,
+    String? fixedBillId,
   }) {
     return Transaction(
       id: id ?? this.id,
@@ -158,6 +163,7 @@ final class Transaction extends Equatable {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       balanceApplied: balanceApplied ?? this.balanceApplied,
+      fixedBillId: fixedBillId ?? this.fixedBillId,
     );
   }
 
@@ -184,5 +190,6 @@ final class Transaction extends Equatable {
         createdAt,
         updatedAt,
         balanceApplied,
+        fixedBillId,
       ];
 }

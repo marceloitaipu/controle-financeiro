@@ -13,10 +13,13 @@ class QuickActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    // Rola na horizontal: oito atalhos não cabem lado a lado em telas
+    // estreitas.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        spacing: AppSpacing.lg,
         children: [
           _QuickAction(
             icon: Icons.add_circle_outline_rounded,
@@ -44,6 +47,12 @@ class QuickActionsRow extends StatelessWidget {
               AppRoutes.transactionNewName,
               queryParameters: {'type': 'transfer'},
             ),
+          ),
+          _QuickAction(
+            icon: Icons.receipt_long_outlined,
+            label: 'Contas fixas',
+            color: const Color(0xFFAD1457),
+            onTap: () => context.push(AppRoutes.fixedBills),
           ),
           _QuickAction(
             icon: Icons.account_balance_outlined,

@@ -102,6 +102,24 @@ abstract final class DefaultCategories {
       icon: Icons.subscriptions_rounded,
     ),
     (
+      name: 'Telefone',
+      type: CategoryType.expense,
+      colorHex: '#3949AB',
+      icon: Icons.smartphone_rounded,
+    ),
+    (
+      name: 'Dívidas',
+      type: CategoryType.expense,
+      colorHex: '#C62828',
+      icon: Icons.payments_rounded,
+    ),
+    (
+      name: 'Família',
+      type: CategoryType.expense,
+      colorHex: '#8E24AA',
+      icon: Icons.family_restroom_rounded,
+    ),
+    (
       name: 'Outros (saída)',
       type: CategoryType.expense,
       colorHex: '#546E7A',

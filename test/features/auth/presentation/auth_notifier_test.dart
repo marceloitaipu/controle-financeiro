@@ -116,10 +116,11 @@ void main() {
       addTearDown(container.dispose);
 
       when(() => mockRepo.createUserWithEmailAndPassword(
-            email: any(named: 'email'),
-            password: any(named: 'password'),
-            displayName: any(named: 'displayName'),
-          )).thenAnswer((_) async => const Left(ConflictFailure('email em uso')));
+                email: any(named: 'email'),
+                password: any(named: 'password'),
+                displayName: any(named: 'displayName'),
+              ))
+          .thenAnswer((_) async => const Left(ConflictFailure('email em uso')));
 
       await container
           .read(authProvider.notifier)
@@ -187,8 +188,7 @@ void main() {
       final container = makeContainer(mockRepo);
       addTearDown(container.dispose);
 
-      when(() => mockRepo.signOut())
-          .thenAnswer((_) async => const Right(null));
+      when(() => mockRepo.signOut()).thenAnswer((_) async => const Right(null));
 
       await container.read(authProvider.notifier).signOut();
 

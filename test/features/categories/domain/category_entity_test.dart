@@ -119,7 +119,8 @@ void main() {
   // ── CategoryType ──────────────────────────────────────────────────────────
   group('CategoryType', () {
     test('possui income e expense', () {
-      expect(CategoryType.values, containsAll([CategoryType.income, CategoryType.expense]));
+      expect(CategoryType.values,
+          containsAll([CategoryType.income, CategoryType.expense]));
     });
   });
 }

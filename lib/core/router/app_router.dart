@@ -27,6 +27,10 @@ import '../../features/credit_cards/presentation/pages/credit_card_detail_page.d
 import '../../features/credit_cards/presentation/pages/credit_card_form_page.dart';
 import '../../features/credit_cards/presentation/pages/credit_cards_page.dart';
 import '../../features/credit_cards/presentation/pages/invoice_page.dart';
+import '../../features/fixed_bills/domain/fixed_bill.dart';
+import '../../features/fixed_bills/presentation/pages/annual_summary_page.dart';
+import '../../features/fixed_bills/presentation/pages/fixed_bill_form_page.dart';
+import '../../features/fixed_bills/presentation/pages/fixed_bills_page.dart';
 import '../../features/goals/domain/entities/goal.dart';
 import '../../features/goals/presentation/pages/goal_detail_page.dart';
 import '../../features/goals/presentation/pages/goal_form_page.dart';
@@ -37,6 +41,7 @@ import '../../features/insights/presentation/pages/insights_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../features/reports/presentation/pages/reports_page.dart';
 import '../../features/settings/presentation/pages/export_page.dart';
+import '../../features/spreadsheet_import/presentation/import_spreadsheet_page.dart';
 import '../../features/settings/presentation/pages/profile_page.dart';
 import '../../features/settings/presentation/pages/security_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
@@ -349,6 +354,35 @@ GoRouter appRouter(Ref ref) {
         ],
       ),
 
+      // ── Fixed bills ──────────────────────────────────────────────────────
+      GoRoute(
+        path: AppRoutes.fixedBills,
+        name: AppRoutes.fixedBillsName,
+        pageBuilder: (context, state) => _slideTransition(
+          state: state,
+          child: const FixedBillsPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.fixedBillNew,
+        name: AppRoutes.fixedBillNewName,
+        pageBuilder: (context, state) {
+          final extra = state.extra;
+          return _slideTransition(
+            state: state,
+            child: FixedBillFormPage(bill: extra is FixedBill ? extra : null),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.annualSummary,
+        name: AppRoutes.annualSummaryName,
+        pageBuilder: (context, state) => _slideTransition(
+          state: state,
+          child: const AnnualSummaryPage(),
+        ),
+      ),
+
       // ── Budgets ──────────────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.budgets,
@@ -425,6 +459,14 @@ GoRouter appRouter(Ref ref) {
         pageBuilder: (context, state) => _slideTransition(
           state: state,
           child: const ExportPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.importSpreadsheet,
+        name: AppRoutes.importSpreadsheetName,
+        pageBuilder: (context, state) => _slideTransition(
+          state: state,
+          child: const ImportSpreadsheetPage(),
         ),
       ),
     ],

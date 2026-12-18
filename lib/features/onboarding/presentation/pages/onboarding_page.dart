@@ -442,6 +442,9 @@ class _CategoriesPreviewPage extends StatelessWidget {
       'Lazer',
       'Supermercado',
       'Assinaturas',
+      'Telefone',
+      'Dívidas',
+      'Família',
     ];
 
     return SingleChildScrollView(

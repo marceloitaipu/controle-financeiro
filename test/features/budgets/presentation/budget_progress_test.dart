@@ -24,7 +24,8 @@ Budget makeBudget({
 }
 
 BudgetProgress makeProgress(int spentAmount, {int budgetAmount = 100000}) =>
-    BudgetProgress(budget: makeBudget(amount: budgetAmount), spentAmount: spentAmount);
+    BudgetProgress(
+        budget: makeBudget(amount: budgetAmount), spentAmount: spentAmount);
 
 void main() {
   // ── BudgetProgress.percentage ──────────────────────────────────────────────
@@ -114,7 +115,9 @@ void main() {
       expect(end, DateTime(2026, 12, 31, 23, 59, 59));
     });
 
-    test('weekly: começa na segunda-feira da semana de 15/05/2026 (que é sexta)', () {
+    test(
+        'weekly: começa na segunda-feira da semana de 15/05/2026 (que é sexta)',
+        () {
       // 15/05/2026 é sexta (weekday=5), então segunda é 11/05
       final b = makeBudget(period: BudgetPeriod.weekly);
       final (start, end) = budgetDateRange(b, month);

@@ -99,4 +99,4 @@ final class CurrentMonthInsightsProvider extends $FunctionalProvider<
 }
 
 String _$currentMonthInsightsHash() =>
-    r'8aa02abc245e60f2d3720eea3e2a8de1a1ec333a';
+    r'c28d9b5b181081721d886cc38ca22a997bfc211e';

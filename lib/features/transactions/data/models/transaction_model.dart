@@ -27,6 +27,7 @@ final class TransactionModel {
     required this.createdAt,
     this.updatedAt,
     this.balanceApplied = true,
+    this.fixedBillId,
   });
 
   final String id;
@@ -52,6 +53,7 @@ final class TransactionModel {
 
   /// Ver [Transaction.balanceApplied].
   final bool balanceApplied;
+  final String? fixedBillId;
 
   /// Cópia com [balanceApplied] trocado (usada pela camada de dados).
   TransactionModel withBalanceApplied(bool value) =>
@@ -94,6 +96,7 @@ final class TransactionModel {
           ? (d['updatedAt'] as Timestamp).toDate()
           : null,
       balanceApplied: d['balanceApplied'] as bool? ?? true,
+      fixedBillId: d['fixedBillId'] as String?,
     );
   }
 
@@ -119,6 +122,7 @@ final class TransactionModel {
         createdAt: e.createdAt,
         updatedAt: e.updatedAt,
         balanceApplied: e.balanceApplied,
+        fixedBillId: e.fixedBillId,
       );
 
   Map<String, dynamic> toFirestore({bool isCreate = false}) => {
@@ -145,6 +149,7 @@ final class TransactionModel {
             : Timestamp.fromDate(createdAt),
         if (!isCreate) 'updatedAt': FieldValue.serverTimestamp(),
         'balanceApplied': balanceApplied,
+        if (fixedBillId != null) 'fixedBillId': fixedBillId,
       };
 
   Transaction toEntity() => Transaction(
@@ -169,5 +174,6 @@ final class TransactionModel {
         createdAt: createdAt,
         updatedAt: updatedAt,
         balanceApplied: balanceApplied,
+        fixedBillId: fixedBillId,
       );
 }

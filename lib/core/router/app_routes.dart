@@ -77,6 +77,16 @@ abstract final class AppRoutes {
   static const String goalDetail = '/goals/:goalId';
   static const String goalDetailName = 'goal-detail';
 
+  // ── Fixed bills ───────────────────────────────────────────────────────
+  static const String fixedBills = '/fixed-bills';
+  static const String fixedBillsName = 'fixed-bills';
+
+  static const String fixedBillNew = '/fixed-bills/edit';
+  static const String fixedBillNewName = 'fixed-bill-edit';
+
+  static const String annualSummary = '/fixed-bills/annual';
+  static const String annualSummaryName = 'annual-summary';
+
   // ── Budgets ───────────────────────────────────────────────────────────────
   static const String budgets = '/budgets';
   static const String budgetsName = 'budgets';
@@ -108,6 +118,9 @@ abstract final class AppRoutes {
   // ── Export ────────────────────────────────────────────────────────────────
   static const String export = '/export';
   static const String exportName = 'export';
+
+  static const String importSpreadsheet = '/import';
+  static const String importSpreadsheetName = 'import';
 
   // ── Helpers para paths com parâmetros ─────────────────────────────────────
   static String accountDetailPath(String accountId) =>

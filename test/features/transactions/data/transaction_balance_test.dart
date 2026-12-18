@@ -121,8 +121,7 @@ void main() {
         .doc(_uid)
         .collection('transactions')
         .doc('old')
-        .set(tx(id: 'old', status: TransactionStatus.pending)
-            .toFirestore()
+        .set(tx(id: 'old', status: TransactionStatus.pending).toFirestore()
           ..remove('balanceApplied'));
     await seedAccount('a1', 9000);
 

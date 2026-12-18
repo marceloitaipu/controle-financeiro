@@ -30,11 +30,13 @@ void main() {
   // ── Conversão ─────────────────────────────────────────────────────────────
   group('Goal — conversão de centavos', () {
     test('targetInReais converte corretamente', () {
-      expect(makeGoal(targetAmount: 100000).targetInReais, closeTo(1000.0, 0.001));
+      expect(
+          makeGoal(targetAmount: 100000).targetInReais, closeTo(1000.0, 0.001));
     });
 
     test('currentInReais converte corretamente', () {
-      expect(makeGoal(currentAmount: 50000).currentInReais, closeTo(500.0, 0.001));
+      expect(
+          makeGoal(currentAmount: 50000).currentInReais, closeTo(500.0, 0.001));
     });
   });
 
@@ -97,15 +99,18 @@ void main() {
   // ── isCompleted ───────────────────────────────────────────────────────────
   group('Goal.isCompleted', () {
     test('false quando currentAmount < targetAmount', () {
-      expect(makeGoal(targetAmount: 100000, currentAmount: 99999).isCompleted, isFalse);
+      expect(makeGoal(targetAmount: 100000, currentAmount: 99999).isCompleted,
+          isFalse);
     });
 
     test('true quando currentAmount == targetAmount', () {
-      expect(makeGoal(targetAmount: 100000, currentAmount: 100000).isCompleted, isTrue);
+      expect(makeGoal(targetAmount: 100000, currentAmount: 100000).isCompleted,
+          isTrue);
     });
 
     test('true quando currentAmount > targetAmount', () {
-      expect(makeGoal(targetAmount: 100000, currentAmount: 150000).isCompleted, isTrue);
+      expect(makeGoal(targetAmount: 100000, currentAmount: 150000).isCompleted,
+          isTrue);
     });
   });
 

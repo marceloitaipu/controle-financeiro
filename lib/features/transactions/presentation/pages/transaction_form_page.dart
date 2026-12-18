@@ -470,6 +470,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       status: _status,
       recurrence: _recurrence,
       attachmentUrls: [..._keepUrls, ...uploadedUrls],
+      // Mantém o vínculo com a conta fixa ao editar.
+      fixedBillId: tx?.fixedBillId,
       createdAt: tx?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
     );
