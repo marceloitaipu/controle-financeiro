@@ -11,6 +11,7 @@ import '../../../../shared/providers/firebase_providers.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/category.dart';
 import '../providers/category_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 // ── Paleta de cores ────────────────────────────────────────────────────────────
 
@@ -113,7 +114,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
         c?.type ?? widget.initialType ?? CategoryType.expense;
     _selectedColorHex = c?.colorHex ?? _kColorPalette.first;
     _selectedIcon = c != null
-        ? IconData(c.iconCodePoint, fontFamily: c.iconFontFamily)
+        ? IconRegistry.fromCodePoint(c.iconCodePoint)
         : _kIconOptions.first.icon;
   }
 

@@ -46,6 +46,18 @@ void main() {
       final goal = makeGoal(deadline: deadline);
       expect(daysRemaining(goal), 0);
     });
+
+    test('conta dias de calendário, ignorando o horário', () {
+      final now = DateTime(2026, 3, 10, 23, 30);
+      final goal = makeGoal(deadline: DateTime(2026, 3, 20));
+      expect(daysRemaining(goal, now: now), 10);
+    });
+
+    test('prazo amanhã conta 1 dia mesmo faltando poucas horas', () {
+      final now = DateTime(2026, 3, 10, 22);
+      final goal = makeGoal(deadline: DateTime(2026, 3, 11, 1));
+      expect(daysRemaining(goal, now: now), 1);
+    });
   });
 
   // ── dailyAmountNeeded ──────────────────────────────────────────────────────

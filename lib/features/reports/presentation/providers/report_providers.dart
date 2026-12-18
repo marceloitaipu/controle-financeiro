@@ -8,6 +8,7 @@ import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../transactions/domain/entities/transaction.dart';
 import '../../../transactions/domain/repositories/transaction_repository.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 part 'report_providers.g.dart';
 
@@ -261,7 +262,7 @@ Future<List<CategoryExpense>> reportByCategory(Ref ref) async {
       categoryId: entry.key,
       categoryName: cat?.name ?? 'Sem categoria',
       colorHex: cat?.colorHex ?? '#78909C',
-      iconCodePoint: cat?.iconCodePoint ?? 0xe532,
+      iconCodePoint: cat?.iconCodePoint ?? IconRegistry.fallback.codePoint,
       iconFontFamily: cat?.iconFontFamily ?? 'MaterialIcons',
       total: entry.value,
       percentage: grandTotal > 0 ? entry.value / grandTotal : 0,

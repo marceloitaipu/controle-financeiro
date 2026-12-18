@@ -13,6 +13,7 @@ import '../../../../core/utils/currency_input_formatter.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/goal.dart';
 import '../providers/goal_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 class GoalDetailPage extends ConsumerWidget {
   const GoalDetailPage({
@@ -92,8 +93,7 @@ class GoalDetailPage extends ConsumerWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
-                              IconData(goal.iconCodePoint,
-                                  fontFamily: goal.iconFontFamily),
+                              IconRegistry.fromCodePoint(goal.iconCodePoint),
                               color: Colors.white,
                               size: 36,
                             ),

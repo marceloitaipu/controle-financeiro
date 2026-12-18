@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../domain/entities/goal.dart';
 import '../providers/goal_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 /// Card compacto para exibição de uma meta financeira na listagem.
 class GoalCard extends StatelessWidget {
@@ -26,8 +27,7 @@ class GoalCard extends StatelessWidget {
     return Color(int.parse('FF$hex', radix: 16));
   }
 
-  IconData get _icon =>
-      IconData(goal.iconCodePoint, fontFamily: goal.iconFontFamily);
+  IconData get _icon => IconRegistry.fromCodePoint(goal.iconCodePoint);
 
   @override
   Widget build(BuildContext context) {

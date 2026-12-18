@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../accounts/domain/entities/account.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 /// Exibe um bottom sheet para selecionar uma conta do usuário.
 ///
@@ -167,10 +168,7 @@ class _AccountTile extends StatelessWidget {
     return Color(int.parse('FF$hex', radix: 16));
   }
 
-  IconData get _icon => IconData(
-        account.iconCodePoint,
-        fontFamily: account.iconFontFamily,
-      );
+  IconData get _icon => IconRegistry.fromCodePoint(account.iconCodePoint);
 
   @override
   Widget build(BuildContext context) {

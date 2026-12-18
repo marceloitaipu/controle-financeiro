@@ -13,6 +13,7 @@ import '../../../accounts/presentation/providers/account_providers.dart';
 import '../../../transactions/presentation/widgets/account_picker_sheet.dart';
 import '../../domain/entities/goal.dart';
 import '../providers/goal_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 // ── Paleta de cores predefinidas ───────────────────────────────────────────
 
@@ -24,20 +25,7 @@ const _kColors = [
 
 // ── Ícones predefinidos ────────────────────────────────────────────────────
 
-const _kIcons = [
-  Icons.home_rounded,
-  Icons.directions_car_rounded,
-  Icons.flight_rounded,
-  Icons.school_rounded,
-  Icons.favorite_rounded,
-  Icons.laptop_rounded,
-  Icons.savings_rounded,
-  Icons.celebration_rounded,
-  Icons.star_rounded,
-  Icons.beach_access_rounded,
-  Icons.fitness_center_rounded,
-  Icons.restaurant_rounded,
-];
+const _kIcons = IconRegistry.goalIcons;
 
 class GoalFormPage extends ConsumerStatefulWidget {
   const GoalFormPage({super.key, this.goal});
@@ -73,7 +61,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
       _targetController.text =
           reais.toStringAsFixed(2).replaceAll('.', ',');
       _selectedColor = g.colorHex;
-      _selectedIcon = IconData(g.iconCodePoint, fontFamily: g.iconFontFamily);
+      _selectedIcon = IconRegistry.fromCodePoint(g.iconCodePoint);
       _deadline = g.deadline;
       _linkedAccountId = g.linkedAccountId;
     }

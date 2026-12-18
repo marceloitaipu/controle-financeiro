@@ -44,11 +44,18 @@ Stream<List<Goal>> watchGoals(Ref ref, GoalStatus? status) {
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
-/// Calcula os dias restantes até o prazo da meta.
-/// Retorna 0 se o prazo já passou.
-int daysRemaining(Goal goal) {
-  final diff = goal.deadline.difference(DateTime.now());
-  return diff.inDays.clamp(0, 99999);
+/// Calcula os dias de calendário restantes até o prazo da meta, ignorando o
+/// horário (prazo amanhã = 1 dia). Retorna 0 se o prazo é hoje ou já passou.
+int daysRemaining(Goal goal, {DateTime? now}) {
+  final today = now ?? DateTime.now();
+  // Datas em UTC evitam que o horário de verão distorça a diferença.
+  final start = DateTime.utc(today.year, today.month, today.day);
+  final end = DateTime.utc(
+    goal.deadline.year,
+    goal.deadline.month,
+    goal.deadline.day,
+  );
+  return end.difference(start).inDays.clamp(0, 99999);
 }
 
 /// Calcula o valor diário necessário para atingir a meta no prazo.

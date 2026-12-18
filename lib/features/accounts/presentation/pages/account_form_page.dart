@@ -11,6 +11,7 @@ import '../../../../shared/providers/firebase_providers.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/account.dart';
 import '../providers/account_providers.dart';
+import '../../../../core/theme/icon_registry.dart';
 
 /// Paleta de cores predefinidas para contas.
 const _kColorPalette = [
@@ -28,21 +29,8 @@ const _kColorPalette = [
   '#0288D1',
 ];
 
-/// Ícones predefinidos para contas (codePoint + fontFamily + label).
-const _kIconOptions = [
-  (codePoint: 0xe04c, label: 'Carteira'),    // account_balance_wallet
-  (codePoint: 0xe0b2, label: 'Banco'),       // account_balance
-  (codePoint: 0xf8f0, label: 'Poupança'),    // savings
-  (codePoint: 0xe1ba, label: 'Cartão'),      // credit_card
-  (codePoint: 0xe6e1, label: 'Investimento'), // trending_up
-  (codePoint: 0xe227, label: 'Dinheiro'),    // attach_money
-  (codePoint: 0xeac5, label: 'ATM'),         // local_atm
-  (codePoint: 0xf1a7, label: 'Pagamentos'),  // payments
-  (codePoint: 0xe3a6, label: 'Loja'),        // store
-  (codePoint: 0xe88a, label: 'Casa'),        // home
-  (codePoint: 0xe915, label: 'Monetização'), // monetization_on
-  (codePoint: 0xf04c, label: 'Câmbio'),      // currency_exchange
-];
+/// Ícones predefinidos para contas.
+const _kIconOptions = IconRegistry.accountIcons;
 
 /// Formulário para criar ou editar uma conta financeira.
 ///
@@ -80,8 +68,9 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
     _initialBalanceController = TextEditingController();
     _selectedType = a?.type ?? AccountType.checking;
     _selectedColorHex = a?.colorHex ?? _kColorPalette.first;
-    _selectedIconCodePoint =
-        a?.iconCodePoint ?? _kIconOptions.first.codePoint;
+    _selectedIconCodePoint = a != null
+        ? IconRegistry.fromCodePoint(a.iconCodePoint).codePoint
+        : _kIconOptions.first.codePoint;
     _includeInTotal = a?.includeInTotal ?? true;
   }
 
@@ -367,7 +356,7 @@ class _AccountPreviewCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(
-              IconData(iconCodePoint, fontFamily: 'MaterialIcons'),
+              IconRegistry.fromCodePoint(iconCodePoint),
               color: Colors.white,
               size: 24,
             ),
@@ -583,7 +572,7 @@ class _IconPicker extends StatelessWidget {
               ),
             ),
             child: Icon(
-              IconData(opt.codePoint, fontFamily: 'MaterialIcons'),
+              opt,
               color: isSelected
                   ? selectedColor
                   : colorScheme.onSurfaceVariant,

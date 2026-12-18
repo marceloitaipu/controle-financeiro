@@ -1,5 +1,6 @@
 // test/features/categories/domain/category_entity_test.dart
 
+import 'package:controle_financeiro/core/theme/icon_registry.dart';
 import 'package:controle_financeiro/features/categories/domain/entities/category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,9 +53,14 @@ void main() {
   // ── icon getter ───────────────────────────────────────────────────────────
   group('Category.icon', () {
     test('retorna IconData com codePoint correto', () {
-      const codePoint = 0xe25a;
+      final codePoint = Icons.restaurant_rounded.codePoint;
       final category = makeCategory(iconCodePoint: codePoint);
       expect(category.icon.codePoint, codePoint);
+    });
+
+    test('codePoint desconhecido usa o ícone padrão', () {
+      final category = makeCategory(iconCodePoint: 0x1);
+      expect(category.icon, IconRegistry.fallback);
     });
 
     test('retorna IconData com fontFamily correto', () {
