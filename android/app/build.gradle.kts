@@ -39,12 +39,6 @@ android {
         versionName = flutter.versionName
     }
 
-    // O lint de release do AGP 9.3 quebra ao analisar o firebase_core
-    // ("Unexpected failure during lint analysis"). O lint não muda o APK.
-    lint {
-        checkReleaseBuilds = false
-    }
-
     signingConfigs {
         if (keyProperties.isNotEmpty()) {
             create("release") {
