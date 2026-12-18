@@ -153,7 +153,45 @@ final class CurrentUserIdOrNullProvider
 }
 
 String _$currentUserIdOrNullHash() =>
-    r'3b614b155f4b3f9b2d698ffec5dce3323ea9a4d2';
+    r'9a816dbc20bf7e294fcdd3962cf743d5227d381f';
+
+/// Usuário do Firebase Auth, atualizado a cada login e logout.
+
+@ProviderFor(firebaseAuthUser)
+final firebaseAuthUserProvider = FirebaseAuthUserProvider._();
+
+/// Usuário do Firebase Auth, atualizado a cada login e logout.
+
+final class FirebaseAuthUserProvider
+    extends $FunctionalProvider<AsyncValue<User?>, User?, Stream<User?>>
+    with $FutureModifier<User?>, $StreamProvider<User?> {
+  /// Usuário do Firebase Auth, atualizado a cada login e logout.
+  FirebaseAuthUserProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'firebaseAuthUserProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$firebaseAuthUserHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<User?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<User?> create(Ref ref) {
+    return firebaseAuthUser(ref);
+  }
+}
+
+String _$firebaseAuthUserHash() => r'ed1fc093f42f3f85c2d5cc78abaf612d80739e64';
 
 /// Provider do ID do usuário autenticado.
 /// Lança [StateError] apenas se chamado fora de uma rota autenticada

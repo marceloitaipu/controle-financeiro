@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/firebase_providers.dart';
 import '../../../../shared/providers/month_start_day_provider.dart';
 import '../../../fixed_bills/domain/fixed_bill_summary.dart';
 import '../../../fixed_bills/presentation/providers/fixed_bill_providers.dart';
@@ -30,9 +31,12 @@ Future<void> notificationScheduler(Ref ref) async {
 
   // Lê as contas antes de qualquer await, para o Riverpod registrar as
   // dependências.
+  // Sem usuário logado, os avisos (com nomes e valores das contas) saem.
+  final userId = ref.watch(currentUserIdOrNullProvider);
+  final wantBills = prefs.billReminders && userId != null;
   List<BillStatus>? current;
   List<BillStatus>? next;
-  if (prefs.billReminders) {
+  if (wantBills) {
     final startDay = ref.watch(monthStartDayProvider);
     final month = FinancialPeriod.current(startDay);
     current = ref.watch(billStatusListProvider(month)).value;
@@ -54,7 +58,7 @@ Future<void> notificationScheduler(Ref ref) async {
     await service.cancelWeeklyReport();
   }
 
-  if (!prefs.billReminders) {
+  if (!wantBills) {
     await service.cancelBillReminders();
   } else if (current != null && next != null) {
     await service.scheduleBillReminders(billReminders([...current, ...next]));

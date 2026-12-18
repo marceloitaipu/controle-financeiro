@@ -19,8 +19,16 @@ FirebaseFirestore firebaseFirestore(Ref ref) => FirebaseFirestore.instance;
 /// Prefira este provider para evitar crashes fora do contexto autenticado.
 @riverpod
 String? currentUserIdOrNull(Ref ref) {
-  return FirebaseAuth.instance.currentUser?.uid;
+  // Reage a login e logout; antes do primeiro evento usa o usuário atual.
+  final user = ref.watch(firebaseAuthUserProvider);
+  if (user.hasValue) return user.value?.uid;
+  return ref.watch(firebaseAuthProvider).currentUser?.uid;
 }
+
+/// Usuário do Firebase Auth, atualizado a cada login e logout.
+@Riverpod(keepAlive: true)
+Stream<User?> firebaseAuthUser(Ref ref) =>
+    ref.watch(firebaseAuthProvider).authStateChanges();
 
 /// Provider do ID do usuário autenticado.
 /// Lança [StateError] apenas se chamado fora de uma rota autenticada

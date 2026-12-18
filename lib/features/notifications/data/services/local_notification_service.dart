@@ -296,10 +296,40 @@ final class LocalNotificationService {
   /// Substitui os avisos de vencimento pelos de [reminders].
   ///
   /// Cada aviso sai às 9h do dia; os que já passaram são ignorados.
+  ///
+  /// As chamadas entram numa fila: uma troca só começa quando a anterior
+  /// termina, e trocas que já ficaram velhas são puladas. Assim o resultado
+  /// final é sempre o da última chamada.
   Future<void> scheduleBillReminders(
     List<({String title, String body, DateTime date})> reminders,
+  ) =>
+      _enqueueBills(reminders);
+
+  Future<void> cancelBillReminders() => _enqueueBills(const []);
+
+  Future<void> _billQueue = Future.value();
+  int _billGeneration = 0;
+
+  Future<void> _enqueueBills(
+    List<({String title, String body, DateTime date})> reminders,
+  ) {
+    final generation = ++_billGeneration;
+    final next = _billQueue.then((_) async {
+      if (generation != _billGeneration) return;
+      await _replaceBillReminders(reminders);
+    });
+    _billQueue = next.catchError(
+      (Object e, StackTrace st) => AppLogger.error('BillReminders', e, st),
+    );
+    return _billQueue;
+  }
+
+  Future<void> _replaceBillReminders(
+    List<({String title, String body, DateTime date})> reminders,
   ) async {
-    await cancelBillReminders();
+    for (var i = 0; i < _maxBillReminders; i++) {
+      await _plugin.cancel(id: _idBillsFirst + i);
+    }
     final now = tz.TZDateTime.now(tz.local);
     var id = _idBillsFirst;
     for (final r in reminders) {
@@ -331,12 +361,6 @@ final class LocalNotificationService {
       );
     }
     AppLogger.debug('Avisos de vencimento: ${id - _idBillsFirst}');
-  }
-
-  Future<void> cancelBillReminders() async {
-    for (var i = 0; i < _maxBillReminders; i++) {
-      await _plugin.cancel(id: _idBillsFirst + i);
-    }
   }
 
   // ── Cancelamento ──────────────────────────────────────────────────────────

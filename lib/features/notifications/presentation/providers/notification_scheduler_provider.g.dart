@@ -66,4 +66,4 @@ final class NotificationSchedulerProvider
 }
 
 String _$notificationSchedulerHash() =>
-    r'6f6e0d2a87bec571083d27c717ce5795fd64d5e5';
+    r'0850d71cfefbb8377ef0ecfe615b714530b94c23';
