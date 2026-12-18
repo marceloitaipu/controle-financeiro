@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/export_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -127,8 +126,6 @@ class _ExportPageState extends ConsumerState<ExportPage> {
           end: _end,
         );
       }
-
-      AnalyticsService.instance._safeLogExport(format.name);
 
       if (mounted) {
         AppSnackBar.success(context, 'Exportação concluída!');
@@ -453,13 +450,5 @@ class _LoadingOverlay extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-// ── Extensão interna para Analytics ─────────────────────────────────────────
-
-extension _AnalyticsExport on AnalyticsService {
-  void _safeLogExport(String format) {
-    logScreenView(screenName: 'export_$format');
   }
 }

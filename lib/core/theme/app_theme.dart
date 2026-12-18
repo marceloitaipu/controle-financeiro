@@ -1,7 +1,6 @@
 // lib/core/theme/app_theme.dart
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 /// Temas Material 3 do aplicativo — claro e escuro.
@@ -19,9 +18,9 @@ abstract final class AppTheme {
 
   // ── TextTheme ─────────────────────────────────────────────────────────────
   static TextTheme _buildTextTheme(ColorScheme colorScheme) {
-    return GoogleFonts.interTextTheme(
-      ThemeData(colorScheme: colorScheme).textTheme,
-    );
+    return ThemeData(colorScheme: colorScheme)
+        .textTheme
+        .apply(fontFamily: 'Inter');
   }
 
   // ── Componentes compartilhados ────────────────────────────────────────────
@@ -31,7 +30,8 @@ abstract final class AppTheme {
         scrolledUnderElevation: 1,
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
-        titleTextStyle: GoogleFonts.inter(
+        titleTextStyle: TextStyle(
+          fontFamily: 'Inter',
           color: cs.onSurface,
           fontSize: 20,
           fontWeight: FontWeight.w600,
@@ -84,7 +84,8 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: GoogleFonts.inter(
+          textStyle: TextStyle(
+            fontFamily: 'Inter',
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -99,7 +100,8 @@ abstract final class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           side: BorderSide(color: cs.outline),
-          textStyle: GoogleFonts.inter(
+          textStyle: TextStyle(
+            fontFamily: 'Inter',
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -113,11 +115,13 @@ abstract final class AppTheme {
         unselectedItemColor: cs.onSurfaceVariant,
         backgroundColor: cs.surface,
         elevation: 0,
-        selectedLabelStyle: GoogleFonts.inter(
+        selectedLabelStyle: TextStyle(
+          fontFamily: 'Inter',
           fontSize: 11,
           fontWeight: FontWeight.w600,
         ),
-        unselectedLabelStyle: GoogleFonts.inter(
+        unselectedLabelStyle: TextStyle(
+          fontFamily: 'Inter',
           fontSize: 11,
           fontWeight: FontWeight.w400,
         ),
@@ -129,13 +133,15 @@ abstract final class AppTheme {
         indicatorColor: cs.primaryContainer,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return GoogleFonts.inter(
+            return TextStyle(
+              fontFamily: 'Inter',
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: cs.onSurface,
             );
           }
-          return GoogleFonts.inter(
+          return TextStyle(
+            fontFamily: 'Inter',
             fontSize: 11,
             fontWeight: FontWeight.w400,
             color: cs.onSurfaceVariant,
@@ -156,7 +162,8 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(12),
         ),
         backgroundColor: cs.inverseSurface,
-        contentTextStyle: GoogleFonts.inter(
+        contentTextStyle: TextStyle(
+          fontFamily: 'Inter',
           color: cs.onInverseSurface,
           fontSize: 14,
         ),
@@ -174,6 +181,7 @@ abstract final class AppTheme {
     final cs = _lightColorScheme;
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Inter',
       colorScheme: cs,
       textTheme: _buildTextTheme(cs),
       appBarTheme: _appBarTheme(cs),
@@ -199,6 +207,7 @@ abstract final class AppTheme {
     final cs = _darkColorScheme;
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Inter',
       colorScheme: cs,
       textTheme: _buildTextTheme(cs),
       appBarTheme: _appBarTheme(cs),

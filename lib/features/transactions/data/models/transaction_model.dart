@@ -26,6 +26,7 @@ final class TransactionModel {
     required this.attachmentUrls,
     required this.createdAt,
     this.updatedAt,
+    this.balanceApplied = true,
   });
 
   final String id;
@@ -48,6 +49,13 @@ final class TransactionModel {
   final List<String> attachmentUrls;
   final DateTime createdAt;
   final DateTime? updatedAt;
+
+  /// Ver [Transaction.balanceApplied].
+  final bool balanceApplied;
+
+  /// Cópia com [balanceApplied] trocado (usada pela camada de dados).
+  TransactionModel withBalanceApplied(bool value) =>
+      TransactionModel.fromEntity(toEntity().copyWith(balanceApplied: value));
 
   factory TransactionModel.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
@@ -85,6 +93,7 @@ final class TransactionModel {
       updatedAt: d['updatedAt'] != null
           ? (d['updatedAt'] as Timestamp).toDate()
           : null,
+      balanceApplied: d['balanceApplied'] as bool? ?? true,
     );
   }
 
@@ -109,6 +118,7 @@ final class TransactionModel {
         attachmentUrls: e.attachmentUrls,
         createdAt: e.createdAt,
         updatedAt: e.updatedAt,
+        balanceApplied: e.balanceApplied,
       );
 
   Map<String, dynamic> toFirestore({bool isCreate = false}) => {
@@ -134,6 +144,7 @@ final class TransactionModel {
             ? FieldValue.serverTimestamp()
             : Timestamp.fromDate(createdAt),
         if (!isCreate) 'updatedAt': FieldValue.serverTimestamp(),
+        'balanceApplied': balanceApplied,
       };
 
   Transaction toEntity() => Transaction(
@@ -157,5 +168,6 @@ final class TransactionModel {
         attachmentUrls: attachmentUrls,
         createdAt: createdAt,
         updatedAt: updatedAt,
+        balanceApplied: balanceApplied,
       );
 }

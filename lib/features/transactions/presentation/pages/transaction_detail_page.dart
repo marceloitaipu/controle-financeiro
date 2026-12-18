@@ -196,12 +196,6 @@ class _DetailContent extends ConsumerWidget {
             ),
           if (tx.categoryId != null)
             _CategoryTile(categoryId: tx.categoryId!),
-          if (tx.recurrence != RecurrenceType.none)
-            _InfoTile(
-              icon: Icons.repeat,
-              label: 'Recorrência',
-              value: _recurrenceLabel(tx.recurrence),
-            ),
           if (tx.notes != null && tx.notes!.isNotEmpty)
             _InfoTile(
               icon: Icons.notes_outlined,
@@ -238,14 +232,6 @@ class _DetailContent extends ConsumerWidget {
       ),
     );
   }
-
-  String _recurrenceLabel(RecurrenceType r) => switch (r) {
-        RecurrenceType.none => 'Sem recorrência',
-        RecurrenceType.daily => 'Diária',
-        RecurrenceType.weekly => 'Semanal',
-        RecurrenceType.monthly => 'Mensal',
-        RecurrenceType.yearly => 'Anual',
-      };
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(

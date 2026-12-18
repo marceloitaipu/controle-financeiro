@@ -7,7 +7,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../data/services/local_notification_service.dart';
 import '../../domain/entities/notification_preferences.dart';
-import '../providers/fcm_provider.dart';
 import '../providers/notification_preferences_provider.dart';
 import '../providers/notification_scheduler_provider.dart';
 import '../../../insights/presentation/providers/insight_providers.dart';
@@ -187,11 +186,6 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               ),
             ],
           ),
-
-          const SizedBox(height: AppSpacing.md),
-
-          // ── Notificações push ──────────────────────────────────────────────
-          const _FcmSection(),
 
           const SizedBox(height: AppSpacing.xl3),
         ],
@@ -389,72 +383,6 @@ class _TimePickerTile extends StatelessWidget {
         ),
       ),
       onTap: onTap,
-    );
-  }
-}
-
-// ── Seção FCM ─────────────────────────────────────────────────────────────────
-
-class _FcmSection extends ConsumerWidget {
-  const _FcmSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokenAsync = ref.watch(fcmTokenProvider);
-
-    return _SectionCard(
-      title: 'Notificações push',
-      icon: Icons.cloud_outlined,
-      iconColor: AppColors.info,
-      children: [
-        ListTile(
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          leading: const Icon(Icons.smartphone_rounded),
-          title: const Text('Este dispositivo'),
-          subtitle: tokenAsync.when(
-            data: (token) => Text(
-              token != null ? 'Conectado ao servidor de push' : 'Permissão negada',
-              style: TextStyle(
-                  color: token != null
-                      ? AppColors.success
-                      : AppColors.warning),
-            ),
-            loading: () => const Text('Verificando...'),
-            error: (_, __) =>
-                const Text('Erro ao verificar', style: TextStyle(color: AppColors.danger)),
-          ),
-          trailing: tokenAsync.when(
-            data: (token) => Icon(
-              token != null
-                  ? Icons.check_circle_rounded
-                  : Icons.cancel_rounded,
-              color: token != null ? AppColors.success : AppColors.warning,
-            ),
-            loading: () => const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            error: (_, __) => const Icon(Icons.error_outline,
-                color: AppColors.danger),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
-          child: Text(
-            'As notificações push permitem receber alertas mesmo com o app fechado. O suporte completo estará disponível em versões futuras.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.color
-                      ?.withValues(alpha: 0.7),
-                ),
-          ),
-        ),
-      ],
     );
   }
 }

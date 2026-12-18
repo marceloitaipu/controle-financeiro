@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/observers/app_provider_observer.dart';
-import 'core/services/analytics_service.dart';
 import 'core/services/crashlytics_service.dart';
 import 'core/utils/app_logger.dart';
 import 'features/notifications/data/services/local_notification_service.dart';
@@ -54,13 +53,6 @@ Future<void> main() async {
   // flutter_local_notifications não suporta web — ignorado nessa plataforma.
   if (!kIsWeb) {
     await LocalNotificationService.instance.initialize();
-  }
-
-  // ── Analytics — registra abertura do app ─────────────────────────────────
-  // O tracking de telas acontece automaticamente via FirebaseAnalyticsObserver
-  // registrado no GoRouter (veja app_router.dart).
-  if (!kDebugMode) {
-    await AnalyticsService.instance.logScreenView(screenName: 'app_start');
   }
 
   // ── Inicialização do app ─────────────────────────────────────────────────

@@ -60,6 +60,7 @@ final class Transaction extends Equatable {
     this.attachmentUrls = const [],
     required this.createdAt,
     this.updatedAt,
+    this.balanceApplied = true,
   });
 
   final String id;
@@ -98,6 +99,16 @@ final class Transaction extends Equatable {
   final DateTime createdAt;
   final DateTime? updatedAt;
 
+  /// Se o valor desta transação está somado ao saldo da conta.
+  ///
+  /// Definido pela camada de dados ao salvar: só transações concluídas
+  /// mexem no saldo. Documentos antigos, gravados quando pendentes e
+  /// canceladas também mexiam, não têm o campo e são lidos como `true`.
+  final bool balanceApplied;
+
+  /// Transações concluídas são as únicas que afetam o saldo da conta.
+  bool get affectsBalance => status == TransactionStatus.completed;
+
   /// Valor em reais.
   double get amountInReais => amount / 100;
 
@@ -122,6 +133,7 @@ final class Transaction extends Equatable {
     List<String>? attachmentUrls,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool? balanceApplied,
   }) {
     return Transaction(
       id: id ?? this.id,
@@ -145,6 +157,7 @@ final class Transaction extends Equatable {
       attachmentUrls: attachmentUrls ?? this.attachmentUrls,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      balanceApplied: balanceApplied ?? this.balanceApplied,
     );
   }
 
@@ -170,5 +183,6 @@ final class Transaction extends Equatable {
         attachmentUrls,
         createdAt,
         updatedAt,
+        balanceApplied,
       ];
 }

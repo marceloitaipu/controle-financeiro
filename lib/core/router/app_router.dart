@@ -45,7 +45,6 @@ import '../../features/transactions/domain/entities/transaction.dart';
 import '../../features/transactions/presentation/pages/transaction_detail_page.dart';
 import '../../features/transactions/presentation/pages/transaction_form_page.dart';
 import '../../features/transactions/presentation/pages/transactions_page.dart';
-import '../services/analytics_service.dart';
 import '../utils/app_logger.dart';
 import 'app_routes.dart';
 
@@ -89,10 +88,8 @@ GoRouter appRouter(Ref ref) {
     refreshListenable: authNotifier,
 
     // Observer de log só ativo em modo debug.
-    // FirebaseAnalyticsObserver ativo em produção.
     observers: [
       if (kDebugMode) _RouterObserver(),
-      if (!kDebugMode) AnalyticsService.instance.observer,
     ],
 
     redirect: (context, state) => authNotifier.redirect(state),

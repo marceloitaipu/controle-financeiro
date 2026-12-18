@@ -127,30 +127,18 @@ final class TransactionRemoteDataSourceImpl
       final ref = model.id.isEmpty
           ? _txCol(model.userId).doc()
           : _txCol(model.userId).doc(model.id);
-      final toSave = model.id.isEmpty
+      final withId = model.id.isEmpty
           ? TransactionModel.fromEntity(model.toEntity().copyWith(id: ref.id))
           : model;
+      final toSave = withId.withBalanceApplied(_countsForBalance(withId));
 
       final batch = firestore.batch();
       batch.set(ref, toSave.toFirestore(isCreate: true));
-
-      // Ajusta saldo da conta de forma atômica.
-      // Compras no cartão de crédito têm accountId vazio — pula atualização.
-      if (toSave.accountId.isNotEmpty) {
-        final delta = _balanceDelta(toSave.type, toSave.amount);
-        batch.update(
-          _accountRef(model.userId, toSave.accountId),
-          {'balance': FieldValue.increment(delta)},
-        );
-        // Transferência: credita na conta de destino
-        if (toSave.type == TransactionType.transfer &&
-            toSave.destinationAccountId != null) {
-          batch.update(
-            _accountRef(model.userId, toSave.destinationAccountId!),
-            {'balance': FieldValue.increment(toSave.amount)},
-          );
-        }
-      }
+      _applyBalanceChanges(
+        batch,
+        model.userId,
+        _balanceEffect(toSave, applied: toSave.balanceApplied),
+      );
 
       await batch.commit();
       return toSave;
@@ -172,12 +160,13 @@ final class TransactionRemoteDataSourceImpl
         final ref = model.id.isEmpty
             ? _txCol(model.userId).doc()
             : _txCol(model.userId).doc(model.id);
-        final toSave = model.id.isEmpty
-            ? TransactionModel.fromEntity(
-                model.toEntity().copyWith(id: ref.id))
-            : model;
+        // Este método não mexe em saldos (usado para parcelas no cartão).
+        final toSave = (model.id.isEmpty
+                ? TransactionModel.fromEntity(
+                    model.toEntity().copyWith(id: ref.id))
+                : model)
+            .withBalanceApplied(false);
         batch.set(ref, toSave.toFirestore(isCreate: true));
-        // accountId vazio = compra no cartão — sem atualização de saldo
         savedModels.add(toSave);
       }
 
@@ -195,79 +184,25 @@ final class TransactionRemoteDataSourceImpl
     TransactionModel oldModel,
   ) async {
     try {
+      final toSave = model.withBalanceApplied(_countsForBalance(model));
+
       final batch = firestore.batch();
       batch.update(
         _txCol(model.userId).doc(model.id),
-        model.toFirestore(),
+        toSave.toFirestore(),
       );
 
-      // Reverte saldo anterior e aplica o novo.
-      // Compras no cartão de crédito têm accountId vazio — pula atualização.
-      final oldDelta = _balanceDelta(oldModel.type, oldModel.amount);
-      final newDelta = _balanceDelta(model.type, model.amount);
-
-      // ── Conta de origem ──────────────────────────────────────────────
-      if (oldModel.accountId.isEmpty && model.accountId.isEmpty) {
-        // Ambas são compras de cartão — sem atualização de conta
-      } else if (oldModel.accountId == model.accountId &&
-          model.accountId.isNotEmpty) {
-        // Mesma conta: ajusta a diferença
-        batch.update(
-          _accountRef(model.userId, model.accountId),
-          {'balance': FieldValue.increment(-oldDelta + newDelta)},
-        );
-      } else {
-        // Conta mudou: reverte na antiga, aplica na nova
-        if (oldModel.accountId.isNotEmpty) {
-          batch.update(
-            _accountRef(model.userId, oldModel.accountId),
-            {'balance': FieldValue.increment(-oldDelta)},
-          );
-        }
-        if (model.accountId.isNotEmpty) {
-          batch.update(
-            _accountRef(model.userId, model.accountId),
-            {'balance': FieldValue.increment(newDelta)},
-          );
-        }
-      }
-
-      // ── Conta de destino (transferências) ────────────────────────────
-      final oldDest = oldModel.destinationAccountId;
-      final newDest = model.destinationAccountId;
-      final wasTransfer = oldModel.type == TransactionType.transfer;
-      final isTransfer = model.type == TransactionType.transfer;
-
-      if (wasTransfer || isTransfer) {
-        if (oldDest == newDest && newDest != null) {
-          // Mesma conta de destino: ajusta diferença de valor
-          batch.update(
-            _accountRef(model.userId, newDest),
-            {
-              'balance': FieldValue.increment(
-                -oldModel.amount + model.amount,
-              )
-            },
-          );
-        } else {
-          // Conta de destino mudou ou transferência foi criada/removida
-          if (oldDest != null) {
-            batch.update(
-              _accountRef(model.userId, oldDest),
-              {'balance': FieldValue.increment(-oldModel.amount)},
-            );
-          }
-          if (newDest != null) {
-            batch.update(
-              _accountRef(model.userId, newDest),
-              {'balance': FieldValue.increment(model.amount)},
-            );
-          }
-        }
-      }
+      // Desfaz o efeito antigo no saldo (se havia) e aplica o novo (se houver).
+      final changes = _balanceEffect(oldModel, applied: oldModel.balanceApplied)
+          .map((accountId, delta) => MapEntry(accountId, -delta));
+      _balanceEffect(toSave, applied: toSave.balanceApplied)
+          .forEach((accountId, delta) {
+        changes[accountId] = (changes[accountId] ?? 0) + delta;
+      });
+      _applyBalanceChanges(batch, model.userId, changes);
 
       await batch.commit();
-      return model;
+      return toSave;
     } catch (e, st) {
       AppLogger.error('TransactionDS.update', e, st);
       throw const UnexpectedException();
@@ -280,23 +215,10 @@ final class TransactionRemoteDataSourceImpl
       final batch = firestore.batch();
       batch.delete(_txCol(model.userId).doc(model.id));
 
-      // Reverte o efeito no saldo da conta.
-      // Compras no cartão de crédito têm accountId vazio — pula reversão.
-      if (model.accountId.isNotEmpty) {
-        final delta = _balanceDelta(model.type, model.amount);
-        batch.update(
-          _accountRef(model.userId, model.accountId),
-          {'balance': FieldValue.increment(-delta)},
-        );
-        // Transferência: reverte na conta de destino
-        if (model.type == TransactionType.transfer &&
-            model.destinationAccountId != null) {
-          batch.update(
-            _accountRef(model.userId, model.destinationAccountId!),
-            {'balance': FieldValue.increment(-model.amount)},
-          );
-        }
-      }
+      // Reverte o efeito no saldo, se a transação estava somada a ele.
+      final changes = _balanceEffect(model, applied: model.balanceApplied)
+          .map((accountId, delta) => MapEntry(accountId, -delta));
+      _applyBalanceChanges(batch, model.userId, changes);
 
       await batch.commit();
     } catch (e, st) {
@@ -329,10 +251,46 @@ final class TransactionRemoteDataSourceImpl
     }
   }
 
-  /// +amount para receita/destino de transferência, -amount para despesa/origem.
-  int _balanceDelta(TransactionType type, int amount) => switch (type) {
-        TransactionType.income => amount,
-        TransactionType.expense => -amount,
-        TransactionType.transfer => -amount, // origem perde
-      };
+  /// Só transações concluídas com conta (compras no cartão têm accountId
+  /// vazio) mexem no saldo.
+  bool _countsForBalance(TransactionModel model) =>
+      model.accountId.isNotEmpty &&
+      model.status == TransactionStatus.completed;
+
+  /// Variação de saldo, por conta, que [model] causa quando [applied].
+  /// Receita soma; despesa e origem de transferência subtraem; destino de
+  /// transferência soma.
+  Map<String, int> _balanceEffect(
+    TransactionModel model, {
+    required bool applied,
+  }) {
+    if (!applied || model.accountId.isEmpty) return {};
+    final changes = <String, int>{
+      model.accountId: switch (model.type) {
+        TransactionType.income => model.amount,
+        TransactionType.expense => -model.amount,
+        TransactionType.transfer => -model.amount,
+      },
+    };
+    final dest = model.destinationAccountId;
+    if (model.type == TransactionType.transfer && dest != null) {
+      changes[dest] = (changes[dest] ?? 0) + model.amount;
+    }
+    return changes;
+  }
+
+  /// Adiciona ao [batch] um incremento de saldo por conta com variação ≠ 0.
+  void _applyBalanceChanges(
+    WriteBatch batch,
+    String userId,
+    Map<String, int> changes,
+  ) {
+    changes.forEach((accountId, delta) {
+      if (delta == 0) return;
+      batch.update(
+        _accountRef(userId, accountId),
+        {'balance': FieldValue.increment(delta)},
+      );
+    });
+  }
 }

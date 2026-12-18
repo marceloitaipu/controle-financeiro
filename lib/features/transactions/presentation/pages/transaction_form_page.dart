@@ -59,6 +59,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   String? _selectedDestAccountId;
   String? _selectedCategoryId;
   late TransactionStatus _status;
+  // Recorrência não gera lançamentos; o valor só é preservado ao editar.
   late RecurrenceType _recurrence;
 
   // ── Estado para compra no cartão de crédito ───────────────────────────────
@@ -335,15 +336,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             _StatusToggle(
               status: _status,
               onChanged: (s) => setState(() => _status = s),
-            ),
-            const SizedBox(height: AppSpacing.xl2),
-
-            // ── Recorrência ───────────────────────────────────────────────────
-            const _SectionLabel('Recorrência'),
-            const SizedBox(height: AppSpacing.sm),
-            _RecurrenceDropdown(
-              value: _recurrence,
-              onChanged: (r) => setState(() => _recurrence = r),
             ),
             const SizedBox(height: AppSpacing.xl2),
 
@@ -903,49 +895,6 @@ class _StatusChip extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _RecurrenceDropdown extends StatelessWidget {
-  const _RecurrenceDropdown({required this.value, required this.onChanged});
-  final RecurrenceType value;
-  final ValueChanged<RecurrenceType> onChanged;
-
-  String _label(RecurrenceType r) => switch (r) {
-        RecurrenceType.none => 'Sem recorrência',
-        RecurrenceType.daily => 'Diária',
-        RecurrenceType.weekly => 'Semanal',
-        RecurrenceType.monthly => 'Mensal',
-        RecurrenceType.yearly => 'Anual',
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return DropdownButtonFormField<RecurrenceType>(
-      initialValue: value,
-      decoration: InputDecoration(
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.outline),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-      ),
-      items: RecurrenceType.values
-          .map(
-            (r) => DropdownMenuItem(
-              value: r,
-              child: Text(_label(r)),
-            ),
-          )
-          .toList(),
-      onChanged: (r) {
-        if (r != null) onChanged(r);
-      },
     );
   }
 }
