@@ -156,4 +156,20 @@ void main() {
       expect(s.bills.first.id, 'salary', reason: 'receitas primeiro');
     });
   });
+
+  group('billReminders', () {
+    test('só despesas em aberto com vencimento, em ordem de data', () {
+      final statuses = billStatusFor(
+        bills: const [_rent, _phone, _salary],
+        transactions: [_tx(DateTime(2027, 1, 9), 150000, billId: 'rent')],
+        month: DateTime(2027, 1),
+        startDay: 25,
+      );
+      final r = billReminders(statuses);
+      expect(r, hasLength(1), reason: 'aluguel pago e salário é receita');
+      expect(r.single.title, 'Vence hoje: Telefone');
+      expect(r.single.date, DateTime(2026, 12, 28));
+      expect(r.single.body, contains('80,00'));
+    });
+  });
 }

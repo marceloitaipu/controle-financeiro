@@ -34,6 +34,8 @@ class NotificationPreferencesNotifier
           prefs.getBool(AppConstants.kNotifGoalReminders) ?? true,
       weeklyReport:
           prefs.getBool(AppConstants.kNotifWeeklyReport) ?? false,
+      billReminders:
+          prefs.getBool(AppConstants.kNotifBillReminders) ?? true,
     );
   }
 
@@ -79,6 +81,15 @@ class NotificationPreferencesNotifier
         .setBool(AppConstants.kNotifWeeklyReport, enabled);
     state = state.copyWith(weeklyReport: enabled);
   }
+
+  // ── Vencimento das contas fixas ───────────────────────────────────────────
+
+  Future<void> setBillReminders(bool enabled) async {
+    await ref
+        .read(sharedPreferencesProvider)
+        .setBool(AppConstants.kNotifBillReminders, enabled);
+    state = state.copyWith(billReminders: enabled);
+  }
 }
 
 // ── Helper de leitura ─────────────────────────────────────────────────────────
@@ -93,5 +104,6 @@ NotificationPreferences readNotificationPrefsFrom(SharedPreferences prefs) {
     budgetAlerts: prefs.getBool(AppConstants.kNotifBudgetAlerts) ?? true,
     goalReminders: prefs.getBool(AppConstants.kNotifGoalReminders) ?? true,
     weeklyReport: prefs.getBool(AppConstants.kNotifWeeklyReport) ?? false,
+    billReminders: prefs.getBool(AppConstants.kNotifBillReminders) ?? true,
   );
 }

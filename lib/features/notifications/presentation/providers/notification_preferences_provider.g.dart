@@ -61,7 +61,7 @@ final class NotificationPreferencesNotifierProvider extends $NotifierProvider<
 }
 
 String _$notificationPreferencesNotifierHash() =>
-    r'835d398d1514ed9e49caee6ea4631a9db5718330';
+    r'009dd9a2e756a75df65f89f9391cfd9a0913ceb6';
 
 /// Gerenciador das preferências de notificação do usuário.
 ///

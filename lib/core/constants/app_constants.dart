@@ -28,6 +28,7 @@ abstract final class AppConstants {
   static const String kNotifBudgetAlerts = 'notif_budget_alerts';
   static const String kNotifGoalReminders = 'notif_goal_reminders';
   static const String kNotifWeeklyReport = 'notif_weekly_report';
+  static const String kNotifBillReminders = 'notif_bill_reminders';
 
   // ── Preferência de moeda ────────────────────────────────────────────────
   static const String kCurrencyKey = 'currency';
