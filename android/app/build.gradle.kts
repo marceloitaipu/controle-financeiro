@@ -8,7 +8,8 @@ plugins {
 
 android {
     namespace = "com.marcelos.financeiro.controle_financeiro"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 e androidx.core 1.19 exigem SDK 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
