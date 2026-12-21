@@ -19,23 +19,33 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // ── Firebase ─────────────────────────────────────────────────────────────
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  AppLogger.info('Firebase inicializado');
+  // Sem Firebase o app não funciona: em caso de falha, mostra o erro na tela
+  // em vez de ficar travado na abertura.
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    AppLogger.info('Firebase inicializado');
+  } catch (e, st) {
+    AppLogger.fatal('Falha ao inicializar o Firebase', e, st);
+    runApp(_StartupErrorApp(error: e));
+    return;
+  }
 
   // ── Crashlytics ───────────────────────────────────────────────────────────
   // Crashlytics não suporta web — ignorado nessa plataforma.
   if (!kIsWeb) {
-    await CrashlyticsService.instance.initialize();
+    await _tryInit('Crashlytics', CrashlyticsService.instance.initialize);
   }
 
   // ── UI do sistema ────────────────────────────────────────────────────────
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  await _tryInit('UI do sistema', () async {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+  });
   // Apenas cores transparentes — o brilho dos ícones é controlado reativamente
   // pelo App widget com base no tema atual (claro/escuro).
   SystemChrome.setSystemUIOverlayStyle(
@@ -51,8 +61,12 @@ Future<void> main() async {
 
   // ── Notificações locais ──────────────────────────────────────────────────
   // flutter_local_notifications não suporta web — ignorado nessa plataforma.
+  // Uma falha aqui só desliga os lembretes; o app continua abrindo.
   if (!kIsWeb) {
-    await LocalNotificationService.instance.initialize();
+    await _tryInit(
+      'Notificações',
+      LocalNotificationService.instance.initialize,
+    );
   }
 
   // ── Inicialização do app ─────────────────────────────────────────────────
@@ -67,3 +81,46 @@ Future<void> main() async {
   );
 }
 
+/// Executa uma etapa opcional da inicialização sem impedir o app de abrir.
+Future<void> _tryInit(String name, Future<void> Function() init) async {
+  try {
+    await init();
+  } catch (e, st) {
+    AppLogger.error('Falha ao inicializar $name', e, st);
+  }
+}
+
+/// Tela mostrada quando o app não consegue nem iniciar o Firebase.
+class _StartupErrorApp extends StatelessWidget {
+  const _StartupErrorApp({required this.error});
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline_rounded, size: 48),
+                const SizedBox(height: 16),
+                const Text(
+                  'Não foi possível iniciar o app.',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                SelectableText('$error', textAlign: TextAlign.center),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
