@@ -31,9 +31,8 @@ abstract final class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'E-mail é obrigatório.';
     }
-    final isValid =
-        RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-            .hasMatch(value.trim());
+    final isValid = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+        .hasMatch(value.trim());
     if (!isValid) return 'Informe um e-mail válido.';
     return null;
   }
@@ -84,12 +83,26 @@ abstract final class Validators {
     }
     final trimmed = value.trim();
     if (trimmed.startsWith('-')) return 'O valor deve ser maior que zero.';
-    final numeric = trimmed.replaceAll(RegExp(r'[^0-9,.]'), '').replaceAll(',', '.');
-    final parsed = double.tryParse(numeric);
+    final parsed = _parseAmount(trimmed);
     if (parsed == null) return 'Valor inválido.';
     if (parsed <= 0) return 'O valor deve ser maior que zero.';
     if (parsed > 9999999.99) return 'O valor excede o limite permitido.';
     return null;
+  }
+
+  /// Converte texto monetário em número aceitando o formato brasileiro
+  /// ("R\$ 6.000,00", "1.234", "10,5") e o ponto decimal ("100.50").
+  static double? _parseAmount(String text) {
+    var numeric = text.replaceAll(RegExp(r'[^0-9,.]'), '');
+    if (numeric.contains(',')) {
+      // Vírgula é o separador decimal; pontos são milhar.
+      numeric = numeric.replaceAll('.', '').replaceAll(',', '.');
+    } else if ('.'.allMatches(numeric).length > 1 ||
+        RegExp(r'\.\d{3}$').hasMatch(numeric)) {
+      // "1.234.567" ou "6.000": pontos de milhar.
+      numeric = numeric.replaceAll('.', '');
+    }
+    return double.tryParse(numeric);
   }
 
   // ── Comprimento ─────────────────────────────────────────────────────────
@@ -131,7 +144,8 @@ abstract final class Validators {
   }
 
   /// Valida que o valor está em um intervalo inteiro [min, max].
-  static String? Function(String?) intRange(int min, int max, [String? fieldName]) {
+  static String? Function(String?) intRange(int min, int max,
+      [String? fieldName]) {
     return (value) {
       if (value == null || value.trim().isEmpty) {
         return '${fieldName ?? 'Campo'} é obrigatório.';

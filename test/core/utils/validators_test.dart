@@ -120,6 +120,13 @@ void main() {
 
   // ── amount ───────────────────────────────────────────────────────────────
   group('Validators.amount', () {
+    test('aceita valores com separador de milhar (R\$ 6.000,00)', () {
+      expect(Validators.amount('R\$ 6.000,00'), isNull);
+      expect(Validators.amount('R\$ 1.234.567,89'), isNull);
+      expect(Validators.amount('6.000'), isNull);
+      expect(Validators.amount('R\$ 10.000.000,00'), isNotNull);
+    });
+
     test('aceita valor positivo com vírgula', () {
       expect(Validators.amount('100,00'), isNull);
     });
