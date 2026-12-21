@@ -18,6 +18,9 @@ abstract final class AppConstants {
   // ── Armazenamento local (chaves SharedPreferences) ──────────────────────
   static const String kThemeModeKey = 'theme_mode';
   static const String kMonthStartDayKey = 'month_start_day';
+
+  /// Início padrão do mês financeiro: dia 25, quando cai o salário.
+  static const int kDefaultMonthStartDay = 25;
   static const String kOnboardingDoneKey = 'onboarding_done';
   static const String kSelectedAccountIdKey = 'selected_account_id';
 
