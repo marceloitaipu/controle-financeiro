@@ -40,6 +40,12 @@ com Google e para atualizar sem desinstalar), cadastre também
 `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`, e registre o SHA-1 e o
 SHA-256 da chave no app Android do Firebase.
 
+## Versão web
+
+O workflow `.github/workflows/deploy-web.yml` publica o app no GitHub
+Pages a cada push na `main`:
+https://marceloitaipu.github.io/controle-financeiro/
+
 ## Estrutura
 
 `lib/core` tem tema, rotas, utilitários e widgets comuns.
