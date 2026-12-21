@@ -90,6 +90,9 @@ class BillStatusTile extends StatelessWidget {
                 bill: bill,
                 suggestedDate: _suggestedDate(),
               ),
+              // O tema deixa botões com largura total; no trailing do
+              // ListTile isso espremia o título até uma letra por linha.
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
               child: Text(bill.isIncome ? 'Receber' : 'Pagar'),
             ),
     );

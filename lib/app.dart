@@ -2,7 +2,8 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,6 +75,19 @@ class App extends ConsumerWidget {
       // ── Comportamento de scroll ──────────────────────────────────────────
       // MaterialScrollBehavior padroniza o comportamento entre plataformas.
       scrollBehavior: const MaterialScrollBehavior(),
+
+      // ── Telas largas (versão web no computador) ──────────────────────────
+      // O app foi desenhado para celular: em telas largas, centraliza o
+      // conteúdo numa coluna de no máximo 600 px.
+      builder: (context, child) => ColoredBox(
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }
