@@ -57,16 +57,37 @@ void main() {
     );
 
     test('vale só entre o mês inicial e o final, inclusive', () {
-      expect(parcela.appliesTo(DateTime(2027, 1)), isFalse);
-      expect(parcela.appliesTo(DateTime(2027, 2)), isTrue);
-      expect(parcela.appliesTo(DateTime(2027, 4)), isTrue);
-      expect(parcela.appliesTo(DateTime(2027, 5)), isFalse);
+      expect(parcela.appliesTo(DateTime(2027, 1), 25), isFalse);
+      expect(parcela.appliesTo(DateTime(2027, 2), 25), isTrue);
+      expect(parcela.appliesTo(DateTime(2027, 4), 25), isTrue);
+      expect(parcela.appliesTo(DateTime(2027, 5), 25), isFalse);
     });
 
     test('sem intervalo vale sempre; inativa nunca vale', () {
-      expect(_rent.appliesTo(DateTime(2030, 7)), isTrue);
-      expect(
-          _rent.copyWith(active: false).appliesTo(DateTime(2030, 7)), isFalse);
+      expect(_rent.appliesTo(DateTime(2030, 7), 25), isTrue);
+      expect(_rent.copyWith(active: false).appliesTo(DateTime(2030, 7), 25),
+          isFalse);
+    });
+
+    test('vencimento 25/12 começando em dezembro cai no período de janeiro',
+        () {
+      final copel = FixedBill(
+        id: 'copel',
+        name: 'Copel',
+        type: TransactionType.expense,
+        expectedAmount: 112500,
+        dueDay: 25,
+        startMonth: DateTime(2026, 12),
+        endMonth: DateTime(2027, 12),
+      );
+      // Período de dezembro (25/11 a 24/12): venceria em 25/11, antes do início.
+      expect(copel.appliesTo(DateTime(2026, 12), 25), isFalse);
+      expect(copel.appliesTo(DateTime(2027, 1), 25), isTrue);
+      // Último vencimento: 25/12/2027, no período de janeiro de 2028.
+      expect(copel.appliesTo(DateTime(2028, 1), 25), isTrue);
+      expect(copel.appliesTo(DateTime(2028, 2), 25), isFalse);
+      // Mês de calendário: dezembro é dezembro.
+      expect(copel.appliesTo(DateTime(2026, 12), 1), isTrue);
     });
 
     test('grava e lê ano/mês no Firestore', () {

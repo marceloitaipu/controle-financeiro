@@ -23,10 +23,12 @@ class HomeBillsSection extends ConsumerWidget {
     final list = ref.watch(billStatusListProvider(month)).value;
     if (list == null) return const SizedBox.shrink();
 
+    final hasBills =
+        ref.watch(watchFixedBillsProvider).value?.isNotEmpty ?? false;
     final open = list.where((s) => !s.isPaid).toList();
     final header = SectionHeader(
       title: 'CONTAS DO MÊS',
-      actionLabel: list.isEmpty ? 'Cadastrar' : 'Ver todas',
+      actionLabel: list.isEmpty && !hasBills ? 'Cadastrar' : 'Ver todas',
       onAction: () => context.push(AppRoutes.fixedBills),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -41,11 +43,13 @@ class HomeBillsSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header,
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Text(
-              'Cadastre aluguel, internet, salário e outras contas do mês '
-              'para ver o que falta pagar.',
+              hasBills
+                  ? 'Nenhuma conta vence neste período.'
+                  : 'Cadastre aluguel, internet, salário e outras contas do '
+                      'mês para ver o que falta pagar.',
             ),
           ),
           const SizedBox(height: AppSpacing.xl),

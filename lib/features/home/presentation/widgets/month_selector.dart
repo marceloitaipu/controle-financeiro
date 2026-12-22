@@ -9,7 +9,7 @@ import '../../../../core/utils/date_formatter.dart';
 import '../providers/dashboard_provider.dart';
 
 /// Seletor de mês compacto para o dashboard.
-/// Navega entre meses com setas e bloqueia o avanço para meses futuros.
+/// Navega entre meses com setas e avança até um ano à frente.
 class MonthSelector extends ConsumerWidget {
   const MonthSelector({super.key});
 
@@ -46,7 +46,7 @@ class MonthSelector extends ConsumerWidget {
         const SizedBox(width: AppSpacing.sm),
         _ArrowButton(
           icon: Icons.chevron_right,
-          onTap: isCurrentMonth ? null : () => notifier.selectNext(),
+          onTap: notifier.canSelectNext ? () => notifier.selectNext() : null,
         ),
       ],
     );
