@@ -18,6 +18,8 @@ final class FixedBill extends Equatable {
     this.categoryId,
     this.accountId,
     this.active = true,
+    this.startMonth,
+    this.endMonth,
   });
 
   final String id;
@@ -41,7 +43,35 @@ final class FixedBill extends Equatable {
   /// Contas inativas não aparecem no mês nem entram no previsto.
   final bool active;
 
+  /// Primeiro mês (financeiro) em que a conta vale. Nulo: desde sempre.
+  /// Guarda só ano e mês (dia 1).
+  final DateTime? startMonth;
+
+  /// Último mês (financeiro) em que a conta vale, inclusive. Nulo: sem fim.
+  /// Útil para parcelamentos.
+  final DateTime? endMonth;
+
   bool get isIncome => type == TransactionType.income;
+
+  /// Se a conta está ativa e vale no período de [month].
+  bool appliesTo(DateTime month) {
+    if (!active) return false;
+    final m = _ym(month);
+    final start = startMonth, end = endMonth;
+    if (start != null && m < _ym(start)) return false;
+    if (end != null && m > _ym(end)) return false;
+    return true;
+  }
+
+  static int _ym(DateTime d) => d.year * 100 + d.month;
+
+  static DateTime? _fromYm(Object? v) {
+    if (v is! num) return null;
+    final n = v.toInt();
+    final month = n % 100;
+    if (month < 1 || month > 12) return null;
+    return DateTime(n ~/ 100, month);
+  }
 
   /// Data de vencimento dentro do período de [month].
   ///
@@ -74,6 +104,8 @@ final class FixedBill extends Equatable {
     String? categoryId,
     String? accountId,
     bool? active,
+    DateTime? startMonth,
+    DateTime? endMonth,
   }) {
     return FixedBill(
       id: id ?? this.id,
@@ -84,6 +116,8 @@ final class FixedBill extends Equatable {
       categoryId: categoryId ?? this.categoryId,
       accountId: accountId ?? this.accountId,
       active: active ?? this.active,
+      startMonth: startMonth ?? this.startMonth,
+      endMonth: endMonth ?? this.endMonth,
     );
   }
 
@@ -99,6 +133,8 @@ final class FixedBill extends Equatable {
       categoryId: d['categoryId'] as String?,
       accountId: d['accountId'] as String?,
       active: d['active'] as bool? ?? true,
+      startMonth: _fromYm(d['startMonth']),
+      endMonth: _fromYm(d['endMonth']),
     );
   }
 
@@ -110,10 +146,23 @@ final class FixedBill extends Equatable {
         'categoryId': categoryId,
         'accountId': accountId,
         'active': active,
+        // Ano e mês como número (ex.: 202701), ou nulo.
+        'startMonth': startMonth == null ? null : _ym(startMonth!),
+        'endMonth': endMonth == null ? null : _ym(endMonth!),
         'updatedAt': FieldValue.serverTimestamp(),
       };
 
   @override
-  List<Object?> get props =>
-      [id, name, type, expectedAmount, dueDay, categoryId, accountId, active];
+  List<Object?> get props => [
+        id,
+        name,
+        type,
+        expectedAmount,
+        dueDay,
+        categoryId,
+        accountId,
+        active,
+        startMonth,
+        endMonth,
+      ];
 }

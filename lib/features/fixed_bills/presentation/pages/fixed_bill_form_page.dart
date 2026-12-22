@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/currency_input_formatter.dart';
 import '../../../../shared/widgets/amount_field.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
@@ -33,6 +34,8 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
   String? _categoryId;
   String? _accountId;
   bool _active = true;
+  DateTime? _startMonth;
+  DateTime? _endMonth;
   bool _saving = false;
 
   bool get _isEdit => widget.bill != null;
@@ -50,6 +53,8 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
       _categoryId = b.categoryId;
       _accountId = b.accountId;
       _active = b.active;
+      _startMonth = b.startMonth;
+      _endMonth = b.endMonth;
     }
   }
 
@@ -62,6 +67,15 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final start = _startMonth, end = _endMonth;
+    if (start != null && end != null && end.isBefore(start)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('O mês final não pode ser antes do mês inicial.'),
+        ),
+      );
+      return;
+    }
     setState(() => _saving = true);
     final bill = FixedBill(
       id: widget.bill?.id ?? '',
@@ -73,6 +87,8 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
       categoryId: _categoryId,
       accountId: _accountId,
       active: _active,
+      startMonth: _startMonth,
+      endMonth: _endMonth,
     );
     try {
       await ref.read(fixedBillDataSourceProvider).save(bill);
@@ -219,6 +235,36 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
               onChanged: (v) => setState(() => _accountId = v),
             ),
             const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: _MonthField(
+                    label: 'Começa em',
+                    emptyText: 'Desde sempre',
+                    value: _startMonth,
+                    onChanged: (v) => setState(() => _startMonth = v),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: _MonthField(
+                    label: 'Termina em',
+                    emptyText: 'Sem fim',
+                    value: _endMonth,
+                    onChanged: (v) => setState(() => _endMonth = v),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Text(
+                'Opcional. Use para parcelas ou contas que começam ou '
+                'terminam num mês específico.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Ativa'),
@@ -234,6 +280,137 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Campo de mês/ano opcional que abre um seletor.
+class _MonthField extends StatelessWidget {
+  const _MonthField({
+    required this.label,
+    required this.emptyText,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String emptyText;
+  final DateTime? value;
+  final ValueChanged<DateTime?> onChanged;
+
+  Future<void> _pick(BuildContext context) async {
+    final result = await showDialog<_MonthPick>(
+      context: context,
+      builder: (_) => _MonthPickerDialog(title: label, initial: value),
+    );
+    if (result != null) onChanged(result.month);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v = value;
+    return InkWell(
+      onTap: () => _pick(context),
+      borderRadius: BorderRadius.circular(12),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          suffixIcon: const Icon(Icons.calendar_month_outlined),
+        ),
+        child: Text(
+          v == null ? emptyText : DateFormatter.monthYear(v),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+}
+
+/// Resultado do seletor: [month] nulo significa "limpar".
+class _MonthPick {
+  const _MonthPick(this.month);
+  final DateTime? month;
+}
+
+class _MonthPickerDialog extends StatefulWidget {
+  const _MonthPickerDialog({required this.title, this.initial});
+
+  final String title;
+  final DateTime? initial;
+
+  @override
+  State<_MonthPickerDialog> createState() => _MonthPickerDialogState();
+}
+
+class _MonthPickerDialogState extends State<_MonthPickerDialog> {
+  static const _months = [
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', //
+    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+  ];
+
+  late int _month;
+  late int _year;
+
+  @override
+  void initState() {
+    super.initState();
+    final base = widget.initial ?? DateTime.now();
+    _month = base.month;
+    _year = base.year;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now().year;
+    final firstYear = (_year < now - 5 ? _year : now - 5);
+    final lastYear = (_year > now + 10 ? _year : now + 10);
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: DropdownButtonFormField<int>(
+              initialValue: _month,
+              decoration: const InputDecoration(labelText: 'Mês'),
+              items: [
+                for (var m = 1; m <= 12; m++)
+                  DropdownMenuItem(value: m, child: Text(_months[m - 1])),
+              ],
+              onChanged: (v) => setState(() => _month = v ?? _month),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            flex: 2,
+            child: DropdownButtonFormField<int>(
+              initialValue: _year,
+              decoration: const InputDecoration(labelText: 'Ano'),
+              items: [
+                for (var y = firstYear; y <= lastYear; y++)
+                  DropdownMenuItem(value: y, child: Text('$y')),
+              ],
+              onChanged: (v) => setState(() => _year = v ?? _year),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        if (widget.initial != null)
+          TextButton(
+            onPressed: () => Navigator.pop(context, const _MonthPick(null)),
+            child: const Text('Limpar'),
+          ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          onPressed: () =>
+              Navigator.pop(context, _MonthPick(DateTime(_year, _month))),
+          child: const Text('OK'),
+        ),
+      ],
     );
   }
 }

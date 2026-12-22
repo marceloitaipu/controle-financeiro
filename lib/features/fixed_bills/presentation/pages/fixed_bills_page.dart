@@ -7,10 +7,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/financial_period.dart';
 import '../../../../shared/providers/month_start_day_provider.dart';
 import '../../../home/presentation/providers/dashboard_provider.dart';
 import '../../../home/presentation/widgets/month_selector.dart';
+import '../../domain/fixed_bill.dart';
 import '../../domain/fixed_bill_summary.dart';
 import '../providers/fixed_bill_providers.dart';
 import '../widgets/bill_status_tile.dart';
@@ -25,7 +27,8 @@ class FixedBillsPage extends ConsumerWidget {
     final startDay = ref.watch(monthStartDayProvider);
     final statuses = ref.watch(billStatusListProvider(month));
     final allBills = ref.watch(watchFixedBillsProvider).value ?? const [];
-    final inactive = allBills.where((b) => !b.active).toList();
+    // Inativas e as que não valem neste mês (fora do intervalo de meses).
+    final inactive = allBills.where((b) => !b.appliesTo(month)).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -87,14 +90,17 @@ class FixedBillsPage extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               child: Text(
-                'INATIVAS',
+                'FORA DESTE MÊS',
                 style: Theme.of(context).textTheme.labelSmall,
               ),
             ),
             for (final b in inactive)
               ListTile(
                 title: Text(b.name),
-                subtitle: Text(CurrencyFormatter.format(b.expectedAmount)),
+                subtitle: Text(
+                  '${CurrencyFormatter.format(b.expectedAmount)} · '
+                  '${_rangeText(b)}',
+                ),
                 onTap: () => context.push(AppRoutes.fixedBillNew, extra: b),
               ),
           ],
@@ -102,6 +108,17 @@ class FixedBillsPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Por que a conta não aparece no mês: inativa ou fora do intervalo.
+String _rangeText(FixedBill b) {
+  if (!b.active) return 'inativa';
+  final start = b.startMonth, end = b.endMonth;
+  String fmt(DateTime d) => DateFormatter.shortMonthYear(d);
+  if (start != null && end != null) return 'de ${fmt(start)} a ${fmt(end)}';
+  if (start != null) return 'a partir de ${fmt(start)}';
+  if (end != null) return 'até ${fmt(end)}';
+  return '';
 }
 
 class _Totals extends StatelessWidget {

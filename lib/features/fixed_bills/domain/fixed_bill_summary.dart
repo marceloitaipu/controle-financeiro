@@ -40,7 +40,8 @@ bool _counts(Transaction t) =>
     t.status == TransactionStatus.completed &&
     t.type != TransactionType.transfer;
 
-/// Situação das contas ativas no período de [month].
+/// Situação das contas que valem no período de [month] (ativas e dentro
+/// do intervalo de meses, se houver).
 ///
 /// [transactions] pode trazer lançamentos de fora do período; eles são
 /// ignorados. A lista volta ordenada pelo vencimento.
@@ -59,7 +60,7 @@ List<BillStatus> billStatusFor({
     paid[id] = (paid[id] ?? 0) + t.amount;
   }
   final list = [
-    for (final b in bills.where((b) => b.active))
+    for (final b in bills.where((b) => b.appliesTo(month)))
       BillStatus(
         bill: b,
         paid: paid[b.id] ?? 0,
@@ -163,7 +164,12 @@ AnnualSummary buildAnnualSummary({
       paidByBill: paid,
     ));
   }
-  final active = bills.where((b) => b.active).toList()
+  // Contas que valem em algum mês do ano.
+  final active = bills
+      .where((b) => [
+            for (var m = 1; m <= 12; m++) DateTime(year, m),
+          ].any(b.appliesTo))
+      .toList()
     ..sort((a, b) {
       if (a.isIncome != b.isIncome) return a.isIncome ? -1 : 1;
       return a.name.compareTo(b.name);
