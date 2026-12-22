@@ -249,6 +249,43 @@ void main() {
     });
   });
 
+  group('forma de pagamento', () {
+    final auto = _rent.copyWith(payment: BillPayment.autoDebit);
+    BillStatus status(FixedBill b, {int paid = 0}) =>
+        BillStatus(bill: b, paid: paid, dueDate: DateTime(2027, 1, 10));
+
+    test('grava e lê; conta antiga sem o campo é manual', () {
+      final map = auto.toMap()..remove('updatedAt');
+      expect(map['payment'], 'autoDebit');
+      expect(FixedBill.fromMap('rent', map).payment, BillPayment.autoDebit);
+      map.remove('payment');
+      expect(FixedBill.fromMap('rent', map).payment, BillPayment.manual);
+    });
+
+    test('automática não atrasa: pede confirmação a partir do vencimento', () {
+      final after = DateTime(2027, 1, 11, 9);
+      expect(status(_rent).isOverdue(after), isTrue);
+      expect(status(_rent).awaitsConfirmation(after), isFalse);
+      expect(status(auto).isOverdue(after), isFalse);
+      expect(status(auto).awaitsConfirmation(after), isTrue);
+      expect(status(auto).awaitsConfirmation(DateTime(2027, 1, 10, 8)), isTrue);
+      expect(status(auto).awaitsConfirmation(DateTime(2027, 1, 9)), isFalse);
+      expect(status(auto, paid: 150000).awaitsConfirmation(after), isFalse);
+    });
+
+    test('aviso diz que é débito automático ou programado', () {
+      final r = billReminders([
+        status(auto),
+        status(_rent.copyWith(payment: BillPayment.scheduled)),
+      ]);
+      expect(r.map((x) => x.title), [
+        'Débito automático hoje: Aluguel',
+        'Pagamento programado hoje: Aluguel',
+      ]);
+      expect(r.first.body, contains('Confira o saldo'));
+    });
+  });
+
   group('billReminders', () {
     test('só despesas em aberto com vencimento, em ordem de data', () {
       final statuses = billStatusFor(
