@@ -40,7 +40,8 @@ bool _counts(Transaction t) =>
     t.status == TransactionStatus.completed &&
     t.type != TransactionType.transfer;
 
-/// Situação das contas ativas no período de [month].
+/// Situação das contas que valem no período de [month] (ativas e dentro
+/// do intervalo de meses, se houver).
 ///
 /// [transactions] pode trazer lançamentos de fora do período; eles são
 /// ignorados. A lista volta ordenada pelo vencimento.
@@ -59,7 +60,7 @@ List<BillStatus> billStatusFor({
     paid[id] = (paid[id] ?? 0) + t.amount;
   }
   final list = [
-    for (final b in bills.where((b) => b.active))
+    for (final b in bills.where((b) => b.appliesTo(month)))
       BillStatus(
         bill: b,
         paid: paid[b.id] ?? 0,
@@ -118,13 +119,26 @@ final class AnnualSummary {
   int get totalExpense => periods.fold(0, (s, p) => s + p.expense);
   int get totalBalance => totalIncome - totalExpense;
 
-  /// Receitas previstas por mês (soma das contas fixas de receita).
-  int get expectedIncomePerMonth =>
-      bills.where((b) => b.isIncome).fold(0, (s, b) => s + b.expectedAmount);
+  /// Receitas previstas: média por mês no ano, contando cada conta só nos
+  /// meses em que ela vale.
+  int get expectedIncomePerMonth => _averageExpected(income: true);
 
-  /// Despesas previstas por mês (soma das contas fixas de despesa).
-  int get expectedExpensePerMonth =>
-      bills.where((b) => !b.isIncome).fold(0, (s, b) => s + b.expectedAmount);
+  /// Despesas previstas: média por mês no ano, contando cada conta só nos
+  /// meses em que ela vale.
+  int get expectedExpensePerMonth => _averageExpected(income: false);
+
+  /// Previsto de receitas ou despesas no período de [month].
+  int expectedIn(DateTime month, {required bool income}) => bills
+      .where((b) => b.isIncome == income && b.appliesTo(month))
+      .fold(0, (s, b) => s + b.expectedAmount);
+
+  int _averageExpected({required bool income}) {
+    var total = 0;
+    for (var m = 1; m <= 12; m++) {
+      total += expectedIn(DateTime(year, m), income: income);
+    }
+    return (total / 12).round();
+  }
 
   /// Total lançado para [billId] no ano.
   int paidInYear(String billId) =>
@@ -163,7 +177,12 @@ AnnualSummary buildAnnualSummary({
       paidByBill: paid,
     ));
   }
-  final active = bills.where((b) => b.active).toList()
+  // Contas que valem em algum mês do ano.
+  final active = bills
+      .where((b) => [
+            for (var m = 1; m <= 12; m++) DateTime(year, m),
+          ].any(b.appliesTo))
+      .toList()
     ..sort((a, b) {
       if (a.isIncome != b.isIncome) return a.isIncome ? -1 : 1;
       return a.name.compareTo(b.name);

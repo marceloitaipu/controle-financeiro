@@ -46,6 +46,77 @@ const _salary = FixedBill(
 );
 
 void main() {
+  group('FixedBill.appliesTo', () {
+    final parcela = FixedBill(
+      id: 'p',
+      name: 'Parcela',
+      type: TransactionType.expense,
+      expectedAmount: 10000,
+      startMonth: DateTime(2027, 2),
+      endMonth: DateTime(2027, 4),
+    );
+
+    test('vale só entre o mês inicial e o final, inclusive', () {
+      expect(parcela.appliesTo(DateTime(2027, 1)), isFalse);
+      expect(parcela.appliesTo(DateTime(2027, 2)), isTrue);
+      expect(parcela.appliesTo(DateTime(2027, 4)), isTrue);
+      expect(parcela.appliesTo(DateTime(2027, 5)), isFalse);
+    });
+
+    test('sem intervalo vale sempre; inativa nunca vale', () {
+      expect(_rent.appliesTo(DateTime(2030, 7)), isTrue);
+      expect(
+          _rent.copyWith(active: false).appliesTo(DateTime(2030, 7)), isFalse);
+    });
+
+    test('grava e lê ano/mês no Firestore', () {
+      final map = parcela.toMap()..remove('updatedAt');
+      expect(map['startMonth'], 202702);
+      expect(map['endMonth'], 202704);
+      final back = FixedBill.fromMap('p', map);
+      expect(back.startMonth, DateTime(2027, 2));
+      expect(back.endMonth, DateTime(2027, 4));
+    });
+
+    test('previsto anual conta cada conta só nos meses em que vale', () {
+      final antiga = FixedBill(
+        id: 'old',
+        name: 'Antiga',
+        type: TransactionType.expense,
+        expectedAmount: 100000,
+        endMonth: DateTime(2027, 6),
+      );
+      final nova = FixedBill(
+        id: 'new',
+        name: 'Nova',
+        type: TransactionType.expense,
+        expectedAmount: 200000,
+        startMonth: DateTime(2027, 7),
+      );
+      final summary = buildAnnualSummary(
+        bills: [antiga, nova],
+        transactions: const [],
+        year: 2027,
+        startDay: 25,
+      );
+      expect(summary.expectedIn(DateTime(2027, 6), income: false), 100000);
+      expect(summary.expectedIn(DateTime(2027, 7), income: false), 200000);
+      // 6 × 1.000 + 6 × 2.000 = 18.000 no ano → média 1.500/mês.
+      expect(summary.expectedExpensePerMonth, 150000);
+    });
+
+    test('billStatusFor ignora a conta fora do intervalo', () {
+      List<String> ids(DateTime m) => billStatusFor(
+            bills: [parcela, _rent],
+            transactions: const [],
+            month: m,
+            startDay: 25,
+          ).map((s) => s.bill.id).toList();
+      expect(ids(DateTime(2027, 1)), ['rent']);
+      expect(ids(DateTime(2027, 3)), containsAll(['p', 'rent']));
+    });
+  });
+
   group('FixedBill.dueDateIn', () {
     test('mês de calendário usa o próprio mês', () {
       expect(_rent.dueDateIn(DateTime(2027, 3), 1), DateTime(2027, 3, 10));

@@ -151,7 +151,7 @@ class _SummaryTable extends StatelessWidget {
           dataRowMaxHeight: 40,
           columns: [
             const DataColumn(label: Text('')),
-            const DataColumn(label: Text('Previsto/mês')),
+            const DataColumn(label: Text('Previsto (média/mês)')),
             for (final m in _kMonths) DataColumn(label: Text(m), numeric: true),
             const DataColumn(label: Text('Total'), numeric: true),
           ],
