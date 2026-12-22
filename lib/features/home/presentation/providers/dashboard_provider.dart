@@ -9,29 +9,30 @@ part 'dashboard_provider.g.dart';
 
 // ── Mês selecionado ───────────────────────────────────────────────────────────
 
-/// Controla o mês de referência exibido no dashboard.
-/// Inicializa com o mês atual e não permite navegar para o futuro.
 /// Controla o período (mês do salário) exibido no dashboard.
-/// Inicializa com o período atual e não permite navegar para o futuro.
+/// Inicializa com o período atual e permite avançar até um ano,
+/// para ver as contas que vão vencer.
 @riverpod
 class SelectedMonthNotifier extends _$SelectedMonthNotifier {
   DateTime get _current =>
       FinancialPeriod.current(ref.read(monthStartDayProvider));
 
   @override
-  DateTime build() =>
-      FinancialPeriod.current(ref.watch(monthStartDayProvider));
+  DateTime build() => FinancialPeriod.current(ref.watch(monthStartDayProvider));
 
   /// Navega para o período anterior.
   void selectPrevious() {
     state = DateTime(state.year, state.month - 1);
   }
 
-  /// Navega para o próximo período, bloqueando períodos futuros.
+  /// Navega para o próximo período, até um ano à frente.
   void selectNext() {
-    final candidate = DateTime(state.year, state.month + 1);
-    if (!candidate.isAfter(_current)) state = candidate;
+    if (canSelectNext) state = DateTime(state.year, state.month + 1);
   }
+
+  /// Se ainda dá para avançar.
+  bool get canSelectNext =>
+      state.isBefore(DateTime(_current.year, _current.month + 12));
 
   /// Volta para o período atual.
   void resetToCurrentMonth() {

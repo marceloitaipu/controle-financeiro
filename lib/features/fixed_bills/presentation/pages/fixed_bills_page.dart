@@ -28,7 +28,8 @@ class FixedBillsPage extends ConsumerWidget {
     final statuses = ref.watch(billStatusListProvider(month));
     final allBills = ref.watch(watchFixedBillsProvider).value ?? const [];
     // Inativas e as que não valem neste mês (fora do intervalo de meses).
-    final inactive = allBills.where((b) => !b.appliesTo(month)).toList();
+    final inactive =
+        allBills.where((b) => !b.appliesTo(month, startDay)).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -99,7 +100,7 @@ class FixedBillsPage extends ConsumerWidget {
                 title: Text(b.name),
                 subtitle: Text(
                   '${CurrencyFormatter.format(b.expectedAmount)} · '
-                  '${_rangeText(b)}',
+                  '${_rangeText(b, month, startDay)}',
                 ),
                 onTap: () => context.push(AppRoutes.fixedBillNew, extra: b),
               ),
@@ -111,8 +112,13 @@ class FixedBillsPage extends ConsumerWidget {
 }
 
 /// Por que a conta não aparece no mês: inativa ou fora do intervalo.
-String _rangeText(FixedBill b) {
+String _rangeText(FixedBill b, DateTime month, int startDay) {
   if (!b.active) return 'inativa';
+  final next = DateTime(month.year, month.month + 1);
+  final nextDue = b.dueDateIn(next, startDay);
+  if (nextDue != null && b.appliesTo(next, startDay)) {
+    return 'próximo vencimento ${DateFormatter.dayMonth(nextDue)}';
+  }
   final start = b.startMonth, end = b.endMonth;
   String fmt(DateTime d) => DateFormatter.shortMonthYear(d);
   if (start != null && end != null) return 'de ${fmt(start)} a ${fmt(end)}';

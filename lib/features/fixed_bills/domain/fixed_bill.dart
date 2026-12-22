@@ -43,20 +43,25 @@ final class FixedBill extends Equatable {
   /// Contas inativas não aparecem no mês nem entram no previsto.
   final bool active;
 
-  /// Primeiro mês (financeiro) em que a conta vale. Nulo: desde sempre.
+  /// Mês do primeiro vencimento. Nulo: desde sempre.
   /// Guarda só ano e mês (dia 1).
   final DateTime? startMonth;
 
-  /// Último mês (financeiro) em que a conta vale, inclusive. Nulo: sem fim.
+  /// Mês do último vencimento, inclusive. Nulo: sem fim.
   /// Útil para parcelamentos.
   final DateTime? endMonth;
 
   bool get isIncome => type == TransactionType.income;
 
   /// Se a conta está ativa e vale no período de [month].
-  bool appliesTo(DateTime month) {
+  ///
+  /// O intervalo é comparado com o mês do vencimento, não com o nome do
+  /// período: com início no dia 25, a conta que vence em 25/12 cai no
+  /// período de janeiro, mas começa em dezembro. Sem dia de vencimento,
+  /// vale o mês do período.
+  bool appliesTo(DateTime month, int startDay) {
     if (!active) return false;
-    final m = _ym(month);
+    final m = _ym(dueDateIn(month, startDay) ?? month);
     final start = startMonth, end = endMonth;
     if (start != null && m < _ym(start)) return false;
     if (end != null && m > _ym(end)) return false;
