@@ -78,6 +78,33 @@ void main() {
       expect(back.endMonth, DateTime(2027, 4));
     });
 
+    test('previsto anual conta cada conta só nos meses em que vale', () {
+      final antiga = FixedBill(
+        id: 'old',
+        name: 'Antiga',
+        type: TransactionType.expense,
+        expectedAmount: 100000,
+        endMonth: DateTime(2027, 6),
+      );
+      final nova = FixedBill(
+        id: 'new',
+        name: 'Nova',
+        type: TransactionType.expense,
+        expectedAmount: 200000,
+        startMonth: DateTime(2027, 7),
+      );
+      final summary = buildAnnualSummary(
+        bills: [antiga, nova],
+        transactions: const [],
+        year: 2027,
+        startDay: 25,
+      );
+      expect(summary.expectedIn(DateTime(2027, 6), income: false), 100000);
+      expect(summary.expectedIn(DateTime(2027, 7), income: false), 200000);
+      // 6 × 1.000 + 6 × 2.000 = 18.000 no ano → média 1.500/mês.
+      expect(summary.expectedExpensePerMonth, 150000);
+    });
+
     test('billStatusFor ignora a conta fora do intervalo', () {
       List<String> ids(DateTime m) => billStatusFor(
             bills: [parcela, _rent],
