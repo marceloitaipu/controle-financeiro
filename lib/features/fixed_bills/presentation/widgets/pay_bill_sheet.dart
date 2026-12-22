@@ -113,7 +113,7 @@ class _PayBillSheetState extends ConsumerState<_PayBillSheet> {
       _accountId = null;
     }
     _accountId ??= accounts.isNotEmpty ? accounts.first.id : null;
-    final verb = widget.bill.isIncome ? 'Receber' : 'Pagar';
+    final verb = widget.bill.payAction;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(

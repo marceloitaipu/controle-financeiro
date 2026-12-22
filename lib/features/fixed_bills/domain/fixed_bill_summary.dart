@@ -26,11 +26,21 @@ final class BillStatus {
   int get difference => paid - bill.expectedAmount;
 
   /// Em aberto e com vencimento já passado em relação a [today].
+  ///
+  /// Contas que o banco paga sozinho não atrasam: ver [awaitsConfirmation].
   bool isOverdue(DateTime today) {
     final due = dueDate;
-    if (isPaid || due == null) return false;
+    if (isPaid || due == null || bill.payment.isAutomatic) return false;
     final t = DateTime(today.year, today.month, today.day);
     return due.isBefore(t);
+  }
+
+  /// O banco já deve ter pago (vencimento chegou), mas falta confirmar
+  /// o lançamento no app.
+  bool awaitsConfirmation(DateTime today) {
+    final due = dueDate;
+    if (isPaid || due == null || !bill.payment.isAutomatic) return false;
+    return !due.isAfter(DateTime(today.year, today.month, today.day));
   }
 }
 
@@ -209,10 +219,21 @@ List<({String title, String body, DateTime date})> billReminders(
     for (final s in statuses)
       if (!s.isPaid && !s.bill.isIncome && s.dueDate != null)
         (
-          title: 'Vence hoje: ${s.bill.name}',
-          body: s.bill.expectedAmount > 0
-              ? 'Valor previsto: ${CurrencyFormatter.format(s.bill.expectedAmount)}'
-              : 'Toque para abrir o app e registrar o pagamento.',
+          title: switch (s.bill.payment) {
+            BillPayment.manual => 'Vence hoje: ${s.bill.name}',
+            BillPayment.autoDebit => 'Débito automático hoje: ${s.bill.name}',
+            BillPayment.scheduled =>
+              'Pagamento programado hoje: ${s.bill.name}',
+          },
+          body: [
+            if (s.bill.expectedAmount > 0)
+              'Valor previsto: '
+                  '${CurrencyFormatter.format(s.bill.expectedAmount)}',
+            if (s.bill.payment.isAutomatic)
+              'Confira o saldo e confirme no app.'
+            else if (s.bill.expectedAmount <= 0)
+              'Toque para abrir o app e registrar o pagamento.',
+          ].join('. '),
           date: s.dueDate!,
         ),
   ];

@@ -36,6 +36,7 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
   bool _active = true;
   DateTime? _startMonth;
   DateTime? _endMonth;
+  BillPayment _payment = BillPayment.manual;
   bool _saving = false;
 
   bool get _isEdit => widget.bill != null;
@@ -55,6 +56,7 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
       _active = b.active;
       _startMonth = b.startMonth;
       _endMonth = b.endMonth;
+      _payment = b.payment;
     }
   }
 
@@ -89,6 +91,7 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
       active: _active,
       startMonth: _startMonth,
       endMonth: _endMonth,
+      payment: _type == TransactionType.income ? BillPayment.manual : _payment,
     );
     try {
       await ref.read(fixedBillDataSourceProvider).save(bill);
@@ -234,6 +237,19 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
               ],
               onChanged: (v) => setState(() => _accountId = v),
             ),
+            if (_type == TransactionType.expense) ...[
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<BillPayment>(
+                initialValue: _payment,
+                decoration:
+                    const InputDecoration(labelText: 'Forma de pagamento'),
+                items: [
+                  for (final p in BillPayment.values)
+                    DropdownMenuItem(value: p, child: Text(p.label)),
+                ],
+                onChanged: (v) => setState(() => _payment = v ?? _payment),
+              ),
+            ],
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [

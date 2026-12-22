@@ -6,6 +6,20 @@ import 'package:equatable/equatable.dart';
 import '../../../core/utils/financial_period.dart';
 import '../../transactions/domain/entities/transaction.dart';
 
+/// Como a conta é paga.
+enum BillPayment {
+  manual('Pago manualmente'),
+  autoDebit('Débito automático'),
+  scheduled('Programada no banco');
+
+  const BillPayment(this.label);
+
+  final String label;
+
+  /// O banco paga sozinho no vencimento; no app só falta confirmar.
+  bool get isAutomatic => this != manual;
+}
+
 /// Conta fixa: algo que se repete todo mês com um valor previsto,
 /// como aluguel, internet ou salário (a aba "Contas" da planilha).
 final class FixedBill extends Equatable {
@@ -20,6 +34,7 @@ final class FixedBill extends Equatable {
     this.active = true,
     this.startMonth,
     this.endMonth,
+    this.payment = BillPayment.manual,
   });
 
   final String id;
@@ -51,7 +66,16 @@ final class FixedBill extends Equatable {
   /// Útil para parcelamentos.
   final DateTime? endMonth;
 
+  /// Manual, débito automático ou programada no banco.
+  final BillPayment payment;
+
   bool get isIncome => type == TransactionType.income;
+
+  /// Texto do botão de lançamento.
+  String get payAction {
+    if (isIncome) return 'Receber';
+    return payment.isAutomatic ? 'Confirmar' : 'Pagar';
+  }
 
   /// Se a conta está ativa e vale no período de [month].
   ///
@@ -111,6 +135,7 @@ final class FixedBill extends Equatable {
     bool? active,
     DateTime? startMonth,
     DateTime? endMonth,
+    BillPayment? payment,
   }) {
     return FixedBill(
       id: id ?? this.id,
@@ -123,6 +148,7 @@ final class FixedBill extends Equatable {
       active: active ?? this.active,
       startMonth: startMonth ?? this.startMonth,
       endMonth: endMonth ?? this.endMonth,
+      payment: payment ?? this.payment,
     );
   }
 
@@ -140,6 +166,8 @@ final class FixedBill extends Equatable {
       active: d['active'] as bool? ?? true,
       startMonth: _fromYm(d['startMonth']),
       endMonth: _fromYm(d['endMonth']),
+      payment:
+          BillPayment.values.asNameMap()[d['payment']] ?? BillPayment.manual,
     );
   }
 
@@ -154,6 +182,7 @@ final class FixedBill extends Equatable {
         // Ano e mês como número (ex.: 202701), ou nulo.
         'startMonth': startMonth == null ? null : _ym(startMonth!),
         'endMonth': endMonth == null ? null : _ym(endMonth!),
+        'payment': payment.name,
         'updatedAt': FieldValue.serverTimestamp(),
       };
 
@@ -169,5 +198,6 @@ final class FixedBill extends Equatable {
         active,
         startMonth,
         endMonth,
+        payment,
       ];
 }

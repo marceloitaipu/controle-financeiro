@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/financial_period.dart';
+import '../../domain/fixed_bill.dart';
 import '../../domain/fixed_bill_summary.dart';
 import 'pay_bill_sheet.dart';
 
@@ -27,7 +28,10 @@ class BillStatusTile extends StatelessWidget {
 
   /// Data sugerida: hoje se estiver no período; senão o vencimento ou o
   /// último dia do período.
+  /// Quando o banco paga sozinho, a data é a do vencimento.
   DateTime _suggestedDate() {
+    final due = status.dueDate;
+    if (status.bill.payment.isAutomatic && due != null) return due;
     final (start, end) = FinancialPeriod.range(month, startDay);
     final now = DateTime.now();
     if (!now.isBefore(start) && !now.isAfter(end)) return now;
@@ -45,6 +49,9 @@ class BillStatusTile extends StatelessWidget {
       if (status.dueDate != null)
         'Vence ${DateFormatter.dayMonth(status.dueDate!)}',
       'Previsto ${CurrencyFormatter.format(bill.expectedAmount)}',
+      if (bill.payment.isAutomatic) bill.payment.label.toLowerCase(),
+      if (overdue) 'atrasada',
+      if (status.awaitsConfirmation(DateTime.now())) 'confirme se foi pago',
     ].join(' · ');
 
     return ListTile(
@@ -56,13 +63,17 @@ class BillStatusTile extends StatelessWidget {
               ? Icons.check_rounded
               : (bill.isIncome
                   ? Icons.arrow_downward_rounded
-                  : Icons.receipt_long_outlined),
+                  : switch (bill.payment) {
+                      BillPayment.manual => Icons.receipt_long_outlined,
+                      BillPayment.autoDebit => Icons.autorenew_rounded,
+                      BillPayment.scheduled => Icons.event_available_outlined,
+                    }),
           color: status.isPaid ? AppColors.income : color,
         ),
       ),
       title: Text(bill.name),
       subtitle: Text(
-        overdue ? '$subtitle · atrasada' : subtitle,
+        subtitle,
         style: overdue ? TextStyle(color: scheme.error) : null,
       ),
       trailing: status.isPaid
@@ -93,7 +104,7 @@ class BillStatusTile extends StatelessWidget {
               // O tema deixa botões com largura total; no trailing do
               // ListTile isso espremia o título até uma letra por linha.
               style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
-              child: Text(bill.isIncome ? 'Receber' : 'Pagar'),
+              child: Text(bill.payAction),
             ),
     );
   }
