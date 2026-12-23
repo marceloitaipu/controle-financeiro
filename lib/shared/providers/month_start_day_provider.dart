@@ -11,7 +11,7 @@ part 'month_start_day_provider.g.dart';
 /// Dia em que começa o período financeiro (1 = mês de calendário).
 ///
 /// Padrão: dia 25 ([AppConstants.kDefaultMonthStartDay]). Persistido em
-/// [SharedPreferences]. Ex.: 25 faz o período de janeiro ir de
+/// [SharedPreferences]. Ex.: 25 faz o período de dezembro ir de
 /// 25/12 a 24/01. Ver [FinancialPeriod].
 @Riverpod(keepAlive: true)
 class MonthStartDay extends _$MonthStartDay {

@@ -70,7 +70,7 @@ List<BillStatus> billStatusFor({
     paid[id] = (paid[id] ?? 0) + t.amount;
   }
   final list = [
-    for (final b in bills.where((b) => b.appliesTo(month, startDay)))
+    for (final b in bills.where((b) => b.appliesTo(month)))
       BillStatus(
         bill: b,
         paid: paid[b.id] ?? 0,
@@ -115,15 +115,11 @@ final class PeriodSummary {
 final class AnnualSummary {
   const AnnualSummary({
     required this.year,
-    required this.startDay,
     required this.periods,
     required this.bills,
   });
 
   final int year;
-
-  /// Dia em que começa o mês financeiro.
-  final int startDay;
   final List<PeriodSummary> periods;
 
   /// Contas ativas, na ordem em que aparecem no resumo.
@@ -143,7 +139,7 @@ final class AnnualSummary {
 
   /// Previsto de receitas ou despesas no período de [month].
   int expectedIn(DateTime month, {required bool income}) => bills
-      .where((b) => b.isIncome == income && b.appliesTo(month, startDay))
+      .where((b) => b.isIncome == income && b.appliesTo(month))
       .fold(0, (s, b) => s + b.expectedAmount);
 
   int _averageExpected({required bool income}) {
@@ -195,18 +191,13 @@ AnnualSummary buildAnnualSummary({
   final active = bills
       .where((b) => [
             for (var m = 1; m <= 12; m++) DateTime(year, m),
-          ].any((month) => b.appliesTo(month, startDay)))
+          ].any(b.appliesTo))
       .toList()
     ..sort((a, b) {
       if (a.isIncome != b.isIncome) return a.isIncome ? -1 : 1;
       return a.name.compareTo(b.name);
     });
-  return AnnualSummary(
-    year: year,
-    startDay: startDay,
-    periods: periods,
-    bills: active,
-  );
+  return AnnualSummary(year: year, periods: periods, bills: active);
 }
 
 /// Avisos de vencimento: um por conta de despesa em aberto com dia de

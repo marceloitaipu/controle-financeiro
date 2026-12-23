@@ -5,14 +5,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 import '../../../../core/utils/currency_input_formatter.dart';
 import '../../../../shared/widgets/amount_field.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
+import '../../../home/presentation/providers/dashboard_provider.dart';
 import '../../../transactions/domain/entities/transaction.dart';
 import '../../domain/fixed_bill.dart';
 import '../providers/fixed_bill_providers.dart';
+
+/// Em quais meses a conta se repete.
+enum _Repeat {
+  monthly('Todo mês'),
+  once('Só um mês'),
+  range('De um mês até outro');
+
+  const _Repeat(this.label);
+
+  final String label;
+}
 
 /// Cadastro e edição de conta fixa.
 class FixedBillFormPage extends ConsumerStatefulWidget {
@@ -34,6 +48,7 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
   String? _categoryId;
   String? _accountId;
   bool _active = true;
+  _Repeat _repeat = _Repeat.monthly;
   DateTime? _startMonth;
   DateTime? _endMonth;
   BillPayment _payment = BillPayment.manual;
@@ -56,6 +71,9 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
       _active = b.active;
       _startMonth = b.startMonth;
       _endMonth = b.endMonth;
+      if (b.startMonth != null || b.endMonth != null) {
+        _repeat = b.startMonth == b.endMonth ? _Repeat.once : _Repeat.range;
+      }
       _payment = b.payment;
     }
   }
@@ -67,9 +85,47 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
     super.dispose();
   }
 
+  /// Primeiro e último mês, conforme a repetição escolhida.
+  (DateTime?, DateTime?) get _months => switch (_repeat) {
+        _Repeat.monthly => (null, null),
+        _Repeat.once => (_startMonth, _startMonth),
+        _Repeat.range => (_startMonth, _endMonth),
+      };
+
+  void _setRepeat(_Repeat value) => setState(() {
+        _repeat = value;
+        if (value == _Repeat.once) {
+          _startMonth ??= ref.read(selectedMonthProvider);
+        }
+      });
+
+  /// Explica em que datas a conta vence com o que foi escolhido.
+  String? _dueHint(int startDay) {
+    final (start, end) = _months;
+    if (start == null) return null;
+    final day = _dueDay;
+    if (day == null) {
+      return 'Período de ${FinancialPeriod.rangeLabel(start, startDay)}.';
+    }
+    final probe = FixedBill(
+      id: '',
+      name: '',
+      type: _type,
+      expectedAmount: 0,
+      dueDay: day,
+    );
+    String due(DateTime m) =>
+        DateFormatter.shortDate(probe.dueDateIn(m, startDay)!);
+    if (start == end) return 'Vence uma vez, em ${due(start)}.';
+    if (end == null) return 'Primeiro vencimento em ${due(start)}.';
+    if (end.isBefore(start)) return null;
+    final count = (end.year - start.year) * 12 + end.month - start.month + 1;
+    return 'Vence $count vezes, de ${due(start)} a ${due(end)}.';
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final start = _startMonth, end = _endMonth;
+    final (start, end) = _months;
     if (start != null && end != null && end.isBefore(start)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -89,8 +145,8 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
       categoryId: _categoryId,
       accountId: _accountId,
       active: _active,
-      startMonth: _startMonth,
-      endMonth: _endMonth,
+      startMonth: start,
+      endMonth: end,
       payment: _type == TransactionType.income ? BillPayment.manual : _payment,
     );
     try {
@@ -142,6 +198,8 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
         categories.any((c) => c.id == _categoryId) ? _categoryId : null;
     final accountValue =
         accounts.any((a) => a.id == _accountId) ? _accountId : null;
+
+    final hint = _dueHint(ref.watch(monthStartDayProvider));
 
     return Scaffold(
       appBar: AppBar(
@@ -251,35 +309,52 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
               ),
             ],
             const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                Expanded(
-                  child: _MonthField(
-                    label: 'Começa em',
-                    emptyText: 'Desde sempre',
-                    value: _startMonth,
-                    onChanged: (v) => setState(() => _startMonth = v),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: _MonthField(
-                    label: 'Termina em',
-                    emptyText: 'Sem fim',
-                    value: _endMonth,
-                    onChanged: (v) => setState(() => _endMonth = v),
-                  ),
-                ),
+            DropdownButtonFormField<_Repeat>(
+              initialValue: _repeat,
+              decoration: const InputDecoration(labelText: 'Repetição'),
+              items: [
+                for (final r in _Repeat.values)
+                  DropdownMenuItem(value: r, child: Text(r.label)),
               ],
+              onChanged: (v) => _setRepeat(v ?? _repeat),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(
-                'Opcional. Use para parcelas ou contas que começam ou '
-                'terminam num mês específico.',
-                style: Theme.of(context).textTheme.bodySmall,
+            if (_repeat == _Repeat.once) ...[
+              const SizedBox(height: AppSpacing.md),
+              _MonthField(
+                label: 'Mês',
+                value: _startMonth,
+                onChanged: (v) => setState(() => _startMonth = v),
               ),
-            ),
+            ],
+            if (_repeat == _Repeat.range) ...[
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: _MonthField(
+                      label: 'Começa em',
+                      emptyText: 'Desde sempre',
+                      value: _startMonth,
+                      onChanged: (v) => setState(() => _startMonth = v),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: _MonthField(
+                      label: 'Termina em',
+                      emptyText: 'Sem fim',
+                      value: _endMonth,
+                      onChanged: (v) => setState(() => _endMonth = v),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (hint != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(hint, style: Theme.of(context).textTheme.bodySmall),
+              ),
             const SizedBox(height: AppSpacing.md),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -304,20 +379,26 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
 class _MonthField extends StatelessWidget {
   const _MonthField({
     required this.label,
-    required this.emptyText,
+    this.emptyText,
     required this.value,
     required this.onChanged,
   });
 
   final String label;
-  final String emptyText;
+
+  /// Texto quando não há mês. Nulo: o mês é obrigatório.
+  final String? emptyText;
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
 
   Future<void> _pick(BuildContext context) async {
     final result = await showDialog<_MonthPick>(
       context: context,
-      builder: (_) => _MonthPickerDialog(title: label, initial: value),
+      builder: (_) => _MonthPickerDialog(
+        title: label,
+        initial: value,
+        canClear: emptyText != null,
+      ),
     );
     if (result != null) onChanged(result.month);
   }
@@ -334,7 +415,7 @@ class _MonthField extends StatelessWidget {
           suffixIcon: const Icon(Icons.calendar_month_outlined),
         ),
         child: Text(
-          v == null ? emptyText : DateFormatter.monthYear(v),
+          v == null ? emptyText ?? '' : DateFormatter.monthYear(v),
           overflow: TextOverflow.ellipsis,
         ),
       ),
@@ -349,10 +430,15 @@ class _MonthPick {
 }
 
 class _MonthPickerDialog extends StatefulWidget {
-  const _MonthPickerDialog({required this.title, this.initial});
+  const _MonthPickerDialog({
+    required this.title,
+    required this.canClear,
+    this.initial,
+  });
 
   final String title;
   final DateTime? initial;
+  final bool canClear;
 
   @override
   State<_MonthPickerDialog> createState() => _MonthPickerDialogState();
@@ -412,7 +498,7 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
         ],
       ),
       actions: [
-        if (widget.initial != null)
+        if (widget.canClear && widget.initial != null)
           TextButton(
             onPressed: () => Navigator.pop(context, const _MonthPick(null)),
             child: const Text('Limpar'),

@@ -12,33 +12,33 @@ void main() {
     });
 
     test('monthOf devolve o próprio mês', () {
-      expect(FinancialPeriod.monthOf(DateTime(2027, 3, 31), 1),
-          DateTime(2027, 3));
+      expect(
+          FinancialPeriod.monthOf(DateTime(2027, 3, 31), 1), DateTime(2027, 3));
     });
   });
 
   group('FinancialPeriod com dia 25 (planilha)', () {
-    test('janeiro de 2027 vai de 25/12/2026 a 24/01/2027', () {
-      final (start, end) = FinancialPeriod.range(DateTime(2027, 1), 25);
+    test('dezembro de 2026 vai de 25/12/2026 a 24/01/2027', () {
+      final (start, end) = FinancialPeriod.range(DateTime(2026, 12), 25);
       expect(start, DateTime(2026, 12, 25));
       expect(end, DateTime(2027, 1, 24, 23, 59, 59));
-      expect(FinancialPeriod.rangeLabel(DateTime(2027, 1), 25),
-          '25/12 a 24/01');
+      expect(
+          FinancialPeriod.rangeLabel(DateTime(2026, 12), 25), '25/12 a 24/01');
     });
 
-    test('10/01 cai no período de janeiro', () {
+    test('10/01 cai no período de dezembro do ano anterior', () {
       expect(FinancialPeriod.monthOf(DateTime(2027, 1, 10), 25),
-          DateTime(2027, 1));
+          DateTime(2026, 12));
     });
 
-    test('25/01 já cai no período de fevereiro', () {
+    test('25/01 já cai no período de janeiro', () {
       expect(FinancialPeriod.monthOf(DateTime(2027, 1, 25), 25),
-          DateTime(2027, 2));
+          DateTime(2027, 1));
     });
 
-    test('25/12 cai no período de janeiro do ano seguinte', () {
+    test('25/12 cai no período de dezembro', () {
       expect(FinancialPeriod.monthOf(DateTime(2026, 12, 25), 25),
-          DateTime(2027, 1));
+          DateTime(2026, 12));
     });
 
     test('períodos consecutivos não se sobrepõem nem deixam buraco', () {
@@ -49,6 +49,6 @@ void main() {
   });
 
   test('dia acima de 28 é limitado a 28', () {
-    expect(FinancialPeriod.start(DateTime(2027, 3), 31), DateTime(2027, 2, 28));
+    expect(FinancialPeriod.start(DateTime(2027, 3), 31), DateTime(2027, 3, 28));
   });
 }
