@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/utils/financial_period.dart';
+import '../../../../shared/providers/month_start_day_provider.dart';
 import '../providers/dashboard_provider.dart';
 
 /// Seletor de mês compacto para o dashboard.
@@ -18,6 +20,7 @@ class MonthSelector extends ConsumerWidget {
     final notifier = ref.read(selectedMonthProvider.notifier);
     final selectedMonth = ref.watch(selectedMonthProvider);
     final isCurrentMonth = notifier.isCurrentMonth;
+    final startDay = ref.watch(monthStartDayProvider);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -38,8 +41,16 @@ class MonthSelector extends ConsumerWidget {
                   ? Theme.of(context).colorScheme.onSurface
                   : AppColors.seed,
             ),
-            child: Text(
-              _capitalizeFirst(DateFormatter.monthYear(selectedMonth)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_capitalizeFirst(DateFormatter.monthYear(selectedMonth))),
+                if (startDay != 1)
+                  Text(
+                    FinancialPeriod.rangeLabel(selectedMonth, startDay),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
             ),
           ),
         ),

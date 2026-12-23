@@ -57,37 +57,38 @@ void main() {
     );
 
     test('vale só entre o mês inicial e o final, inclusive', () {
-      expect(parcela.appliesTo(DateTime(2027, 1), 25), isFalse);
-      expect(parcela.appliesTo(DateTime(2027, 2), 25), isTrue);
-      expect(parcela.appliesTo(DateTime(2027, 4), 25), isTrue);
-      expect(parcela.appliesTo(DateTime(2027, 5), 25), isFalse);
+      expect(parcela.appliesTo(DateTime(2027, 1)), isFalse);
+      expect(parcela.appliesTo(DateTime(2027, 2)), isTrue);
+      expect(parcela.appliesTo(DateTime(2027, 4)), isTrue);
+      expect(parcela.appliesTo(DateTime(2027, 5)), isFalse);
     });
 
     test('sem intervalo vale sempre; inativa nunca vale', () {
-      expect(_rent.appliesTo(DateTime(2030, 7), 25), isTrue);
-      expect(_rent.copyWith(active: false).appliesTo(DateTime(2030, 7), 25),
-          isFalse);
+      expect(_rent.appliesTo(DateTime(2030, 7)), isTrue);
+      expect(
+          _rent.copyWith(active: false).appliesTo(DateTime(2030, 7)), isFalse);
     });
 
-    test('vencimento 25/12 começando em dezembro cai no período de janeiro',
-        () {
-      final copel = FixedBill(
-        id: 'copel',
-        name: 'Copel',
-        type: TransactionType.expense,
-        expectedAmount: 112500,
-        dueDay: 25,
-        startMonth: DateTime(2026, 12),
-        endMonth: DateTime(2027, 12),
-      );
-      // Período de dezembro (25/11 a 24/12): venceria em 25/11, antes do início.
-      expect(copel.appliesTo(DateTime(2026, 12), 25), isFalse);
-      expect(copel.appliesTo(DateTime(2027, 1), 25), isTrue);
-      // Último vencimento: 25/12/2027, no período de janeiro de 2028.
-      expect(copel.appliesTo(DateTime(2028, 1), 25), isTrue);
-      expect(copel.appliesTo(DateTime(2028, 2), 25), isFalse);
-      // Mês de calendário: dezembro é dezembro.
-      expect(copel.appliesTo(DateTime(2026, 12), 1), isTrue);
+    test('só dezembro: dia 19 vence em 19/01 e dia 25 vence em 25/12', () {
+      FixedBill bill(int day) => FixedBill(
+            id: 'b$day',
+            name: 'Conta $day',
+            type: TransactionType.expense,
+            expectedAmount: 600000,
+            dueDay: day,
+            startMonth: DateTime(2026, 12),
+            endMonth: DateTime(2026, 12),
+          );
+      List<DateTime?> dues(DateTime month) => billStatusFor(
+            bills: [bill(19), bill(25)],
+            transactions: const [],
+            month: month,
+            startDay: 25,
+          ).map((s) => s.dueDate).toList();
+      expect(dues(DateTime(2026, 11)), isEmpty);
+      expect(dues(DateTime(2026, 12)),
+          [DateTime(2026, 12, 25), DateTime(2027, 1, 19)]);
+      expect(dues(DateTime(2027, 1)), isEmpty);
     });
 
     test('grava e lê ano/mês no Firestore', () {
@@ -143,13 +144,14 @@ void main() {
       expect(_rent.dueDateIn(DateTime(2027, 3), 1), DateTime(2027, 3, 10));
     });
 
-    test('com início no dia 25, vencimento antes do 25 cai no mês final', () {
-      expect(_rent.dueDateIn(DateTime(2027, 1), 25), DateTime(2027, 1, 10));
+    test('com início no dia 25, vencimento antes do 25 cai no mês seguinte',
+        () {
+      expect(_rent.dueDateIn(DateTime(2026, 12), 25), DateTime(2027, 1, 10));
     });
 
-    test('com início no dia 25, vencimento depois do 25 cai no mês anterior',
+    test('com início no dia 25, vencimento depois do 25 cai no próprio mês',
         () {
-      expect(_phone.dueDateIn(DateTime(2027, 1), 25), DateTime(2026, 12, 28));
+      expect(_phone.dueDateIn(DateTime(2026, 12), 25), DateTime(2026, 12, 28));
     });
 
     test('dia 31 em fevereiro vira o último dia', () {
@@ -186,7 +188,7 @@ void main() {
               billId: 'phone', status: TransactionStatus.pending),
           _tx(DateTime(2027, 1, 6), 5000), // sem conta fixa
         ],
-        month: DateTime(2027, 1),
+        month: DateTime(2026, 12),
         startDay: 25,
       );
       expect(list.map((s) => s.bill.id), ['salary', 'phone', 'rent']);
@@ -225,12 +227,13 @@ void main() {
       final s = buildAnnualSummary(
         bills: const [_rent, _salary],
         transactions: [
-          // 25/12/2026 entra no período de janeiro/2027.
-          _tx(DateTime(2026, 12, 26), 800000,
+          // 26/01 já é o período de janeiro.
+          _tx(DateTime(2027, 1, 26), 800000,
               type: TransactionType.income, billId: 'salary'),
-          _tx(DateTime(2027, 1, 10), 150000, billId: 'rent'),
-          _tx(DateTime(2027, 1, 26), 140000, billId: 'rent'), // fevereiro
-          _tx(DateTime(2027, 1, 12), 10000,
+          _tx(DateTime(2027, 2, 10), 150000, billId: 'rent'),
+          _tx(DateTime(2027, 2, 26), 140000, billId: 'rent'), // fevereiro
+          _tx(DateTime(2027, 1, 10), 77700), // dezembro/2026: fora do ano
+          _tx(DateTime(2027, 2, 12), 10000,
               type: TransactionType.transfer), // ignorada
         ],
         year: 2027,
@@ -291,7 +294,7 @@ void main() {
       final statuses = billStatusFor(
         bills: const [_rent, _phone, _salary],
         transactions: [_tx(DateTime(2027, 1, 9), 150000, billId: 'rent')],
-        month: DateTime(2027, 1),
+        month: DateTime(2026, 12),
         startDay: 25,
       );
       final r = billReminders(statuses);

@@ -43,7 +43,6 @@ class SettingsPage extends ConsumerWidget {
         children: [
           const _ProfileHeader(),
           const SizedBox(height: AppSpacing.sm),
-
           const _SectionLabel('Aparência'),
           _SettingsTile(
             icon: Icons.palette_outlined,
@@ -52,7 +51,6 @@ class SettingsPage extends ConsumerWidget {
             subtitle: _themeName(themeMode),
             onTap: () => _showThemePicker(context, ref, themeMode),
           ),
-
           const _SectionLabel('Preferências'),
           _SettingsTile(
             icon: Icons.attach_money_rounded,
@@ -67,10 +65,9 @@ class SettingsPage extends ConsumerWidget {
             title: 'Início do mês',
             subtitle: startDay == 1
                 ? 'Dia 1 (mês de calendário)'
-                : 'Dia $startDay (ex.: ${FinancialPeriod.rangeLabel(DateTime(2027, 1), startDay)})',
+                : 'Dia $startDay (dezembro: ${FinancialPeriod.rangeLabel(DateTime(2026, 12), startDay)})',
             onTap: () => _showStartDayPicker(context, ref, startDay),
           ),
-
           const _SectionLabel('Notificações'),
           _SettingsTile(
             icon: Icons.notifications_outlined,
@@ -79,7 +76,6 @@ class SettingsPage extends ConsumerWidget {
             subtitle: 'Lembretes, alertas de orcamento e metas',
             onTap: () => context.push(AppRoutes.notifications),
           ),
-
           const _SectionLabel('Segurança'),
           _SettingsTile(
             icon: Icons.security_rounded,
@@ -88,7 +84,6 @@ class SettingsPage extends ConsumerWidget {
             subtitle: 'Alterar senha e exclusão de conta',
             onTap: () => context.push(AppRoutes.security),
           ),
-
           const _SectionLabel('Dados'),
           _SettingsTile(
             icon: Icons.download_outlined,
@@ -104,7 +99,6 @@ class SettingsPage extends ConsumerWidget {
             subtitle: 'Contas e lançamentos de um arquivo .xlsx',
             onTap: () => context.push(AppRoutes.importSpreadsheet),
           ),
-
           const _SectionLabel('Conta'),
           _SettingsTile(
             icon: Icons.logout_rounded,
@@ -114,7 +108,6 @@ class SettingsPage extends ConsumerWidget {
             enabled: !isLoading,
             onTap: () => _confirmLogout(context, ref),
           ),
-
           const _SectionLabel('Sobre'),
           _SettingsTile(
             icon: Icons.info_outline_rounded,
@@ -130,7 +123,6 @@ class SettingsPage extends ConsumerWidget {
             subtitle: AppConstants.appVersion,
             onTap: null,
           ),
-
           const SizedBox(height: AppSpacing.xl3),
         ],
       ),
@@ -177,9 +169,7 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 selected: mode == current,
                 onTap: () {
-                  ref
-                      .read(themeModeProvider.notifier)
-                      .setThemeMode(mode);
+                  ref.read(themeModeProvider.notifier).setThemeMode(mode);
                   Navigator.of(ctx).pop();
                 },
               ),
@@ -214,7 +204,7 @@ class SettingsPage extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               child: Text(
                 'Dia em que o mês financeiro começa, como o dia do salário. '
-                'Com 25, o mês de janeiro vai de 25/12 a 24/01.',
+                'Com 25, o mês de dezembro vai de 25/12 a 24/01.',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
             ),
@@ -279,9 +269,7 @@ class SettingsPage extends ConsumerWidget {
                 subtitle: Text('${option.code} - ${option.symbol}'),
                 selected: option == current,
                 onTap: () {
-                  ref
-                      .read(currencyProvider.notifier)
-                      .setCurrency(option);
+                  ref.read(currencyProvider.notifier).setCurrency(option);
                   Navigator.of(ctx).pop();
                 },
               ),
@@ -351,10 +339,10 @@ class _ProfileHeader extends ConsumerWidget {
                 CircleAvatar(
                   radius: 28,
                   backgroundColor: theme.colorScheme.primaryContainer,
-                  foregroundImage: (user?.photoUrl != null &&
-                          user!.photoUrl!.isNotEmpty)
-                      ? CachedNetworkImageProvider(user.photoUrl!)
-                      : null,
+                  foregroundImage:
+                      (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
+                          ? CachedNetworkImageProvider(user.photoUrl!)
+                          : null,
                   child: (user?.photoUrl == null ||
                           (user?.photoUrl?.isEmpty ?? true))
                       ? Text(

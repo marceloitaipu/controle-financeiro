@@ -8,7 +8,6 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
-import '../../../../core/utils/financial_period.dart';
 import '../../../../shared/providers/month_start_day_provider.dart';
 import '../../../home/presentation/providers/dashboard_provider.dart';
 import '../../../home/presentation/widgets/month_selector.dart';
@@ -28,8 +27,7 @@ class FixedBillsPage extends ConsumerWidget {
     final statuses = ref.watch(billStatusListProvider(month));
     final allBills = ref.watch(watchFixedBillsProvider).value ?? const [];
     // Inativas e as que não valem neste mês (fora do intervalo de meses).
-    final inactive =
-        allBills.where((b) => !b.appliesTo(month, startDay)).toList();
+    final inactive = allBills.where((b) => !b.appliesTo(month)).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -52,12 +50,6 @@ class FixedBillsPage extends ConsumerWidget {
         children: [
           const SizedBox(height: AppSpacing.md),
           const MonthSelector(),
-          Center(
-            child: Text(
-              FinancialPeriod.rangeLabel(month, startDay),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
           const SizedBox(height: AppSpacing.md),
           ...statuses.when(
             loading: () => const [
@@ -116,11 +108,12 @@ String _rangeText(FixedBill b, DateTime month, int startDay) {
   if (!b.active) return 'inativa';
   final next = DateTime(month.year, month.month + 1);
   final nextDue = b.dueDateIn(next, startDay);
-  if (nextDue != null && b.appliesTo(next, startDay)) {
+  if (nextDue != null && b.appliesTo(next)) {
     return 'próximo vencimento ${DateFormatter.dayMonth(nextDue)}';
   }
   final start = b.startMonth, end = b.endMonth;
   String fmt(DateTime d) => DateFormatter.shortMonthYear(d);
+  if (start != null && start == end) return 'só em ${fmt(start)}';
   if (start != null && end != null) return 'de ${fmt(start)} a ${fmt(end)}';
   if (start != null) return 'a partir de ${fmt(start)}';
   if (end != null) return 'até ${fmt(end)}';

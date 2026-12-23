@@ -10,7 +10,7 @@ part of 'month_start_day_provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// Dia em que começa o período financeiro (1 = mês de calendário).
 ///
-/// Persistido em [SharedPreferences]. Ex.: 25 faz o período de janeiro ir de
+/// Persistido em [SharedPreferences]. Ex.: 25 faz o período de dezembro ir de
 /// 25/12 a 24/01. Ver [FinancialPeriod].
 
 @ProviderFor(MonthStartDay)
@@ -18,13 +18,13 @@ final monthStartDayProvider = MonthStartDayProvider._();
 
 /// Dia em que começa o período financeiro (1 = mês de calendário).
 ///
-/// Persistido em [SharedPreferences]. Ex.: 25 faz o período de janeiro ir de
+/// Persistido em [SharedPreferences]. Ex.: 25 faz o período de dezembro ir de
 /// 25/12 a 24/01. Ver [FinancialPeriod].
 final class MonthStartDayProvider
     extends $NotifierProvider<MonthStartDay, int> {
   /// Dia em que começa o período financeiro (1 = mês de calendário).
   ///
-  /// Persistido em [SharedPreferences]. Ex.: 25 faz o período de janeiro ir de
+  /// Persistido em [SharedPreferences]. Ex.: 25 faz o período de dezembro ir de
   /// 25/12 a 24/01. Ver [FinancialPeriod].
   MonthStartDayProvider._()
       : super(
@@ -57,7 +57,7 @@ String _$monthStartDayHash() => r'43102757b2b88bfa3b15cbda195bae57097bf725';
 
 /// Dia em que começa o período financeiro (1 = mês de calendário).
 ///
-/// Persistido em [SharedPreferences]. Ex.: 25 faz o período de janeiro ir de
+/// Persistido em [SharedPreferences]. Ex.: 25 faz o período de dezembro ir de
 /// 25/12 a 24/01. Ver [FinancialPeriod].
 
 abstract class _$MonthStartDay extends $Notifier<int> {
