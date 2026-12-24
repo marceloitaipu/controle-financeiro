@@ -35,8 +35,8 @@ final class BillStatus {
     return due.isBefore(t);
   }
 
-  /// O banco já deve ter pago (vencimento chegou), mas falta confirmar
-  /// o lançamento no app.
+  /// O banco já deve ter pago (vencimento chegou), mas o app não lançou
+  /// sozinho (ex.: conta sem valor previsto ou sem conta bancária).
   bool awaitsConfirmation(DateTime today) {
     final due = dueDate;
     if (isPaid || due == null || !bill.payment.isAutomatic) return false;
@@ -221,7 +221,7 @@ List<({String title, String body, DateTime date})> billReminders(
               'Valor previsto: '
                   '${CurrencyFormatter.format(s.bill.expectedAmount)}',
             if (s.bill.payment.isAutomatic)
-              'Confira o saldo e confirme no app.'
+              'Confira o saldo. O app lança o pagamento ao ser aberto.'
             else if (s.bill.expectedAmount <= 0)
               'Toque para abrir o app e registrar o pagamento.',
           ].join('. '),

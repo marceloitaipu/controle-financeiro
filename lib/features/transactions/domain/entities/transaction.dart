@@ -62,6 +62,7 @@ final class Transaction extends Equatable {
     this.updatedAt,
     this.balanceApplied = true,
     this.fixedBillId,
+    this.autoComplete = false,
   });
 
   final String id;
@@ -110,6 +111,10 @@ final class Transaction extends Equatable {
   /// Conta fixa paga por esta transação (ex.: aluguel de março).
   final String? fixedBillId;
 
+  /// Pendente que o app marca como paga sozinho quando a data chega
+  /// (débito automático ou pagamento programado no banco).
+  final bool autoComplete;
+
   /// Transações concluídas são as únicas que afetam o saldo da conta.
   bool get affectsBalance => status == TransactionStatus.completed;
 
@@ -139,6 +144,7 @@ final class Transaction extends Equatable {
     DateTime? updatedAt,
     bool? balanceApplied,
     String? fixedBillId,
+    bool? autoComplete,
   }) {
     return Transaction(
       id: id ?? this.id,
@@ -164,6 +170,7 @@ final class Transaction extends Equatable {
       updatedAt: updatedAt ?? this.updatedAt,
       balanceApplied: balanceApplied ?? this.balanceApplied,
       fixedBillId: fixedBillId ?? this.fixedBillId,
+      autoComplete: autoComplete ?? this.autoComplete,
     );
   }
 
@@ -191,5 +198,6 @@ final class Transaction extends Equatable {
         updatedAt,
         balanceApplied,
         fixedBillId,
+        autoComplete,
       ];
 }

@@ -59,6 +59,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   String? _selectedDestAccountId;
   String? _selectedCategoryId;
   late TransactionStatus _status;
+  // Pendente que o app marca como paga sozinho na data.
+  bool _autoComplete = false;
   // Recorrência não gera lançamentos; o valor só é preservado ao editar.
   late RecurrenceType _recurrence;
 
@@ -84,6 +86,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       _date = tx.date;
       _selectedCategoryId = tx.categoryId;
       _status = tx.status;
+      _autoComplete = tx.autoComplete;
       _recurrence = tx.recurrence;
       _descriptionController.text = tx.description;
       _notesController.text = tx.notes ?? '';
@@ -331,6 +334,16 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
               status: _status,
               onChanged: (s) => setState(() => _status = s),
             ),
+            if (_status == TransactionStatus.pending && !_useCreditCard)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Marcar como paga na data'),
+                subtitle: const Text(
+                  'Para débito automático ou pagamento programado no banco.',
+                ),
+                value: _autoComplete,
+                onChanged: (v) => setState(() => _autoComplete = v),
+              ),
             const SizedBox(height: AppSpacing.xl2),
 
             // ── Notas ─────────────────────────────────────────────────────────
@@ -443,6 +456,9 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       attachmentUrls: tx?.attachmentUrls ?? const [],
       // Mantém o vínculo com a conta fixa ao editar.
       fixedBillId: tx?.fixedBillId,
+      autoComplete: _autoComplete &&
+          _status == TransactionStatus.pending &&
+          !_useCreditCard,
       createdAt: tx?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
     );

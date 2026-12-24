@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/constants/app_constants.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/fixed_bills/presentation/providers/auto_pay_provider.dart';
 import 'shared/providers/theme_provider.dart';
 
 /// Widget raiz do aplicativo.
@@ -26,6 +27,8 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
+    // Lança o que o banco pagou sozinho; não redesenha o app.
+    ref.listen(autoPayProvider, (_, __) {});
 
     // Determina se está em dark mode de fato (considera system theme).
     final platformBrightness =

@@ -90,7 +90,8 @@ class _DetailContent extends ConsumerWidget {
 
     final statusLabel = switch (tx.status) {
       TransactionStatus.completed => 'Pago',
-      TransactionStatus.pending => 'Pendente',
+      TransactionStatus.pending =>
+        tx.autoComplete ? 'Pendente, paga sozinha na data' : 'Pendente',
       TransactionStatus.cancelled => 'Cancelado',
     };
 
