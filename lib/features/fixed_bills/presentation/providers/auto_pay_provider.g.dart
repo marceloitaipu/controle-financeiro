@@ -155,4 +155,4 @@ final class AutoPayProvider
   }
 }
 
-String _$autoPayHash() => r'9b424cbe9ebf786181225ee35fe46b3c99da6e2b';
+String _$autoPayHash() => r'00c117ee0e2aaab6eba1e02aef6c6bd0334a95ab';

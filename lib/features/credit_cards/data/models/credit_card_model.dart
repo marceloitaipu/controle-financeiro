@@ -54,7 +54,9 @@ final class CreditCardModel {
       colorHex: d['colorHex'] as String? ?? '#1565C0',
       paymentAccountId: d['paymentAccountId'] as String?,
       isActive: d['isActive'] as bool? ?? true,
-      createdAt: (d['createdAt'] as Timestamp).toDate(),
+      // Nulo até o servidor confirmar a gravação.
+      createdAt:
+          (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: d['updatedAt'] != null
           ? (d['updatedAt'] as Timestamp).toDate()
           : null,

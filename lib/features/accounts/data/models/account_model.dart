@@ -51,7 +51,9 @@ final class AccountModel {
       iconFontFamily: d['iconFontFamily'] as String? ?? 'MaterialIcons',
       bankName: d['bankName'] as String?,
       includeInTotal: d['includeInTotal'] as bool? ?? true,
-      createdAt: (d['createdAt'] as Timestamp).toDate(),
+      // Nulo até o servidor confirmar a gravação.
+      createdAt:
+          (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: d['updatedAt'] != null
           ? (d['updatedAt'] as Timestamp).toDate()
           : null,

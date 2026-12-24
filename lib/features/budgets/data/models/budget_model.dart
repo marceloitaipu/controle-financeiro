@@ -50,7 +50,9 @@ final class BudgetModel {
           : null,
       alertThreshold: (d['alertThreshold'] as num?)?.toDouble() ?? 0.8,
       isActive: d['isActive'] as bool? ?? true,
-      createdAt: (d['createdAt'] as Timestamp).toDate(),
+      // Nulo até o servidor confirmar a gravação.
+      createdAt:
+          (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: d['updatedAt'] != null
           ? (d['updatedAt'] as Timestamp).toDate()
           : null,

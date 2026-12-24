@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout código
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # a versão é a contagem de commits
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -66,7 +68,10 @@ jobs:
           EOF
 
       - name: Build APK (release)
-        run: flutter build apk --release
+        run: |
+          args=$(tool/version_args.sh)
+          mapfile -t version <<< "$args"
+          flutter build apk --release "${version[@]}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

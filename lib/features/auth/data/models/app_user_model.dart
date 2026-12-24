@@ -49,7 +49,9 @@ final class AppUserModel {
       displayName: data['displayName'] as String?,
       photoUrl: data['photoUrl'] as String?,
       phoneNumber: data['phoneNumber'] as String?,
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      // Nulo até o servidor confirmar a gravação.
+      createdAt:
+          (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: data['updatedAt'] != null
           ? (data['updatedAt'] as Timestamp).toDate()
           : null,

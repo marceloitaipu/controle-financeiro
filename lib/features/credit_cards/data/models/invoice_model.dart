@@ -53,7 +53,9 @@ final class InvoiceModel {
           ? (d['paidAt'] as Timestamp).toDate()
           : null,
       paymentTransactionId: d['paymentTransactionId'] as String?,
-      createdAt: (d['createdAt'] as Timestamp).toDate(),
+      // Nulo até o servidor confirmar a gravação.
+      createdAt:
+          (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: d['updatedAt'] != null
           ? (d['updatedAt'] as Timestamp).toDate()
           : null,

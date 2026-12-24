@@ -18,6 +18,7 @@ import '../../../../shared/providers/currency_provider.dart';
 import '../../../../shared/providers/month_start_day_provider.dart';
 import '../../../../shared/providers/theme_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../providers/sync_status_provider.dart';
 
 /// Tela central de configuracoes do aplicativo.
 class SettingsPage extends ConsumerWidget {
@@ -120,8 +121,26 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.tag_rounded,
             iconColor: Theme.of(context).colorScheme.outline,
             title: 'Versão',
-            subtitle: AppConstants.appVersion,
+            subtitle: [
+              AppConstants.appVersion,
+              if (AppConstants.appVersionDate.isNotEmpty)
+                AppConstants.appVersionDate,
+            ].join(' · '),
             onTap: null,
+          ),
+          _SettingsTile(
+            icon: Icons.cloud_done_outlined,
+            iconColor: AppColors.info,
+            title: 'Sincronização',
+            subtitle: ref.watch(syncStatusProvider).when(
+                  skipLoadingOnRefresh: false,
+                  loading: () => 'Consultando o servidor…',
+                  error: (_, __) =>
+                      'Sem resposta do servidor. Toque para tentar de novo.',
+                  data: (s) => 'Conta ${s.accountCode} · '
+                      '${s.transactions} lançamentos no servidor',
+                ),
+            onTap: () => ref.invalidate(syncStatusProvider),
           ),
           const SizedBox(height: AppSpacing.xl3),
         ],

@@ -23,7 +23,22 @@ class RecentTransactionsList extends ConsumerWidget {
 
     return transactionsAsync.when(
       loading: () => _buildShimmer(),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, __) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Não foi possível carregar as transações.',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            TextButton(
+              onPressed: () => ref.invalidate(watchRecentTransactionsProvider),
+              child: const Text('Tentar de novo'),
+            ),
+          ],
+        ),
+      ),
       data: (transactions) {
         if (transactions.isEmpty) {
           return _buildEmpty(context);
