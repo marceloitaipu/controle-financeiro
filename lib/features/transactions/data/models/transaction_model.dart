@@ -95,7 +95,9 @@ final class TransactionModel {
       totalInstallments: d['totalInstallments'] as int?,
       notes: d['notes'] as String?,
       attachmentUrls: List<String>.from(d['attachmentUrls'] as List? ?? []),
-      createdAt: (d['createdAt'] as Timestamp).toDate(),
+      // Nulo até o servidor confirmar a gravação.
+      createdAt:
+          (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: d['updatedAt'] != null
           ? (d['updatedAt'] as Timestamp).toDate()
           : null,

@@ -5,7 +5,13 @@
 abstract final class AppConstants {
   // ── Identidade do App ───────────────────────────────────────────────────
   static const String appName = 'Controle Financeiro';
-  static const String appVersion = '1.0.0';
+  /// Muda sozinha a cada publicação: o site e o APK gerados do mesmo commit
+  /// têm o mesmo número (ver tool/version_args.sh).
+  static const String appVersion =
+      String.fromEnvironment('APP_VERSION', defaultValue: 'desenvolvimento');
+
+  /// Data e hora da publicação, no horário de Brasília.
+  static const String appVersionDate = String.fromEnvironment('APP_DATE');
 
   // ── Locale ──────────────────────────────────────────────────────────────
   static const String defaultLocale = 'pt_BR';

@@ -54,7 +54,9 @@ final class GoalModel {
         (e) => e.name == d['status'],
         orElse: () => GoalStatus.active,
       ),
-      createdAt: (d['createdAt'] as Timestamp).toDate(),
+      // Nulo até o servidor confirmar a gravação.
+      createdAt:
+          (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: d['updatedAt'] != null
           ? (d['updatedAt'] as Timestamp).toDate()
           : null,

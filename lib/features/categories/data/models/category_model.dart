@@ -43,7 +43,9 @@ final class CategoryModel {
       iconCodePoint: data['iconCodePoint'] as int,
       iconFontFamily: data['iconFontFamily'] as String? ?? 'MaterialIcons',
       isDefault: data['isDefault'] as bool? ?? false,
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      // Nulo até o servidor confirmar a gravação.
+      createdAt:
+          (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: data['updatedAt'] != null
           ? (data['updatedAt'] as Timestamp).toDate()
           : null,
