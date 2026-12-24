@@ -62,7 +62,9 @@ AppUser? currentUser(Ref ref) {
 ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
 /// });
 /// ```
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class AuthNotifier extends _$AuthNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);

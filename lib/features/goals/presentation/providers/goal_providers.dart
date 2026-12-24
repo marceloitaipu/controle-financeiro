@@ -81,7 +81,9 @@ DateTime? projectedCompletionDate(Goal goal) {
 // ── CRUD ───────────────────────────────────────────────────────────────────
 
 /// Notifier responsável por criar, editar, remover e depositar nas metas.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class GoalNotifier extends _$GoalNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);

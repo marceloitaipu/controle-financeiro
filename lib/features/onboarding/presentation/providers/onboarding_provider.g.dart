@@ -189,21 +189,27 @@ final class OnboardingStatusProvider extends $FunctionalProvider<
 String _$onboardingStatusHash() => r'd2b94ad33eafbc5b6235775e594dfb68f75ca8c4';
 
 /// Estado do onboarding durante as ações (loading, error, data).
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(OnboardingNotifier)
 final onboardingProvider = OnboardingNotifierProvider._();
 
 /// Estado do onboarding durante as ações (loading, error, data).
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class OnboardingNotifierProvider
     extends $NotifierProvider<OnboardingNotifier, AsyncValue<void>> {
   /// Estado do onboarding durante as ações (loading, error, data).
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   OnboardingNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'onboardingProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -225,9 +231,11 @@ final class OnboardingNotifierProvider
 }
 
 String _$onboardingNotifierHash() =>
-    r'064a377736c654e146a98457f74f8faa1eae8fda';
+    r'9c2fbf4a5994e8e0a4b115a578758f775cae13fd';
 
 /// Estado do onboarding durante as ações (loading, error, data).
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$OnboardingNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

@@ -234,7 +234,9 @@ Stream<List<Transaction>> watchFilteredTransactions(Ref ref) {
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class TransactionNotifier extends _$TransactionNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);

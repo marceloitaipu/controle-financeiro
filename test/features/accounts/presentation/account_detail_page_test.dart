@@ -6,6 +6,7 @@ import 'package:controle_financeiro/shared/providers/firebase_providers.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +53,60 @@ void main() {
     final saved = await firestore.doc('users/u1/accounts/a1').get();
     expect(saved.data()!['balance'], 10000);
     expect(find.textContaining('100,00'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('excluir apaga a conta e fecha a tela', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final firestore = FakeFirebaseFirestore();
+    final account = Account(
+      id: 'a1',
+      userId: 'u1',
+      name: 'Conta Principal',
+      type: AccountType.checking,
+      balance: 621897,
+      colorHex: '#1565C0',
+      iconCodePoint: Icons.account_balance_wallet_rounded.codePoint,
+      iconFontFamily: 'MaterialIcons',
+      includeInTotal: true,
+      createdAt: DateTime(2026, 12, 20),
+    );
+    await AccountRemoteDataSourceImpl(firestore: firestore)
+        .createAccount(AccountModel.fromEntity(account));
+    final router = GoRouter(
+      initialLocation: '/conta',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, __) => const Text('início'),
+          routes: [
+            GoRoute(
+              path: 'conta',
+              builder: (_, __) =>
+                  AccountDetailPage(accountId: 'a1', account: account),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        firebaseFirestoreProvider.overrideWithValue(firestore),
+        currentUserIdProvider.overrideWithValue('u1'),
+      ],
+      child: MaterialApp.router(routerConfig: router),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Excluir conta'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('início'), findsOneWidget);
+    expect((await firestore.doc('users/u1/accounts/a1').get()).exists, isFalse);
     expect(tester.takeException(), isNull);
   });
 }

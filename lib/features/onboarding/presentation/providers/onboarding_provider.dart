@@ -61,7 +61,9 @@ Future<OnboardingStatus?> onboardingStatus(Ref ref) async {
 // ── Notifier de ações ──────────────────────────────────────────────────────
 
 /// Estado do onboarding durante as ações (loading, error, data).
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class OnboardingNotifier extends _$OnboardingNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);

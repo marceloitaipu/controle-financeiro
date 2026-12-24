@@ -187,6 +187,8 @@ String _$totalBalanceHash() => r'd216f0ad043b73949485ebbbc09bcf7f1b67ba92';
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem da [Failure].
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(AccountNotifier)
 final accountProvider = AccountNotifierProvider._();
@@ -195,19 +197,23 @@ final accountProvider = AccountNotifierProvider._();
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem da [Failure].
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class AccountNotifierProvider
     extends $NotifierProvider<AccountNotifier, AsyncValue<void>> {
   /// Notifier para criação, edição e exclusão de contas.
   ///
   /// Estado: [AsyncValue<void>] — AsyncData = idle, AsyncLoading = em progresso,
   /// AsyncError = falha com mensagem da [Failure].
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   AccountNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'accountProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -228,12 +234,14 @@ final class AccountNotifierProvider
   }
 }
 
-String _$accountNotifierHash() => r'beea38541d4647c1e52f81441d4a1fa328cc866e';
+String _$accountNotifierHash() => r'e56da7abf21f21e6496693ecbae76f71948b4c24';
 
 /// Notifier para criação, edição e exclusão de contas.
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem da [Failure].
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$AccountNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

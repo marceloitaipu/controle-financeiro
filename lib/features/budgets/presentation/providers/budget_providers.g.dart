@@ -229,21 +229,27 @@ final class BudgetProgressListFamily extends $Family
 }
 
 /// Notifier responsável por criar, editar e remover orçamentos.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(BudgetNotifier)
 final budgetProvider = BudgetNotifierProvider._();
 
 /// Notifier responsável por criar, editar e remover orçamentos.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class BudgetNotifierProvider
     extends $NotifierProvider<BudgetNotifier, AsyncValue<void>> {
   /// Notifier responsável por criar, editar e remover orçamentos.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   BudgetNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'budgetProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -264,9 +270,11 @@ final class BudgetNotifierProvider
   }
 }
 
-String _$budgetNotifierHash() => r'a1a4cc015cef068cd2838336db4d690390e1b3d6';
+String _$budgetNotifierHash() => r'a871bc0942a2b3d0e1244154e66ea0dcc7d03754';
 
 /// Notifier responsável por criar, editar e remover orçamentos.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$BudgetNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

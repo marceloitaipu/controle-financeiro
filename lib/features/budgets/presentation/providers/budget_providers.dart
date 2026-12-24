@@ -149,7 +149,9 @@ Future<List<BudgetProgress>> budgetProgressList(
 // ── CRUD ───────────────────────────────────────────────────────────────────
 
 /// Notifier responsável por criar, editar e remover orçamentos.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class BudgetNotifier extends _$BudgetNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);

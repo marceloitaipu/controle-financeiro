@@ -100,7 +100,9 @@ AsyncValue<List<Transaction>> invoiceTransactions(
 // ── CRUD cartões ──────────────────────────────────────────────────────────────
 
 /// Notifier para operações de criação, edição e exclusão de cartões.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class CreditCardNotifier extends _$CreditCardNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);
@@ -160,7 +162,9 @@ class CreditCardNotifier extends _$CreditCardNotifier {
 ///
 /// Cada parcela vira uma transação com [accountId] vazio; as faturas são
 /// calculadas a partir delas.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class PurchaseNotifier extends _$PurchaseNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);
@@ -233,7 +237,9 @@ class PurchaseNotifier extends _$PurchaseNotifier {
 // ── Pagamento de fatura ───────────────────────────────────────────────────────
 
 /// Notifier para pagamento de fatura de cartão de crédito.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class PayInvoiceNotifier extends _$PayInvoiceNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);

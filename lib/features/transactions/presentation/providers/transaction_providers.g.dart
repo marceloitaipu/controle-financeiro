@@ -589,6 +589,8 @@ String _$watchFilteredTransactionsHash() =>
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(TransactionNotifier)
 final transactionProvider = TransactionNotifierProvider._();
@@ -597,19 +599,23 @@ final transactionProvider = TransactionNotifierProvider._();
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class TransactionNotifierProvider
     extends $NotifierProvider<TransactionNotifier, AsyncValue<void>> {
   /// Notifier para operações de criação, edição e exclusão de transações.
   ///
   /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
   /// AsyncError = falha com mensagem.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   TransactionNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'transactionProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -631,12 +637,14 @@ final class TransactionNotifierProvider
 }
 
 String _$transactionNotifierHash() =>
-    r'b1fe50b1be98d6b0032ac08510686e1abc443934';
+    r'6579136b762cc862d205a367a7a59a2f4b8beda3';
 
 /// Notifier para operações de criação, edição e exclusão de transações.
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$TransactionNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

@@ -512,21 +512,27 @@ final class InvoiceTransactionsFamily extends $Family
 }
 
 /// Notifier para operações de criação, edição e exclusão de cartões.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(CreditCardNotifier)
 final creditCardProvider = CreditCardNotifierProvider._();
 
 /// Notifier para operações de criação, edição e exclusão de cartões.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class CreditCardNotifierProvider
     extends $NotifierProvider<CreditCardNotifier, AsyncValue<void>> {
   /// Notifier para operações de criação, edição e exclusão de cartões.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   CreditCardNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'creditCardProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -548,9 +554,11 @@ final class CreditCardNotifierProvider
 }
 
 String _$creditCardNotifierHash() =>
-    r'2e0206a467da4d0a08a875582e648007694d4028';
+    r'4b4db52d7484234f066970b72be31ac70ff56fd5';
 
 /// Notifier para operações de criação, edição e exclusão de cartões.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$CreditCardNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -571,6 +579,8 @@ abstract class _$CreditCardNotifier extends $Notifier<AsyncValue<void>> {
 ///
 /// Cada parcela vira uma transação com [accountId] vazio; as faturas são
 /// calculadas a partir delas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(PurchaseNotifier)
 final purchaseProvider = PurchaseNotifierProvider._();
@@ -579,19 +589,23 @@ final purchaseProvider = PurchaseNotifierProvider._();
 ///
 /// Cada parcela vira uma transação com [accountId] vazio; as faturas são
 /// calculadas a partir delas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class PurchaseNotifierProvider
     extends $NotifierProvider<PurchaseNotifier, AsyncValue<void>> {
   /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
   ///
   /// Cada parcela vira uma transação com [accountId] vazio; as faturas são
   /// calculadas a partir delas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   PurchaseNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'purchaseProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -612,12 +626,14 @@ final class PurchaseNotifierProvider
   }
 }
 
-String _$purchaseNotifierHash() => r'797e6ef7e27ed0ca3601bad7a44fb1ed697f699b';
+String _$purchaseNotifierHash() => r'57d96434a16e6badce10b61f501785425bbf6434';
 
 /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
 ///
 /// Cada parcela vira uma transação com [accountId] vazio; as faturas são
 /// calculadas a partir delas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$PurchaseNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -635,21 +651,27 @@ abstract class _$PurchaseNotifier extends $Notifier<AsyncValue<void>> {
 }
 
 /// Notifier para pagamento de fatura de cartão de crédito.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(PayInvoiceNotifier)
 final payInvoiceProvider = PayInvoiceNotifierProvider._();
 
 /// Notifier para pagamento de fatura de cartão de crédito.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class PayInvoiceNotifierProvider
     extends $NotifierProvider<PayInvoiceNotifier, AsyncValue<void>> {
   /// Notifier para pagamento de fatura de cartão de crédito.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   PayInvoiceNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'payInvoiceProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -671,9 +693,11 @@ final class PayInvoiceNotifierProvider
 }
 
 String _$payInvoiceNotifierHash() =>
-    r'b91008ddc300435b4628388b373d30090ba30cb4';
+    r'57e3920f2cce8e701f923d57154ec60a04f2c60a';
 
 /// Notifier para pagamento de fatura de cartão de crédito.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$PayInvoiceNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
