@@ -89,6 +89,32 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     };
   }
 
+  /// Subcoleções de `users/{uid}`; apagar o documento não as apaga.
+  static const _userCollections = [
+    'accounts',
+    'transactions',
+    'categories',
+    'budgets',
+    'goals',
+    'fixed_bills',
+    'credit_cards',
+    'settings',
+  ];
+
+  Future<void> _deleteAll(
+    CollectionReference<Map<String, dynamic>> collection,
+  ) async {
+    final docs = (await collection.get()).docs;
+    // O Firestore aceita até 500 operações por lote.
+    for (var i = 0; i < docs.length; i += 400) {
+      final batch = firestore.batch();
+      for (final d in docs.skip(i).take(400)) {
+        batch.delete(d.reference);
+      }
+      await batch.commit();
+    }
+  }
+
   // ── Implementações ────────────────────────────────────────────────────────
 
   @override
@@ -256,8 +282,27 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> deleteAccount() async {
     try {
       final user = firebaseAuth.currentUser!;
-      await _usersCollection.doc(user.uid).delete();
+      // O Firebase só apaga o usuário com login recente. Confere antes de
+      // apagar os dados, para não sobrar um login vazio.
+      final lastSignIn = user.metadata.lastSignInTime;
+      if (lastSignIn == null ||
+          DateTime.now().difference(lastSignIn) > const Duration(minutes: 4)) {
+        throw const AuthException(
+          'Para excluir a conta, saia, entre de novo e repita em seguida.',
+        );
+      }
+      final doc = _usersCollection.doc(user.uid);
+      final cards = await doc.collection('credit_cards').get();
+      for (final card in cards.docs) {
+        await _deleteAll(card.reference.collection('invoices'));
+      }
+      for (final name in _userCollections) {
+        await _deleteAll(doc.collection(name));
+      }
+      await doc.delete();
       await user.delete();
+    } on AppException {
+      rethrow;
     } on FirebaseAuthException catch (e) {
       if (e.code == 'requires-recent-login') {
         throw const AuthException(

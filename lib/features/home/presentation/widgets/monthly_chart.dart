@@ -49,6 +49,7 @@ class MonthlyBarChart extends ConsumerWidget {
           SizedBox(
             height: 180,
             child: summaryAsync.when(
+              skipLoadingOnReload: true,
               loading: () => _buildShimmer(),
               error: (_, __) => const Center(
                 child: Text('Erro ao carregar gráfico'),

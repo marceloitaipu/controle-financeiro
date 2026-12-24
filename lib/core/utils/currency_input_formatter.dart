@@ -45,10 +45,9 @@ class CurrencyInputFormatter extends TextInputFormatter {
       );
     }
 
-    // Limita a 9 dígitos (9.999.999,99)
-    if (digits.length > 9) {
-      digits = digits.substring(digits.length - 9);
-    }
+    // Limita a 9 dígitos (9.999.999,99): os que passam são ignorados.
+    digits = digits.replaceFirst(RegExp('^0+(?=.)'), '');
+    if (digits.length > 9) return oldValue;
 
     // Converte os centavos para double
     final value = double.parse(digits) / _factor;

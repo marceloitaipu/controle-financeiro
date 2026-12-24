@@ -12,6 +12,7 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../domain/entities/credit_card.dart';
 import '../../domain/entities/invoice.dart';
+import '../../domain/invoice_calculator.dart';
 import '../providers/credit_card_providers.dart';
 import '../widgets/credit_card_widget.dart';
 
@@ -33,10 +34,12 @@ class CreditCardDetailPage extends ConsumerWidget {
     final invoicesAsync = ref.watch(watchInvoicesProvider(cardId));
     final colorScheme = Theme.of(context).colorScheme;
 
-    // Tenta usar o cartão passado ou procura na stream
+    // O cartão da stream vem primeiro: o passado na navegação envelhece
+    // depois de uma edição.
     final cardsAsync = ref.watch(watchCreditCardsProvider);
-    final card = creditCard ??
-        cardsAsync.value?.where((c) => c.id == cardId).firstOrNull;
+    final card =
+        cardsAsync.value?.where((c) => c.id == cardId).firstOrNull ??
+            creditCard;
 
     if (card == null) {
       return Scaffold(
@@ -126,7 +129,7 @@ class CreditCardDetailPage extends ConsumerWidget {
           if (pastInvoices.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xl2),
             Text(
-              'HISTÓRICO DE FATURAS',
+              'OUTRAS FATURAS',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,

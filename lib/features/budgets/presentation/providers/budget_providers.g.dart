@@ -93,7 +93,7 @@ final class BudgetRepositoryProvider extends $FunctionalProvider<
   }
 }
 
-String _$budgetRepositoryHash() => r'8f6493a48a9039400e095f90ef14085cd6d22c1a';
+String _$budgetRepositoryHash() => r'5d32855aa7cf54d055cc146df90a1b9c7c77ade3';
 
 /// Stream de orçamentos ativos do usuário.
 
@@ -134,16 +134,14 @@ final class WatchBudgetsProvider extends $FunctionalProvider<
 
 String _$watchBudgetsHash() => r'2bf7ff5245b9e4b3cb9f8c86946c1973f5de204c';
 
-/// Lista de [BudgetProgress] calculada para o mês informado.
-///
-/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+/// Lista de [BudgetProgress] calculada para o mês informado, atualizada a
+/// cada lançamento.
 
 @ProviderFor(budgetProgressList)
 final budgetProgressListProvider = BudgetProgressListFamily._();
 
-/// Lista de [BudgetProgress] calculada para o mês informado.
-///
-/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+/// Lista de [BudgetProgress] calculada para o mês informado, atualizada a
+/// cada lançamento.
 
 final class BudgetProgressListProvider extends $FunctionalProvider<
         AsyncValue<List<BudgetProgress>>,
@@ -152,9 +150,8 @@ final class BudgetProgressListProvider extends $FunctionalProvider<
     with
         $FutureModifier<List<BudgetProgress>>,
         $FutureProvider<List<BudgetProgress>> {
-  /// Lista de [BudgetProgress] calculada para o mês informado.
-  ///
-  /// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+  /// Lista de [BudgetProgress] calculada para o mês informado, atualizada a
+  /// cada lançamento.
   BudgetProgressListProvider._(
       {required BudgetProgressListFamily super.from,
       required DateTime super.argument})
@@ -203,11 +200,10 @@ final class BudgetProgressListProvider extends $FunctionalProvider<
 }
 
 String _$budgetProgressListHash() =>
-    r'41228dbb55c5d53ab885d7b66d25aa6ff961b06d';
+    r'f13da857fcccfa167c1199cb2c447b693eaeeea4';
 
-/// Lista de [BudgetProgress] calculada para o mês informado.
-///
-/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+/// Lista de [BudgetProgress] calculada para o mês informado, atualizada a
+/// cada lançamento.
 
 final class BudgetProgressListFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<BudgetProgress>>, DateTime> {
@@ -220,9 +216,8 @@ final class BudgetProgressListFamily extends $Family
           isAutoDispose: true,
         );
 
-  /// Lista de [BudgetProgress] calculada para o mês informado.
-  ///
-  /// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+  /// Lista de [BudgetProgress] calculada para o mês informado, atualizada a
+  /// cada lançamento.
 
   BudgetProgressListProvider call(
     DateTime month,

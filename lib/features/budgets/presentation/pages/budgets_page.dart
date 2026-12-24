@@ -96,6 +96,7 @@ class _BudgetsBody extends ConsumerWidget {
     final progressAsync = ref.watch(budgetProgressListProvider(month));
 
     return progressAsync.when(
+      skipLoadingOnReload: true,
       loading: () => const _LoadingShimmer(),
       error: (e, _) => _ErrorState(message: e.toString()),
       data: (list) {

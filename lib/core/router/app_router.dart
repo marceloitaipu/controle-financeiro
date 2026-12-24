@@ -212,6 +212,7 @@ GoRouter appRouter(Ref ref) {
             child: TransactionFormPage(
               transactionType: type,
               transaction: tx,
+              accountId: state.uri.queryParameters['accountId'],
             ),
           );
         },

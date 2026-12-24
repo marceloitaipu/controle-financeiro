@@ -16,6 +16,7 @@ import '../../../transactions/presentation/widgets/transaction_list_tile.dart';
 import '../../domain/entities/account.dart';
 import '../providers/account_providers.dart';
 import '../widgets/account_card.dart';
+import '../widgets/balance_origin_card.dart';
 
 /// Tela de detalhe de uma conta financeira.
 ///
@@ -33,11 +34,12 @@ class AccountDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (account != null) {
-      return _DetailContent(account: account!);
-    }
-
     final accountAsync = ref.watch(accountByIdProvider(accountId));
+    // A conta da stream vem primeiro: a passada na navegação envelhece
+    // assim que o saldo muda. Ela só cobre o carregamento.
+    final current = accountAsync.value ?? account;
+    if (current != null) return _DetailContent(account: current);
+
     return accountAsync.when(
       loading: () => Scaffold(
         appBar: AppBar(title: const Text('Conta')),
@@ -111,6 +113,19 @@ class _DetailContent extends ConsumerWidget {
                 0,
               ),
               child: _InfoGrid(account: account),
+            ),
+          ),
+
+          // ── De onde vem o saldo ──────────────────────────────────────────
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                0,
+              ),
+              child: BalanceOriginCard(account: account),
             ),
           ),
 
@@ -197,7 +212,10 @@ class _DetailContent extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Tem certeza que deseja excluir esta conta?'),
+            const Text(
+              'Tem certeza que deseja excluir esta conta? As transações dela '
+              'continuam nos relatórios.',
+            ),
             if (hasBalance) ...[
               const SizedBox(height: AppSpacing.md),
               Container(
@@ -217,7 +235,7 @@ class _DetailContent extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         'Esta conta possui saldo de '
-                        '${CurrencyFormatter.format(account.balance.abs())}.',
+                        '${CurrencyFormatter.format(account.balance)}.',
                         style: const TextStyle(fontSize: 13),
                       ),
                     ),
@@ -300,6 +318,11 @@ class _InfoGrid extends StatelessWidget {
             icon: Icons.visibility_outlined,
             label: 'Incluído no total',
             value: account.includeInTotal ? 'Sim' : 'Não',
+          ),
+          _InfoRow(
+            icon: Icons.event_available_outlined,
+            label: 'Conta criada em',
+            value: DateFormatter.shortDate(account.createdAt),
             isLast: true,
           ),
         ],

@@ -1,10 +1,14 @@
 // lib/features/credit_cards/data/datasources/credit_card_remote_datasource.dart
 
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide Transaction;
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/firestore_helper.dart';
+import '../../../transactions/data/models/transaction_model.dart';
+import '../../../transactions/domain/entities/transaction.dart';
 import '../../domain/entities/invoice.dart';
+import '../../domain/invoice_payment.dart';
 import '../models/credit_card_model.dart';
 import '../models/invoice_model.dart';
 
@@ -15,34 +19,14 @@ abstract interface class CreditCardRemoteDataSource {
   Future<CreditCardModel> updateCreditCard(CreditCardModel model);
   Future<void> deleteCreditCard(String userId, String id);
 
-  Future<InvoiceModel> getOrCreateInvoice({
-    required String userId,
-    required String cardId,
-    required String yearMonth,
-    required DateTime closingDate,
-    required DateTime dueDate,
-  });
-
   Stream<List<InvoiceModel>> watchInvoices(String userId, String cardId);
 
-  Future<InvoiceModel?> getInvoiceByYearMonth({
-    required String userId,
-    required String cardId,
-    required String yearMonth,
-  });
-
-  Future<void> addToInvoiceTotal({
-    required String userId,
-    required String cardId,
-    required String yearMonth,
-    required int amount,
-  });
-
+  /// Paga a fatura: transação, saldo da conta e fatura em um só lote.
   Future<void> payInvoice({
     required String userId,
-    required String cardId,
-    required String yearMonth,
-    required String paymentTransactionId,
+    required InvoiceModel invoice,
+    required String paymentAccountId,
+    required String description,
   });
 }
 
@@ -65,9 +49,10 @@ final class CreditCardRemoteDataSourceImpl
   Stream<List<CreditCardModel>> watchCreditCards(String userId) {
     return _cardCol(userId)
         .where('isActive', isEqualTo: true)
-        .orderBy('name')
         .snapshots()
-        .map((s) => s.docs.map(CreditCardModel.fromFirestore).toList());
+        // Ordenar aqui dispensa um índice composto no Firestore.
+        .map((s) => s.docs.map(CreditCardModel.fromFirestore).toList()
+          ..sort((a, b) => a.name.compareTo(b.name)));
   }
 
   @override
@@ -108,7 +93,9 @@ final class CreditCardRemoteDataSourceImpl
   @override
   Future<CreditCardModel> updateCreditCard(CreditCardModel model) async {
     try {
-      await _cardCol(model.userId).doc(model.id).update(model.toFirestore());
+      await _cardCol(model.userId).doc(model.id).update(
+            clearMissing(model.toFirestore(), const ['paymentAccountId']),
+          );
       return model;
     } catch (e, st) {
       AppLogger.error('CreditCardDS.update', e, st);
@@ -127,42 +114,6 @@ final class CreditCardRemoteDataSourceImpl
   }
 
   @override
-  Future<InvoiceModel> getOrCreateInvoice({
-    required String userId,
-    required String cardId,
-    required String yearMonth,
-    required DateTime closingDate,
-    required DateTime dueDate,
-  }) async {
-    try {
-      final existing = await getInvoiceByYearMonth(
-        userId: userId,
-        cardId: cardId,
-        yearMonth: yearMonth,
-      );
-      if (existing != null) return existing;
-
-      final ref = _invoiceCol(userId, cardId).doc(yearMonth);
-      final model = InvoiceModel(
-        id: yearMonth,
-        userId: userId,
-        creditCardId: cardId,
-        yearMonth: yearMonth,
-        closingDate: closingDate,
-        dueDate: dueDate,
-        totalAmount: 0,
-        status: InvoiceStatus.open,
-        createdAt: DateTime.now(),
-      );
-      await ref.set(model.toFirestore());
-      return model;
-    } catch (e, st) {
-      AppLogger.error('CreditCardDS.getOrCreateInvoice', e, st);
-      throw const UnexpectedException();
-    }
-  }
-
-  @override
   Stream<List<InvoiceModel>> watchInvoices(
     String userId,
     String cardId,
@@ -174,52 +125,56 @@ final class CreditCardRemoteDataSourceImpl
   }
 
   @override
-  Future<InvoiceModel?> getInvoiceByYearMonth({
-    required String userId,
-    required String cardId,
-    required String yearMonth,
-  }) async {
-    try {
-      final doc = await _invoiceCol(userId, cardId).doc(yearMonth).get();
-      if (!doc.exists) return null;
-      return InvoiceModel.fromFirestore(doc);
-    } catch (e, st) {
-      AppLogger.error('CreditCardDS.getInvoiceByYearMonth', e, st);
-      throw const UnexpectedException();
-    }
-  }
-
-  @override
-  Future<void> addToInvoiceTotal({
-    required String userId,
-    required String cardId,
-    required String yearMonth,
-    required int amount,
-  }) async {
-    try {
-      await _invoiceCol(userId, cardId)
-          .doc(yearMonth)
-          .update({'totalAmount': FieldValue.increment(amount)});
-    } catch (e, st) {
-      AppLogger.error('CreditCardDS.addToInvoiceTotal', e, st);
-      throw const UnexpectedException();
-    }
-  }
-
-  @override
   Future<void> payInvoice({
     required String userId,
-    required String cardId,
-    required String yearMonth,
-    required String paymentTransactionId,
+    required InvoiceModel invoice,
+    required String paymentAccountId,
+    required String description,
   }) async {
     try {
-      await _invoiceCol(userId, cardId).doc(yearMonth).update({
+      final invoiceRef =
+          _invoiceCol(userId, invoice.creditCardId).doc(invoice.yearMonth);
+      final saved = await invoiceRef.get();
+      if (saved.data()?['status'] == InvoiceStatus.paid.name) {
+        throw const ConflictException('Esta fatura já foi paga.');
+      }
+
+      final user = firestore.collection('users').doc(userId);
+      final now = DateTime.now();
+      // As compras já contam como despesa no dia em que foram feitas. O
+      // pagamento só tira o dinheiro da conta, por isso é transferência.
+      final payment = TransactionModel.fromEntity(Transaction(
+        id: InvoicePayment.id(invoice.creditCardId, invoice.yearMonth),
+        userId: userId,
+        type: TransactionType.transfer,
+        amount: invoice.totalAmount,
+        date: now,
+        description: description,
+        accountId: paymentAccountId,
+        createdAt: now,
+      ));
+
+      final batch = firestore.batch();
+      batch.set(
+        user.collection('transactions').doc(payment.id),
+        payment.toFirestore(isCreate: true),
+      );
+      batch.update(
+        user.collection('accounts').doc(paymentAccountId),
+        {'balance': FieldValue.increment(-invoice.totalAmount)},
+      );
+      batch.set(invoiceRef, {
+        ...invoice.toFirestore(),
         'status': InvoiceStatus.paid.name,
         'paidAt': FieldValue.serverTimestamp(),
-        'paymentTransactionId': paymentTransactionId,
-        'updatedAt': FieldValue.serverTimestamp(),
+        'paymentTransactionId': payment.id,
+        // Nomes exigidos pelas regras de segurança já publicadas.
+        'month': invoice.yearMonth,
+        'totalCents': invoice.totalAmount,
       });
+      await batch.commit();
+    } on AppException {
+      rethrow;
     } catch (e, st) {
       AppLogger.error('CreditCardDS.payInvoice', e, st);
       throw const UnexpectedException();

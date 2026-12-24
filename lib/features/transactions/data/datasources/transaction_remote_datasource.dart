@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart' hide Transaction;
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/firestore_helper.dart';
+import '../../../credit_cards/domain/invoice_payment.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../models/transaction_model.dart';
@@ -14,7 +16,8 @@ abstract interface class TransactionRemoteDataSource {
     TransactionFilter? filter,
   });
 
-  Future<TransactionModel> getTransactionById(String userId, String id);
+  /// Transação [id] em tempo real; emite null quando ela não existe.
+  Stream<TransactionModel?> watchTransaction(String userId, String id);
 
   /// Cria a transação e aplica o delta no saldo da conta — tudo em batch.
   Future<TransactionModel> createTransaction(TransactionModel model);
@@ -27,6 +30,9 @@ abstract interface class TransactionRemoteDataSource {
   );
 
   /// Atualiza a transação e reajusta saldos — tudo em batch.
+  ///
+  /// O efeito antigo no saldo é o do documento gravado; [oldModel] só vale
+  /// se ele não puder ser lido.
   Future<TransactionModel> updateTransaction(
     TransactionModel model,
     TransactionModel oldModel,
@@ -34,13 +40,6 @@ abstract interface class TransactionRemoteDataSource {
 
   /// Remove a transação e reverte saldo — tudo em batch.
   Future<void> deleteTransaction(TransactionModel model);
-
-  Future<int> sumAmount(
-    String userId, {
-    required DateTime startDate,
-    required DateTime endDate,
-    required TransactionType type,
-  });
 }
 
 final class TransactionRemoteDataSourceImpl
@@ -67,59 +66,65 @@ final class TransactionRemoteDataSourceImpl
     String userId, {
     TransactionFilter? filter,
   }) {
-    Query<Map<String, dynamic>> q = _txCol(userId);
+    final f = filter ?? const TransactionFilter();
+    final start = f.startDate, end = f.endDate, limit = f.limit;
 
-    if (filter != null) {
-      if (filter.startDate != null) {
-        q = q.where('date',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(filter.startDate!));
-      }
-      if (filter.endDate != null) {
-        q = q.where('date',
-            isLessThanOrEqualTo: Timestamp.fromDate(filter.endDate!));
-      }
-      if (filter.type != null) {
-        q = q.where('type', isEqualTo: filter.type!.name);
-      }
-      if (filter.accountId != null) {
-        q = q.where('accountId', isEqualTo: filter.accountId);
-      }
-      if (filter.categoryId != null) {
-        q = q.where('categoryId', isEqualTo: filter.categoryId);
-      }
-      if (filter.status != null) {
-        q = q.where('status', isEqualTo: filter.status!.name);
-      }
-      if (filter.creditCardId != null) {
-        q = q.where('creditCardId', isEqualTo: filter.creditCardId);
-      }
+    Query<Map<String, dynamic>> q = _txCol(userId);
+    if (f.type != null) q = q.where('type', isEqualTo: f.type!.name);
+    if (f.categoryId != null) {
+      q = q.where('categoryId', isEqualTo: f.categoryId);
+    }
+    if (f.status != null) q = q.where('status', isEqualTo: f.status!.name);
+    if (f.creditCardId != null) {
+      q = q.where('creditCardId', isEqualTo: f.creditCardId);
+    }
+    if (f.accountId != null) {
+      // Inclui as transferências recebidas pela conta.
+      q = q.where(Filter.or(
+        Filter('accountId', isEqualTo: f.accountId),
+        Filter('destinationAccountId', isEqualTo: f.accountId),
+      ));
     }
 
+    final hasEquality = f.type != null ||
+        f.categoryId != null ||
+        f.status != null ||
+        f.creditCardId != null ||
+        f.accountId != null;
+
+    if (hasEquality) {
+      // Igualdade junto com data exigiria um índice composto para cada
+      // combinação de filtros. Data, ordem e limite são aplicados aqui.
+      return q.snapshots().map((s) {
+        final list = s.docs
+            .map(TransactionModel.fromFirestore)
+            .where((t) =>
+                (start == null || !t.date.isBefore(start)) &&
+                (end == null || !t.date.isAfter(end)))
+            .toList()
+          ..sort((a, b) => b.date.compareTo(a.date));
+        return limit == null ? list : list.take(limit).toList();
+      });
+    }
+
+    if (start != null) {
+      q = q.where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start));
+    }
+    if (end != null) {
+      q = q.where('date', isLessThanOrEqualTo: Timestamp.fromDate(end));
+    }
+    q = q.orderBy('date', descending: true);
+    if (limit != null) q = q.limit(limit);
     return q
-        .orderBy('date', descending: true)
-        .limit(filter?.limit ?? 50)
         .snapshots()
         .map((s) => s.docs.map(TransactionModel.fromFirestore).toList());
   }
 
   @override
-  Future<TransactionModel> getTransactionById(
-    String userId,
-    String id,
-  ) async {
-    try {
-      final doc = await _txCol(userId).doc(id).get();
-      if (!doc.exists) {
-        throw const NotFoundException('Transação não encontrada.');
-      }
-      return TransactionModel.fromFirestore(doc);
-    } on AppException {
-      rethrow;
-    } catch (e, st) {
-      AppLogger.error('TransactionDS.getById', e, st);
-      throw const UnexpectedException();
-    }
-  }
+  Stream<TransactionModel?> watchTransaction(String userId, String id) =>
+      _txCol(userId).doc(id).snapshots().map(
+            (d) => d.exists ? TransactionModel.fromFirestore(d) : null,
+          );
 
   @override
   Future<TransactionModel> createTransaction(TransactionModel model) async {
@@ -184,22 +189,38 @@ final class TransactionRemoteDataSourceImpl
     TransactionModel oldModel,
   ) async {
     try {
-      final toSave = model.withBalanceApplied(_countsForBalance(model));
+      final ref = _txCol(model.userId).doc(model.id);
+      final snap = await _readOrNull(ref);
+      final old = snap != null && snap.exists
+          ? TransactionModel.fromFirestore(snap)
+          : oldModel;
+
+      // Lançamento importado da planilha: concluído, mas fora do saldo.
+      // Editar não pode fazê-lo entrar no saldo.
+      final outsideBalance = old.accountId.isNotEmpty &&
+          old.status == TransactionStatus.completed &&
+          !old.balanceApplied;
+      final toSave = model
+          .withBalanceApplied(_countsForBalance(model) && !outsideBalance);
 
       final batch = firestore.batch();
       batch.update(
-        _txCol(model.userId).doc(model.id),
-        toSave.toFirestore(),
+        ref,
+        clearMissing(toSave.toFirestore(), TransactionModel.optionalFields),
       );
 
       // Desfaz o efeito antigo no saldo (se havia) e aplica o novo (se houver).
-      final changes = _balanceEffect(oldModel, applied: oldModel.balanceApplied)
+      final changes = _balanceEffect(old, applied: old.balanceApplied)
           .map((accountId, delta) => MapEntry(accountId, -delta));
       _balanceEffect(toSave, applied: toSave.balanceApplied)
           .forEach((accountId, delta) {
         changes[accountId] = (changes[accountId] ?? 0) + delta;
       });
-      _applyBalanceChanges(batch, model.userId, changes);
+      _applyBalanceChanges(
+        batch,
+        model.userId,
+        await _onlyExistingAccounts(model.userId, changes),
+      );
 
       await batch.commit();
       return toSave;
@@ -212,13 +233,35 @@ final class TransactionRemoteDataSourceImpl
   @override
   Future<void> deleteTransaction(TransactionModel model) async {
     try {
+      final ref = _txCol(model.userId).doc(model.id);
+      final snap = await _readOrNull(ref);
+      // Já apagada (ex.: em outro aparelho): o saldo já foi revertido.
+      if (snap != null && !snap.exists) return;
+      final old = snap == null ? model : TransactionModel.fromFirestore(snap);
+
       final batch = firestore.batch();
-      batch.delete(_txCol(model.userId).doc(model.id));
+      batch.delete(ref);
+
+      // Apagar o pagamento de uma fatura reabre a fatura.
+      final invoice = InvoicePayment.parse(model.id);
+      if (invoice != null) {
+        batch.delete(firestore
+            .collection('users')
+            .doc(model.userId)
+            .collection('credit_cards')
+            .doc(invoice.cardId)
+            .collection('invoices')
+            .doc(invoice.yearMonth));
+      }
 
       // Reverte o efeito no saldo, se a transação estava somada a ele.
-      final changes = _balanceEffect(model, applied: model.balanceApplied)
+      final changes = _balanceEffect(old, applied: old.balanceApplied)
           .map((accountId, delta) => MapEntry(accountId, -delta));
-      _applyBalanceChanges(batch, model.userId, changes);
+      _applyBalanceChanges(
+        batch,
+        model.userId,
+        await _onlyExistingAccounts(model.userId, changes),
+      );
 
       await batch.commit();
     } catch (e, st) {
@@ -227,28 +270,30 @@ final class TransactionRemoteDataSourceImpl
     }
   }
 
-  @override
-  Future<int> sumAmount(
-    String userId, {
-    required DateTime startDate,
-    required DateTime endDate,
-    required TransactionType type,
-  }) async {
+  /// Lê [ref], ou null quando não dá para saber (sem conexão e sem cache).
+  Future<DocumentSnapshot<Map<String, dynamic>>?> _readOrNull(
+    DocumentReference<Map<String, dynamic>> ref,
+  ) async {
     try {
-      final snap = await _txCol(userId)
-          .where('type', isEqualTo: type.name)
-          .where('status', isEqualTo: TransactionStatus.completed.name)
-          .where('date',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where('date', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
-          .get();
-      return snap.docs
-          .map((d) => d.data()['amount'] as int? ?? 0)
-          .fold<int>(0, (s, a) => s + a);
-    } catch (e, st) {
-      AppLogger.error('TransactionDS.sumAmount', e, st);
-      throw const UnexpectedException();
+      return await ref.get();
+    } on FirebaseException {
+      return null;
     }
+  }
+
+  /// Tira de [changes] as contas já excluídas: atualizar um documento que
+  /// não existe derrubaria o lote inteiro.
+  Future<Map<String, int>> _onlyExistingAccounts(
+    String userId,
+    Map<String, int> changes,
+  ) async {
+    final result = <String, int>{};
+    for (final MapEntry(key: id, value: delta) in changes.entries) {
+      if (delta == 0) continue;
+      final snap = await _readOrNull(_accountRef(userId, id));
+      if (snap == null || snap.exists) result[id] = delta;
+    }
+    return result;
   }
 
   /// Só transações concluídas com conta (compras no cartão têm accountId

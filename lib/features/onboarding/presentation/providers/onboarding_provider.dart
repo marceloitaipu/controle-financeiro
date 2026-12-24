@@ -2,6 +2,7 @@
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/providers/firebase_providers.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../categories/data/datasources/category_remote_datasource.dart';
@@ -49,7 +50,12 @@ Future<OnboardingStatus?> onboardingStatus(Ref ref) async {
   final result =
       await ref.watch(onboardingRepositoryProvider).getStatus(user.id);
 
-  return result.fold((_) => null, (status) => status);
+  // Com erro, lança: o Riverpod tenta de novo sozinho. Devolver null deixaria
+  // o app parado na tela de abertura.
+  return result.fold(
+    (failure) => throw UnexpectedException(failure.message),
+    (status) => status,
+  );
 }
 
 // ── Notifier de ações ──────────────────────────────────────────────────────

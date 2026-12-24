@@ -40,17 +40,17 @@ final class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
     String userId, {
     CategoryType? type,
   }) {
-    Query<Map<String, dynamic>> query = _col(userId).orderBy('name');
+    Query<Map<String, dynamic>> query = _col(userId);
     if (type != null) {
       query = query.where(
         'type',
         isEqualTo: type == CategoryType.income ? 'income' : 'expense',
       );
     }
+    // Ordenar aqui dispensa um índice composto no Firestore.
     return query.snapshots().map(
-          (snap) => snap.docs
-              .map((doc) => CategoryModel.fromFirestore(doc))
-              .toList(),
+          (snap) => snap.docs.map(CategoryModel.fromFirestore).toList()
+            ..sort((a, b) => a.name.compareTo(b.name)),
         );
   }
 

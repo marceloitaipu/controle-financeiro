@@ -4,12 +4,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/firestore_helper.dart';
 import '../models/account_model.dart';
 
 abstract interface class AccountRemoteDataSource {
   Stream<List<AccountModel>> watchAccounts(String userId);
   Future<AccountModel> getAccountById(String userId, String id);
   Future<AccountModel> createAccount(AccountModel model);
+  /// Atualiza os dados da conta, menos o saldo (ver [adjustBalance]).
   Future<AccountModel> updateAccount(AccountModel model);
   Future<void> deleteAccount(String userId, String id);
   Future<void> adjustBalance(String userId, String accountId, int delta);
@@ -65,7 +67,12 @@ final class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
   @override
   Future<AccountModel> updateAccount(AccountModel model) async {
     try {
-      await _col(model.userId).doc(model.id).update(model.toFirestore());
+      // O saldo do formulário pode estar velho; gravá-lo desfaria os
+      // lançamentos feitos depois que a tela abriu.
+      final data = model.toFirestore()..remove('balance');
+      await _col(model.userId)
+          .doc(model.id)
+          .update(clearMissing(data, const ['bankName']));
       return model;
     } catch (e, st) {
       AppLogger.error('AccountDS.update', e, st);

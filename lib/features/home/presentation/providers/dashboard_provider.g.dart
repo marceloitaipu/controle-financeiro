@@ -8,24 +8,21 @@ part of 'dashboard_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Controla o mês de referência exibido no dashboard.
-/// Inicializa com o mês atual e não permite navegar para o futuro.
 /// Controla o período (mês do salário) exibido no dashboard.
-/// Inicializa com o período atual e não permite navegar para o futuro.
+/// Inicializa com o período atual e permite avançar até um ano,
+/// para ver as contas que vão vencer.
 
 @ProviderFor(SelectedMonthNotifier)
 final selectedMonthProvider = SelectedMonthNotifierProvider._();
 
-/// Controla o mês de referência exibido no dashboard.
-/// Inicializa com o mês atual e não permite navegar para o futuro.
 /// Controla o período (mês do salário) exibido no dashboard.
-/// Inicializa com o período atual e não permite navegar para o futuro.
+/// Inicializa com o período atual e permite avançar até um ano,
+/// para ver as contas que vão vencer.
 final class SelectedMonthNotifierProvider
     extends $NotifierProvider<SelectedMonthNotifier, DateTime> {
-  /// Controla o mês de referência exibido no dashboard.
-  /// Inicializa com o mês atual e não permite navegar para o futuro.
   /// Controla o período (mês do salário) exibido no dashboard.
-  /// Inicializa com o período atual e não permite navegar para o futuro.
+  /// Inicializa com o período atual e permite avançar até um ano,
+  /// para ver as contas que vão vencer.
   SelectedMonthNotifierProvider._()
       : super(
           from: null,
@@ -54,12 +51,11 @@ final class SelectedMonthNotifierProvider
 }
 
 String _$selectedMonthNotifierHash() =>
-    r'114af2f3be49d416cf1bed4fb3b04a4aff5ba7f2';
+    r'278a2c7bb9e31678e07aa7d1f67915394e1471a4';
 
-/// Controla o mês de referência exibido no dashboard.
-/// Inicializa com o mês atual e não permite navegar para o futuro.
 /// Controla o período (mês do salário) exibido no dashboard.
-/// Inicializa com o período atual e não permite navegar para o futuro.
+/// Inicializa com o período atual e permite avançar até um ano,
+/// para ver as contas que vão vencer.
 
 abstract class _$SelectedMonthNotifier extends $Notifier<DateTime> {
   DateTime build();

@@ -13,29 +13,14 @@ abstract interface class CreditCardRepository {
   Future<Either<Failure, CreditCard>> updateCreditCard(CreditCard card);
   Future<Either<Failure, void>> deleteCreditCard(String id);
 
-  /// Retorna ou cria a fatura do cartão para o período indicado.
-  Future<Either<Failure, Invoice>> getOrCreateInvoice({
-    required String cardId,
-    required String yearMonth,
-  });
-
+  /// Faturas gravadas do cartão (as que já foram pagas).
   Stream<List<Invoice>> watchInvoices(String cardId);
-  Future<Either<Failure, Invoice>> getInvoiceByYearMonth({
-    required String cardId,
-    required String yearMonth,
-  });
 
-  /// Incrementa o total da fatura de forma atômica (FieldValue.increment).
-  Future<Either<Failure, void>> addToInvoiceTotal({
-    required String cardId,
-    required String yearMonth,
-    required int amount,
-  });
-
-  /// Marca a fatura como paga usando o ID da transação já criada externamente.
+  /// Paga a [invoice] com a conta [paymentAccountId]: cria a saída na conta,
+  /// ajusta o saldo e marca a fatura como paga, tudo em um só lote.
   Future<Either<Failure, void>> payInvoice({
-    required String cardId,
-    required String yearMonth,
-    required String paymentTransactionId,
+    required Invoice invoice,
+    required String paymentAccountId,
+    required String description,
   });
 }

@@ -88,6 +88,23 @@ class AccountNotifier extends _$AccountNotifier {
     );
   }
 
+  /// Soma [delta] centavos ao saldo da conta (correção manual).
+  Future<bool> adjustBalance(String id, int delta) async {
+    state = const AsyncLoading();
+    final result =
+        await ref.read(accountRepositoryProvider).adjustBalance(id, delta);
+    return result.fold(
+      (failure) {
+        state = AsyncError(failure.message, StackTrace.current);
+        return false;
+      },
+      (_) {
+        state = const AsyncData(null);
+        return true;
+      },
+    );
+  }
+
   Future<bool> deleteAccount(String id) async {
     state = const AsyncLoading();
     final result =
@@ -107,10 +124,8 @@ class AccountNotifier extends _$AccountNotifier {
 
 // ── Consulta por ID ───────────────────────────────────────────────────────────
 
-/// Carrega uma conta pelo ID (usado na tela de detalhe via deep link).
+/// Conta [id] em tempo real; null quando ela não existe.
 @riverpod
-Future<Account?> accountById(Ref ref, String id) async {
-  final result =
-      await ref.read(accountRepositoryProvider).getAccountById(id);
-  return result.fold((_) => null, (a) => a);
-}
+AsyncValue<Account?> accountById(Ref ref, String id) => ref
+    .watch(watchAccountsProvider)
+    .whenData((list) => list.where((a) => a.id == id).firstOrNull);

@@ -117,7 +117,8 @@ class ReportFilter extends _$ReportFilter {
   void setCustomRange(DateTime start, DateTime end) => state = state.copyWith(
         period: ReportPeriod.custom,
         customStart: start,
-        customEnd: end,
+        // O seletor devolve o último dia à meia-noite; vai até o fim dele.
+        customEnd: DateTime(end.year, end.month, end.day, 23, 59, 59),
       );
 
   void setCategoryId(String? id) =>
@@ -188,7 +189,9 @@ final class ReportSummary {
 
 // ── Providers de dados ────────────────────────────────────────────────────
 
-/// Transações no período com filtros aplicados.
+/// Transações concluídas do período, com os filtros aplicados.
+///
+/// Pendentes e canceladas ficam de fora, como no resumo da tela inicial.
 @riverpod
 Stream<List<Transaction>> reportTransactions(Ref ref) {
   final filter = ref.watch(reportFilterProvider);
@@ -200,7 +203,8 @@ Stream<List<Transaction>> reportTransactions(Ref ref) {
           endDate: end,
           categoryId: filter.categoryId,
           accountId: filter.accountId,
-          limit: 500,
+          status: TransactionStatus.completed,
+          limit: null,
         ),
       );
 }
@@ -288,7 +292,7 @@ Future<List<CategoryExpense>> reportByCategory(Ref ref) async {
 Future<List<MonthlyEvolution>> reportEvolution(Ref ref) async {
   final filter = ref.watch(reportFilterProvider);
   final (start, end) = filter.dateRange;
-  final repo = ref.watch(transactionRepositoryProvider);
+  final transactions = await ref.watch(reportTransactionsProvider.future);
 
   final List<MonthlyEvolution> result = [];
   final startDay = filter.monthStartDay;
@@ -296,18 +300,17 @@ Future<List<MonthlyEvolution>> reportEvolution(Ref ref) async {
   final last = FinancialPeriod.monthOf(end, startDay);
 
   while (!cursor.isAfter(last)) {
-    final (mStart, mEnd) = FinancialPeriod.range(cursor, startDay);
-
-    final incR = await repo.getTotalIncome(startDate: mStart, endDate: mEnd);
-    final expR = await repo.getTotalExpense(startDate: mStart, endDate: mEnd);
-    final inc = incR.fold((_) => 0, (v) => v);
-    final exp = expR.fold((_) => 0, (v) => v);
+    final month = cursor;
+    final inMonth = transactions
+        .where((t) => FinancialPeriod.monthOf(t.date, startDay) == month);
+    final income = sumCompleted(inMonth, TransactionType.income);
+    final expense = sumCompleted(inMonth, TransactionType.expense);
 
     result.add(MonthlyEvolution(
-      month: cursor,
-      income: inc,
-      expense: exp,
-      balance: inc - exp,
+      month: month,
+      income: income,
+      expense: expense,
+      balance: income - expense,
     ));
     cursor = DateTime(cursor.year, cursor.month + 1);
   }

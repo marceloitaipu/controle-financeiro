@@ -15,10 +15,10 @@ abstract interface class AccountRepository {
   /// Cria uma nova conta.
   Future<Either<Failure, Account>> createAccount(Account account);
 
-  /// Atualiza uma conta existente.
+  /// Atualiza uma conta existente, menos o saldo (ver [adjustBalance]).
   Future<Either<Failure, Account>> updateAccount(Account account);
 
-  /// Remove uma conta e todas as transações vinculadas.
+  /// Remove uma conta. As transações dela continuam existindo.
   Future<Either<Failure, void>> deleteAccount(String id);
 
   /// Atualiza o saldo de uma conta de forma atômica (incremento/decremento).

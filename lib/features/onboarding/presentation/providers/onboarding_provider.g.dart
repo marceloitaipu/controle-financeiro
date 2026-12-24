@@ -186,7 +186,7 @@ final class OnboardingStatusProvider extends $FunctionalProvider<
   }
 }
 
-String _$onboardingStatusHash() => r'4fd8323d3da5a2712ae3e505f251090a8c6f630e';
+String _$onboardingStatusHash() => r'd2b94ad33eafbc5b6235775e594dfb68f75ca8c4';
 
 /// Estado do onboarding durante as ações (loading, error, data).
 
