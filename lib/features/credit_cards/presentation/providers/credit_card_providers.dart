@@ -88,11 +88,12 @@ AsyncValue<List<Transaction>> invoiceTransactions(
       ?.where((c) => c.id == cardId)
       .firstOrNull
       ?.closingDay;
-  if (closingDay == null) return const AsyncLoading();
+  final saved = ref.watch(savedInvoicesProvider(cardId)).value;
+  if (closingDay == null || saved == null) return const AsyncLoading();
   return ref.watch(cardTransactionsProvider(cardId)).whenData((list) => list
       .where((t) =>
           isCardPurchase(t, cardId) &&
-          computeInvoiceYearMonth(t.date, closingDay) == yearMonth)
+          invoiceMonthOf(t.date, closingDay, saved) == yearMonth)
       .toList());
 }
 

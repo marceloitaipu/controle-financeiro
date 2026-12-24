@@ -475,7 +475,7 @@ final class InvoiceTransactionsProvider extends $FunctionalProvider<
 }
 
 String _$invoiceTransactionsHash() =>
-    r'b5f6aac0f7ab383497513020b6a42f6800a58ef6';
+    r'f4d4bb2a8bde8f7f94a760cd5f7a40830b82a49e';
 
 /// Compras que entram na fatura [yearMonth] ('YYYY-MM') do cartão.
 

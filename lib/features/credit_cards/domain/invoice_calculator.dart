@@ -29,6 +29,28 @@ DateTime addMonths(DateTime date, int months) {
 bool isCardPurchase(Transaction t, String cardId) =>
     t.creditCardId == cardId && t.status != TransactionStatus.cancelled;
 
+/// Mês da fatura de uma compra, respeitando as faturas já pagas.
+///
+/// Mudar o dia de fechamento do cartão não pode tirar uma compra da fatura
+/// em que ela foi paga, nem pôr uma compra em aberto numa fatura já paga.
+String invoiceMonthOf(DateTime date, int closingDay, List<Invoice> saved) {
+  final paid = saved.where((i) => i.status == InvoiceStatus.paid).toList()
+    ..sort((a, b) => a.closingDate.compareTo(b.closingDate));
+  for (final i in paid) {
+    if (date.isBefore(i.closingDate) &&
+        !date.isBefore(addMonths(i.closingDate, -1))) {
+      return i.yearMonth;
+    }
+  }
+  final paidMonths = {for (final i in paid) i.yearMonth};
+  var yearMonth = computeInvoiceYearMonth(date, closingDay);
+  while (paidMonths.contains(yearMonth)) {
+    final [year, month] = yearMonth.split('-').map(int.parse).toList();
+    yearMonth = computeInvoiceYearMonth(DateTime(year, month + 1), 2);
+  }
+  return yearMonth;
+}
+
 /// Faturas de [card], da mais recente para a mais antiga.
 ///
 /// O total de cada fatura é sempre a soma das compras do ciclo, então editar
@@ -42,7 +64,7 @@ List<Invoice> buildInvoices({
 }) {
   final totals = <String, int>{};
   for (final t in transactions.where((t) => isCardPurchase(t, card.id))) {
-    final ym = computeInvoiceYearMonth(t.date, card.closingDay);
+    final ym = invoiceMonthOf(t.date, card.closingDay, saved);
     totals[ym] = (totals[ym] ?? 0) + t.amount;
   }
   final savedByMonth = {for (final i in saved) i.yearMonth: i};
@@ -78,8 +100,9 @@ Invoice _invoice(
     userId: card.userId,
     creditCardId: card.id,
     yearMonth: yearMonth,
-    closingDate: closing,
-    dueDate: due,
+    // Fatura paga guarda as datas de quando foi paga.
+    closingDate: paid ? saved!.closingDate : closing,
+    dueDate: paid ? saved!.dueDate : due,
     totalAmount: total ?? (paid ? saved!.totalAmount : 0),
     status: paid
         ? InvoiceStatus.paid

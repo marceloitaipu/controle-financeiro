@@ -17,7 +17,7 @@ abstract interface class CreditCardRepository {
   Stream<List<Invoice>> watchInvoices(String cardId);
 
   /// Paga a [invoice] com a conta [paymentAccountId]: cria a saída na conta,
-  /// ajusta o saldo e marca a fatura como paga, tudo em um só lote.
+  /// ajusta o saldo e marca a fatura como paga, tudo junto.
   Future<Either<Failure, void>> payInvoice({
     required Invoice invoice,
     required String paymentAccountId,

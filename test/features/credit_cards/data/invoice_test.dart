@@ -60,6 +60,39 @@ void main() {
     expect(list.last.dueDate, DateTime(2027, 1, 5));
   });
 
+  test('mudar o fechamento não mexe no que já foi pago', () {
+    final before = build([purchase(DateTime(2026, 12, 20), 1000)]).single;
+    final paid = before.copyWith(status: InvoiceStatus.paid);
+
+    // Fechamento de 25 para 15: a compra de 20/12 iria para janeiro.
+    final list = buildInvoices(
+      card: card.copyWith(closingDay: 15),
+      transactions: [
+        purchase(DateTime(2026, 12, 20), 1000),
+        purchase(DateTime(2026, 12, 26), 70),
+      ],
+      saved: [paid],
+      now: DateTime(2026, 12, 26),
+    );
+    expect(list.map((i) => (i.yearMonth, i.totalAmount, i.status)), [
+      ('2027-01', 70, InvoiceStatus.open),
+      ('2026-12', 1000, InvoiceStatus.paid),
+    ]);
+  });
+
+  test('compra nova não entra em fatura já paga', () {
+    final paid = buildInvoices(
+      card: card.copyWith(closingDay: 15),
+      transactions: [purchase(DateTime(2026, 12, 10), 1000)],
+      saved: const [],
+      now: DateTime(2026, 12, 26),
+    ).single.copyWith(status: InvoiceStatus.paid);
+    // Fechamento de 15 para 25: 20/12 cairia em dezembro, que está paga.
+    final list = build([purchase(DateTime(2026, 12, 20), 50)], saved: [paid]);
+    expect(list.first.yearMonth, '2027-01');
+    expect(list.first.totalAmount, 50);
+  });
+
   test('parcela de 31/01 cai em 28/02', () {
     expect(addMonths(DateTime(2027, 1, 31), 1), DateTime(2027, 2, 28));
     expect(addMonths(DateTime(2026, 12, 31), 2), DateTime(2027, 2, 28));

@@ -21,7 +21,7 @@ abstract interface class CreditCardRemoteDataSource {
 
   Stream<List<InvoiceModel>> watchInvoices(String userId, String cardId);
 
-  /// Paga a fatura: transação, saldo da conta e fatura em um só lote.
+  /// Paga a fatura: saída da conta, saldo e fatura mudam juntos.
   Future<void> payInvoice({
     required String userId,
     required InvoiceModel invoice,
@@ -134,11 +134,6 @@ final class CreditCardRemoteDataSourceImpl
     try {
       final invoiceRef =
           _invoiceCol(userId, invoice.creditCardId).doc(invoice.yearMonth);
-      final saved = await invoiceRef.get();
-      if (saved.data()?['status'] == InvoiceStatus.paid.name) {
-        throw const ConflictException('Esta fatura já foi paga.');
-      }
-
       final user = firestore.collection('users').doc(userId);
       final now = DateTime.now();
       // As compras já contam como despesa no dia em que foram feitas. O
@@ -154,25 +149,31 @@ final class CreditCardRemoteDataSourceImpl
         createdAt: now,
       ));
 
-      final batch = firestore.batch();
-      batch.set(
-        user.collection('transactions').doc(payment.id),
-        payment.toFirestore(isCreate: true),
-      );
-      batch.update(
-        user.collection('accounts').doc(paymentAccountId),
-        {'balance': FieldValue.increment(-invoice.totalAmount)},
-      );
-      batch.set(invoiceRef, {
-        ...invoice.toFirestore(),
-        'status': InvoiceStatus.paid.name,
-        'paidAt': FieldValue.serverTimestamp(),
-        'paymentTransactionId': payment.id,
-        // Nomes exigidos pelas regras de segurança já publicadas.
-        'month': invoice.yearMonth,
-        'totalCents': invoice.totalAmount,
+      // Transação, e não lote: dois aparelhos pagando ao mesmo tempo não
+      // podem debitar a conta duas vezes.
+      await firestore.runTransaction((tx) async {
+        final saved = await tx.get(invoiceRef);
+        if (saved.data()?['status'] == InvoiceStatus.paid.name) {
+          throw const ConflictException('Esta fatura já foi paga.');
+        }
+        tx.set(
+          user.collection('transactions').doc(payment.id),
+          payment.toFirestore(isCreate: true),
+        );
+        tx.update(
+          user.collection('accounts').doc(paymentAccountId),
+          {'balance': FieldValue.increment(-invoice.totalAmount)},
+        );
+        tx.set(invoiceRef, {
+          ...invoice.toFirestore(),
+          'status': InvoiceStatus.paid.name,
+          'paidAt': FieldValue.serverTimestamp(),
+          'paymentTransactionId': payment.id,
+          // Nomes exigidos pelas regras de segurança já publicadas.
+          'month': invoice.yearMonth,
+          'totalCents': invoice.totalAmount,
+        });
       });
-      await batch.commit();
     } on AppException {
       rethrow;
     } catch (e, st) {
