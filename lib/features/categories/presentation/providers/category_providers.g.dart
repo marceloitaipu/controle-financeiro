@@ -172,21 +172,27 @@ final class WatchCategoriesFamily extends $Family
 }
 
 /// Notifier responsável por criar, editar e remover categorias.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(CategoryNotifier)
 final categoryProvider = CategoryNotifierProvider._();
 
 /// Notifier responsável por criar, editar e remover categorias.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class CategoryNotifierProvider
     extends $NotifierProvider<CategoryNotifier, AsyncValue<void>> {
   /// Notifier responsável por criar, editar e remover categorias.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   CategoryNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'categoryProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -207,9 +213,11 @@ final class CategoryNotifierProvider
   }
 }
 
-String _$categoryNotifierHash() => r'73fa599de8b64af11c298b41a9206b95e1a96839';
+String _$categoryNotifierHash() => r'41eb315582feeb7c847b35222aacefcee278b419';
 
 /// Notifier responsável por criar, editar e remover categorias.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$CategoryNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

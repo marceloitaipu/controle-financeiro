@@ -48,7 +48,8 @@ class _ExportPageState extends ConsumerState<ExportPage> {
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
+      // O período atual termina no futuro (ex.: 24 do mês que vem).
+      lastDate: DateTime(DateTime.now().year + 1, 12, 31),
       initialDateRange: DateTimeRange(start: _start, end: _end),
       locale: const Locale('pt', 'BR'),
       helpText: 'Selecionar período',

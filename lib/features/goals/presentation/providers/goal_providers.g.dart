@@ -208,21 +208,27 @@ final class WatchGoalsFamily extends $Family
 }
 
 /// Notifier responsável por criar, editar, remover e depositar nas metas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(GoalNotifier)
 final goalProvider = GoalNotifierProvider._();
 
 /// Notifier responsável por criar, editar, remover e depositar nas metas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class GoalNotifierProvider
     extends $NotifierProvider<GoalNotifier, AsyncValue<void>> {
   /// Notifier responsável por criar, editar, remover e depositar nas metas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   GoalNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'goalProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -243,9 +249,11 @@ final class GoalNotifierProvider
   }
 }
 
-String _$goalNotifierHash() => r'f314438941fa2ff4af2e45cf092c5a732019dd35';
+String _$goalNotifierHash() => r'57af3fa406e2a8a712738b23237a2fa58a7174b8';
 
 /// Notifier responsável por criar, editar, remover e depositar nas metas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$GoalNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

@@ -88,11 +88,7 @@ Stream<List<Transaction>> currentMonthTransactions(Ref ref) {
   final (start, end) =
       FinancialPeriod.range(FinancialPeriod.current(startDay), startDay);
   return ref.watch(transactionRepositoryProvider).watchTransactions(
-    filter: TransactionFilter(
-      startDate: start,
-      endDate: end,
-      limit: 300,
-    ),
+    filter: TransactionFilter(startDate: start, endDate: end, limit: null),
   );
 }
 
@@ -266,7 +262,9 @@ Future<List<Insight>> currentMonthInsights(Ref ref) async {
   if (transactions.isNotEmpty && expense > 0) {
     final catTotals = <String, int>{};
     for (final t
-        in transactions.where((t) => t.type == TransactionType.expense)) {
+        in transactions.where((t) =>
+            t.type == TransactionType.expense &&
+            t.status == TransactionStatus.completed)) {
       final key = t.categoryId ?? '_sem_categoria';
       catTotals[key] = (catTotals[key] ?? 0) + t.amount;
     }

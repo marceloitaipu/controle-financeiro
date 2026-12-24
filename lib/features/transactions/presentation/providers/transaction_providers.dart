@@ -39,30 +39,45 @@ Stream<List<Transaction>> watchRecentTransactions(Ref ref) {
       );
 }
 
+/// Todas as transações com data entre [start] e [end], em tempo real.
+@riverpod
+Stream<List<Transaction>> transactionsBetween(
+  Ref ref,
+  DateTime start,
+  DateTime end,
+) {
+  return ref.watch(transactionRepositoryProvider).watchTransactions(
+        filter: TransactionFilter(startDate: start, endDate: end, limit: null),
+      );
+}
+
 // ── Totais mensais ────────────────────────────────────────────────────────────
+
+/// Soma das transações concluídas de [type].
+int sumCompleted(Iterable<Transaction> transactions, TransactionType type) =>
+    transactions
+        .where((t) =>
+            t.type == type && t.status == TransactionStatus.completed)
+        .fold(0, (total, t) => total + t.amount);
 
 /// Total de receitas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 @riverpod
-Future<int> monthlyIncome(Ref ref, DateTime month) async {
-  final (start, end) =
-      FinancialPeriod.range(month, ref.watch(monthStartDayProvider));
-  final result = await ref
-      .watch(transactionRepositoryProvider)
-      .getTotalIncome(startDate: start, endDate: end);
-  return result.fold((_) => 0, (v) => v);
-}
+AsyncValue<int> monthlyIncome(Ref ref, DateTime month) =>
+    _monthlyTotal(ref, month, TransactionType.income);
 
 /// Total de despesas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 @riverpod
-Future<int> monthlyExpense(Ref ref, DateTime month) async {
+AsyncValue<int> monthlyExpense(Ref ref, DateTime month) =>
+    _monthlyTotal(ref, month, TransactionType.expense);
+
+AsyncValue<int> _monthlyTotal(Ref ref, DateTime month, TransactionType type) {
   final (start, end) =
       FinancialPeriod.range(month, ref.watch(monthStartDayProvider));
-  final result = await ref
-      .watch(transactionRepositoryProvider)
-      .getTotalExpense(startDate: start, endDate: end);
-  return result.fold((_) => 0, (v) => v);
+  return ref
+      .watch(transactionsBetweenProvider(start, end))
+      .whenData((list) => sumCompleted(list, type));
 }
 
 // ── Resumo dos últimos 6 meses (para gráfico) ─────────────────────────────────
@@ -92,26 +107,26 @@ final class MonthlySummary {
 Future<List<MonthlySummary>> monthlySummaryList(Ref ref) async {
   final startDay = ref.watch(monthStartDayProvider);
   final current = FinancialPeriod.current(startDay);
-  final repo = ref.watch(transactionRepositoryProvider);
-  final summaries = <MonthlySummary>[];
+  final months = [
+    for (var i = 5; i >= 0; i--) DateTime(current.year, current.month - i),
+  ];
+  final transactions = await ref.watch(transactionsBetweenProvider(
+    FinancialPeriod.start(months.first, startDay),
+    FinancialPeriod.end(months.last, startDay),
+  ).future);
 
-  for (var i = 5; i >= 0; i--) {
-    final month = DateTime(current.year, current.month - i);
-    final (start, end) = FinancialPeriod.range(month, startDay);
-
-    final incomeResult =
-        await repo.getTotalIncome(startDate: start, endDate: end);
-    final expenseResult =
-        await repo.getTotalExpense(startDate: start, endDate: end);
-
-    summaries.add(MonthlySummary(
-      month: month,
-      income: incomeResult.fold((_) => 0, (v) => v),
-      expense: expenseResult.fold((_) => 0, (v) => v),
-    ));
-  }
-
-  return summaries;
+  return [
+    for (final month in months)
+      () {
+        final inMonth = transactions.where(
+            (t) => FinancialPeriod.monthOf(t.date, startDay) == month);
+        return MonthlySummary(
+          month: month,
+          income: sumCompleted(inMonth, TransactionType.income),
+          expense: sumCompleted(inMonth, TransactionType.expense),
+        );
+      }(),
+  ];
 }
 
 // ── Filtro de transações ──────────────────────────────────────────────────────
@@ -219,7 +234,9 @@ Stream<List<Transaction>> watchFilteredTransactions(Ref ref) {
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class TransactionNotifier extends _$TransactionNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);
@@ -281,55 +298,22 @@ class TransactionNotifier extends _$TransactionNotifier {
 
 // ── Transação por ID ──────────────────────────────────────────────────────────
 
-/// Carrega uma transação específica por ID (para tela de detalhe).
+/// Transação [id] em tempo real (null quando não existe).
 @riverpod
-Future<Transaction?> transactionById(Ref ref, String id) async {
-  final result =
-      await ref.read(transactionRepositoryProvider).getTransactionById(id);
-  return result.fold((_) => null, (tx) => tx);
-}
+Stream<Transaction?> transactionById(Ref ref, String id) =>
+    ref.watch(transactionRepositoryProvider).watchTransaction(id);
 
 // ── Transações por conta ──────────────────────────────────────────────────────
 
-/// Stream das últimas 30 transações de uma conta específica.
+/// Todas as transações de uma conta, inclusive transferências recebidas.
 ///
-/// Usado na tela de detalhe da conta para exibir o extrato.
+/// Usado na tela de detalhe da conta: extrato e origem do saldo.
 @riverpod
 Stream<List<Transaction>> watchAccountTransactions(
   Ref ref,
   String accountId,
 ) {
   return ref.watch(transactionRepositoryProvider).watchTransactions(
-        filter: TransactionFilter(accountId: accountId, limit: 30),
-      );
-}
-
-// ── Transações por cartão de crédito ──────────────────────────────────────────
-
-/// Stream das transações de um cartão de crédito para um período de fatura.
-///
-/// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-/// ciclo de cobrança típico (mês anterior + mês atual).
-@riverpod
-Stream<List<Transaction>> watchCreditCardTransactions(
-  Ref ref,
-  String cardId,
-  String yearMonth,
-) {
-  final parts = yearMonth.split('-');
-  final year = int.parse(parts[0]);
-  final month = int.parse(parts[1]);
-  // Abrange do início do mês anterior até o fim do mês atual para capturar
-  // qualquer ciclo de cobrança independente do dia de fechamento.
-  final startDate = DateTime(year, month - 1, 1);
-  final endDate = DateTime(year, month + 1, 0, 23, 59, 59);
-
-  return ref.watch(transactionRepositoryProvider).watchTransactions(
-        filter: TransactionFilter(
-          creditCardId: cardId,
-          startDate: startDate,
-          endDate: endDate,
-          limit: 200,
-        ),
+        filter: TransactionFilter(accountId: accountId, limit: null),
       );
 }

@@ -142,6 +142,113 @@ final class WatchRecentTransactionsProvider extends $FunctionalProvider<
 String _$watchRecentTransactionsHash() =>
     r'b00f27792f7f7ee4386b967df5d4f211bd219385';
 
+/// Todas as transações com data entre [start] e [end], em tempo real.
+
+@ProviderFor(transactionsBetween)
+final transactionsBetweenProvider = TransactionsBetweenFamily._();
+
+/// Todas as transações com data entre [start] e [end], em tempo real.
+
+final class TransactionsBetweenProvider extends $FunctionalProvider<
+        AsyncValue<List<Transaction>>,
+        List<Transaction>,
+        Stream<List<Transaction>>>
+    with
+        $FutureModifier<List<Transaction>>,
+        $StreamProvider<List<Transaction>> {
+  /// Todas as transações com data entre [start] e [end], em tempo real.
+  TransactionsBetweenProvider._(
+      {required TransactionsBetweenFamily super.from,
+      required (
+        DateTime,
+        DateTime,
+      )
+          super.argument})
+      : super(
+          retry: null,
+          name: r'transactionsBetweenProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$transactionsBetweenHash();
+
+  @override
+  String toString() {
+    return r'transactionsBetweenProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Transaction>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Transaction>> create(Ref ref) {
+    final argument = this.argument as (
+      DateTime,
+      DateTime,
+    );
+    return transactionsBetween(
+      ref,
+      argument.$1,
+      argument.$2,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TransactionsBetweenProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$transactionsBetweenHash() =>
+    r'8a45578de122e43cc679980f78caeda13a70efab';
+
+/// Todas as transações com data entre [start] e [end], em tempo real.
+
+final class TransactionsBetweenFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+            Stream<List<Transaction>>,
+            (
+              DateTime,
+              DateTime,
+            )> {
+  TransactionsBetweenFamily._()
+      : super(
+          retry: null,
+          name: r'transactionsBetweenProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Todas as transações com data entre [start] e [end], em tempo real.
+
+  TransactionsBetweenProvider call(
+    DateTime start,
+    DateTime end,
+  ) =>
+      TransactionsBetweenProvider._(argument: (
+        start,
+        end,
+      ), from: this);
+
+  @override
+  String toString() => r'transactionsBetweenProvider';
+}
+
 /// Total de receitas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 
@@ -151,9 +258,8 @@ final monthlyIncomeProvider = MonthlyIncomeFamily._();
 /// Total de receitas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 
-final class MonthlyIncomeProvider
-    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
-    with $FutureModifier<int>, $FutureProvider<int> {
+final class MonthlyIncomeProvider extends $FunctionalProvider<AsyncValue<int>,
+    AsyncValue<int>, AsyncValue<int>> with $Provider<AsyncValue<int>> {
   /// Total de receitas em um determinado mês.
   /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
   MonthlyIncomeProvider._(
@@ -179,15 +285,23 @@ final class MonthlyIncomeProvider
 
   @$internal
   @override
-  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $ProviderElement<AsyncValue<int>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  FutureOr<int> create(Ref ref) {
+  AsyncValue<int> create(Ref ref) {
     final argument = this.argument as DateTime;
     return monthlyIncome(
       ref,
       argument,
+    );
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<int>>(value),
     );
   }
 
@@ -202,13 +316,13 @@ final class MonthlyIncomeProvider
   }
 }
 
-String _$monthlyIncomeHash() => r'831713e557306f95303838d9cfad4bda42eaf6bb';
+String _$monthlyIncomeHash() => r'8f301a7116fc2d9dd1f45d389ed5698f928a08dc';
 
 /// Total de receitas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 
 final class MonthlyIncomeFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<int>, DateTime> {
+    with $FunctionalFamilyOverride<AsyncValue<int>, DateTime> {
   MonthlyIncomeFamily._()
       : super(
           retry: null,
@@ -239,9 +353,8 @@ final monthlyExpenseProvider = MonthlyExpenseFamily._();
 /// Total de despesas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 
-final class MonthlyExpenseProvider
-    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
-    with $FutureModifier<int>, $FutureProvider<int> {
+final class MonthlyExpenseProvider extends $FunctionalProvider<AsyncValue<int>,
+    AsyncValue<int>, AsyncValue<int>> with $Provider<AsyncValue<int>> {
   /// Total de despesas em um determinado mês.
   /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
   MonthlyExpenseProvider._(
@@ -267,15 +380,23 @@ final class MonthlyExpenseProvider
 
   @$internal
   @override
-  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $ProviderElement<AsyncValue<int>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  FutureOr<int> create(Ref ref) {
+  AsyncValue<int> create(Ref ref) {
     final argument = this.argument as DateTime;
     return monthlyExpense(
       ref,
       argument,
+    );
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<int>>(value),
     );
   }
 
@@ -290,13 +411,13 @@ final class MonthlyExpenseProvider
   }
 }
 
-String _$monthlyExpenseHash() => r'b1ac56fdfdbb187a918ca3ede76926ec0301094c';
+String _$monthlyExpenseHash() => r'8468fd73c79459513a8f6cff3218e1366db61471';
 
 /// Total de despesas em um determinado mês.
 /// [month] deve ser o primeiro dia do mês (ex: DateTime(2025, 4)).
 
 final class MonthlyExpenseFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<int>, DateTime> {
+    with $FunctionalFamilyOverride<AsyncValue<int>, DateTime> {
   MonthlyExpenseFamily._()
       : super(
           retry: null,
@@ -360,7 +481,7 @@ final class MonthlySummaryListProvider extends $FunctionalProvider<
 }
 
 String _$monthlySummaryListHash() =>
-    r'c1f8d8264c513bdeb40b05c8dd9983348db8f279';
+    r'cb76592d9ce5169d0ec474385838f73739893960';
 
 /// Notifier do estado de filtros da tela de transações.
 
@@ -468,6 +589,8 @@ String _$watchFilteredTransactionsHash() =>
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(TransactionNotifier)
 final transactionProvider = TransactionNotifierProvider._();
@@ -476,19 +599,23 @@ final transactionProvider = TransactionNotifierProvider._();
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class TransactionNotifierProvider
     extends $NotifierProvider<TransactionNotifier, AsyncValue<void>> {
   /// Notifier para operações de criação, edição e exclusão de transações.
   ///
   /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
   /// AsyncError = falha com mensagem.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   TransactionNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'transactionProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -510,12 +637,14 @@ final class TransactionNotifierProvider
 }
 
 String _$transactionNotifierHash() =>
-    r'b1fe50b1be98d6b0032ac08510686e1abc443934';
+    r'6579136b762cc862d205a367a7a59a2f4b8beda3';
 
 /// Notifier para operações de criação, edição e exclusão de transações.
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle/success, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$TransactionNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -532,17 +661,17 @@ abstract class _$TransactionNotifier extends $Notifier<AsyncValue<void>> {
   }
 }
 
-/// Carrega uma transação específica por ID (para tela de detalhe).
+/// Transação [id] em tempo real (null quando não existe).
 
 @ProviderFor(transactionById)
 final transactionByIdProvider = TransactionByIdFamily._();
 
-/// Carrega uma transação específica por ID (para tela de detalhe).
+/// Transação [id] em tempo real (null quando não existe).
 
 final class TransactionByIdProvider extends $FunctionalProvider<
-        AsyncValue<Transaction?>, Transaction?, FutureOr<Transaction?>>
-    with $FutureModifier<Transaction?>, $FutureProvider<Transaction?> {
-  /// Carrega uma transação específica por ID (para tela de detalhe).
+        AsyncValue<Transaction?>, Transaction?, Stream<Transaction?>>
+    with $FutureModifier<Transaction?>, $StreamProvider<Transaction?> {
+  /// Transação [id] em tempo real (null quando não existe).
   TransactionByIdProvider._(
       {required TransactionByIdFamily super.from,
       required String super.argument})
@@ -566,12 +695,12 @@ final class TransactionByIdProvider extends $FunctionalProvider<
 
   @$internal
   @override
-  $FutureProviderElement<Transaction?> $createElement(
+  $StreamProviderElement<Transaction?> $createElement(
           $ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+      $StreamProviderElement(pointer);
 
   @override
-  FutureOr<Transaction?> create(Ref ref) {
+  Stream<Transaction?> create(Ref ref) {
     final argument = this.argument as String;
     return transactionById(
       ref,
@@ -590,12 +719,12 @@ final class TransactionByIdProvider extends $FunctionalProvider<
   }
 }
 
-String _$transactionByIdHash() => r'b9bffbca49f9cb950eee5050833f0d6eb8316861';
+String _$transactionByIdHash() => r'944b796b0f47e24c0ce8d76f318bef94dae29dd5';
 
-/// Carrega uma transação específica por ID (para tela de detalhe).
+/// Transação [id] em tempo real (null quando não existe).
 
 final class TransactionByIdFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<Transaction?>, String> {
+    with $FunctionalFamilyOverride<Stream<Transaction?>, String> {
   TransactionByIdFamily._()
       : super(
           retry: null,
@@ -605,7 +734,7 @@ final class TransactionByIdFamily extends $Family
           isAutoDispose: true,
         );
 
-  /// Carrega uma transação específica por ID (para tela de detalhe).
+  /// Transação [id] em tempo real (null quando não existe).
 
   TransactionByIdProvider call(
     String id,
@@ -616,16 +745,16 @@ final class TransactionByIdFamily extends $Family
   String toString() => r'transactionByIdProvider';
 }
 
-/// Stream das últimas 30 transações de uma conta específica.
+/// Todas as transações de uma conta, inclusive transferências recebidas.
 ///
-/// Usado na tela de detalhe da conta para exibir o extrato.
+/// Usado na tela de detalhe da conta: extrato e origem do saldo.
 
 @ProviderFor(watchAccountTransactions)
 final watchAccountTransactionsProvider = WatchAccountTransactionsFamily._();
 
-/// Stream das últimas 30 transações de uma conta específica.
+/// Todas as transações de uma conta, inclusive transferências recebidas.
 ///
-/// Usado na tela de detalhe da conta para exibir o extrato.
+/// Usado na tela de detalhe da conta: extrato e origem do saldo.
 
 final class WatchAccountTransactionsProvider extends $FunctionalProvider<
         AsyncValue<List<Transaction>>,
@@ -634,9 +763,9 @@ final class WatchAccountTransactionsProvider extends $FunctionalProvider<
     with
         $FutureModifier<List<Transaction>>,
         $StreamProvider<List<Transaction>> {
-  /// Stream das últimas 30 transações de uma conta específica.
+  /// Todas as transações de uma conta, inclusive transferências recebidas.
   ///
-  /// Usado na tela de detalhe da conta para exibir o extrato.
+  /// Usado na tela de detalhe da conta: extrato e origem do saldo.
   WatchAccountTransactionsProvider._(
       {required WatchAccountTransactionsFamily super.from,
       required String super.argument})
@@ -686,11 +815,11 @@ final class WatchAccountTransactionsProvider extends $FunctionalProvider<
 }
 
 String _$watchAccountTransactionsHash() =>
-    r'605f4b9bf27927f86d57b57b22f894945036bec3';
+    r'7895b4b55bea82b1fee2faa8c569ceaef6b11e04';
 
-/// Stream das últimas 30 transações de uma conta específica.
+/// Todas as transações de uma conta, inclusive transferências recebidas.
 ///
-/// Usado na tela de detalhe da conta para exibir o extrato.
+/// Usado na tela de detalhe da conta: extrato e origem do saldo.
 
 final class WatchAccountTransactionsFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<Transaction>>, String> {
@@ -703,9 +832,9 @@ final class WatchAccountTransactionsFamily extends $Family
           isAutoDispose: true,
         );
 
-  /// Stream das últimas 30 transações de uma conta específica.
+  /// Todas as transações de uma conta, inclusive transferências recebidas.
   ///
-  /// Usado na tela de detalhe da conta para exibir o extrato.
+  /// Usado na tela de detalhe da conta: extrato e origem do saldo.
 
   WatchAccountTransactionsProvider call(
     String accountId,
@@ -714,128 +843,4 @@ final class WatchAccountTransactionsFamily extends $Family
 
   @override
   String toString() => r'watchAccountTransactionsProvider';
-}
-
-/// Stream das transações de um cartão de crédito para um período de fatura.
-///
-/// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-/// ciclo de cobrança típico (mês anterior + mês atual).
-
-@ProviderFor(watchCreditCardTransactions)
-final watchCreditCardTransactionsProvider =
-    WatchCreditCardTransactionsFamily._();
-
-/// Stream das transações de um cartão de crédito para um período de fatura.
-///
-/// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-/// ciclo de cobrança típico (mês anterior + mês atual).
-
-final class WatchCreditCardTransactionsProvider extends $FunctionalProvider<
-        AsyncValue<List<Transaction>>,
-        List<Transaction>,
-        Stream<List<Transaction>>>
-    with
-        $FutureModifier<List<Transaction>>,
-        $StreamProvider<List<Transaction>> {
-  /// Stream das transações de um cartão de crédito para um período de fatura.
-  ///
-  /// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-  /// ciclo de cobrança típico (mês anterior + mês atual).
-  WatchCreditCardTransactionsProvider._(
-      {required WatchCreditCardTransactionsFamily super.from,
-      required (
-        String,
-        String,
-      )
-          super.argument})
-      : super(
-          retry: null,
-          name: r'watchCreditCardTransactionsProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
-
-  @override
-  String debugGetCreateSourceHash() => _$watchCreditCardTransactionsHash();
-
-  @override
-  String toString() {
-    return r'watchCreditCardTransactionsProvider'
-        ''
-        '$argument';
-  }
-
-  @$internal
-  @override
-  $StreamProviderElement<List<Transaction>> $createElement(
-          $ProviderPointer pointer) =>
-      $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<Transaction>> create(Ref ref) {
-    final argument = this.argument as (
-      String,
-      String,
-    );
-    return watchCreditCardTransactions(
-      ref,
-      argument.$1,
-      argument.$2,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is WatchCreditCardTransactionsProvider &&
-        other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$watchCreditCardTransactionsHash() =>
-    r'ced19204c8962a6286d1b2cb7d6c5aa3aa782b9e';
-
-/// Stream das transações de um cartão de crédito para um período de fatura.
-///
-/// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-/// ciclo de cobrança típico (mês anterior + mês atual).
-
-final class WatchCreditCardTransactionsFamily extends $Family
-    with
-        $FunctionalFamilyOverride<
-            Stream<List<Transaction>>,
-            (
-              String,
-              String,
-            )> {
-  WatchCreditCardTransactionsFamily._()
-      : super(
-          retry: null,
-          name: r'watchCreditCardTransactionsProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
-
-  /// Stream das transações de um cartão de crédito para um período de fatura.
-  ///
-  /// [yearMonth] no formato 'YYYY-MM'. Filtra um intervalo amplo que cobre o
-  /// ciclo de cobrança típico (mês anterior + mês atual).
-
-  WatchCreditCardTransactionsProvider call(
-    String cardId,
-    String yearMonth,
-  ) =>
-      WatchCreditCardTransactionsProvider._(argument: (
-        cardId,
-        yearMonth,
-      ), from: this);
-
-  @override
-  String toString() => r'watchCreditCardTransactionsProvider';
 }

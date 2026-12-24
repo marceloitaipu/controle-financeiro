@@ -134,12 +134,189 @@ final class WatchCreditCardsProvider extends $FunctionalProvider<
 
 String _$watchCreditCardsHash() => r'3c25d188763d28f8feb5012b9af3ff1b8c844544';
 
+/// Todas as compras de um cartão, em tempo real.
+
+@ProviderFor(cardTransactions)
+final cardTransactionsProvider = CardTransactionsFamily._();
+
+/// Todas as compras de um cartão, em tempo real.
+
+final class CardTransactionsProvider extends $FunctionalProvider<
+        AsyncValue<List<Transaction>>,
+        List<Transaction>,
+        Stream<List<Transaction>>>
+    with
+        $FutureModifier<List<Transaction>>,
+        $StreamProvider<List<Transaction>> {
+  /// Todas as compras de um cartão, em tempo real.
+  CardTransactionsProvider._(
+      {required CardTransactionsFamily super.from,
+      required String super.argument})
+      : super(
+          retry: null,
+          name: r'cardTransactionsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$cardTransactionsHash();
+
+  @override
+  String toString() {
+    return r'cardTransactionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Transaction>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Transaction>> create(Ref ref) {
+    final argument = this.argument as String;
+    return cardTransactions(
+      ref,
+      argument,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CardTransactionsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$cardTransactionsHash() => r'2eb81756de283dfcb7bcb089fd398c06018e1d48';
+
+/// Todas as compras de um cartão, em tempo real.
+
+final class CardTransactionsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Transaction>>, String> {
+  CardTransactionsFamily._()
+      : super(
+          retry: null,
+          name: r'cardTransactionsProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Todas as compras de um cartão, em tempo real.
+
+  CardTransactionsProvider call(
+    String cardId,
+  ) =>
+      CardTransactionsProvider._(argument: cardId, from: this);
+
+  @override
+  String toString() => r'cardTransactionsProvider';
+}
+
+/// Faturas gravadas (as pagas) de um cartão.
+
+@ProviderFor(savedInvoices)
+final savedInvoicesProvider = SavedInvoicesFamily._();
+
+/// Faturas gravadas (as pagas) de um cartão.
+
+final class SavedInvoicesProvider extends $FunctionalProvider<
+        AsyncValue<List<Invoice>>, List<Invoice>, Stream<List<Invoice>>>
+    with $FutureModifier<List<Invoice>>, $StreamProvider<List<Invoice>> {
+  /// Faturas gravadas (as pagas) de um cartão.
+  SavedInvoicesProvider._(
+      {required SavedInvoicesFamily super.from, required String super.argument})
+      : super(
+          retry: null,
+          name: r'savedInvoicesProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$savedInvoicesHash();
+
+  @override
+  String toString() {
+    return r'savedInvoicesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Invoice>> $createElement(
+          $ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Invoice>> create(Ref ref) {
+    final argument = this.argument as String;
+    return savedInvoices(
+      ref,
+      argument,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SavedInvoicesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$savedInvoicesHash() => r'f74f95b547bd57917abf6c34bcf35e783d3b13a2';
+
+/// Faturas gravadas (as pagas) de um cartão.
+
+final class SavedInvoicesFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Invoice>>, String> {
+  SavedInvoicesFamily._()
+      : super(
+          retry: null,
+          name: r'savedInvoicesProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Faturas gravadas (as pagas) de um cartão.
+
+  SavedInvoicesProvider call(
+    String cardId,
+  ) =>
+      SavedInvoicesProvider._(argument: cardId, from: this);
+
+  @override
+  String toString() => r'savedInvoicesProvider';
+}
+
+/// Faturas de um cartão, calculadas a partir das compras.
+
 @ProviderFor(watchInvoices)
 final watchInvoicesProvider = WatchInvoicesFamily._();
 
+/// Faturas de um cartão, calculadas a partir das compras.
+
 final class WatchInvoicesProvider extends $FunctionalProvider<
-        AsyncValue<List<Invoice>>, List<Invoice>, Stream<List<Invoice>>>
-    with $FutureModifier<List<Invoice>>, $StreamProvider<List<Invoice>> {
+    AsyncValue<List<Invoice>>,
+    AsyncValue<List<Invoice>>,
+    AsyncValue<List<Invoice>>> with $Provider<AsyncValue<List<Invoice>>> {
+  /// Faturas de um cartão, calculadas a partir das compras.
   WatchInvoicesProvider._(
       {required WatchInvoicesFamily super.from, required String super.argument})
       : super(
@@ -162,16 +339,24 @@ final class WatchInvoicesProvider extends $FunctionalProvider<
 
   @$internal
   @override
-  $StreamProviderElement<List<Invoice>> $createElement(
+  $ProviderElement<AsyncValue<List<Invoice>>> $createElement(
           $ProviderPointer pointer) =>
-      $StreamProviderElement(pointer);
+      $ProviderElement(pointer);
 
   @override
-  Stream<List<Invoice>> create(Ref ref) {
+  AsyncValue<List<Invoice>> create(Ref ref) {
     final argument = this.argument as String;
     return watchInvoices(
       ref,
       argument,
+    );
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<Invoice>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<Invoice>>>(value),
     );
   }
 
@@ -186,10 +371,12 @@ final class WatchInvoicesProvider extends $FunctionalProvider<
   }
 }
 
-String _$watchInvoicesHash() => r'2578e6def6f49fb77b6dd65a475b96a1aa9de9c2';
+String _$watchInvoicesHash() => r'e9f3036b221e7c21b66bbcf1c5412b4383c15baa';
+
+/// Faturas de um cartão, calculadas a partir das compras.
 
 final class WatchInvoicesFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<List<Invoice>>, String> {
+    with $FunctionalFamilyOverride<AsyncValue<List<Invoice>>, String> {
   WatchInvoicesFamily._()
       : super(
           retry: null,
@@ -198,6 +385,8 @@ final class WatchInvoicesFamily extends $Family
           $allTransitiveDependencies: null,
           isAutoDispose: true,
         );
+
+  /// Faturas de um cartão, calculadas a partir das compras.
 
   WatchInvoicesProvider call(
     String cardId,
@@ -208,22 +397,142 @@ final class WatchInvoicesFamily extends $Family
   String toString() => r'watchInvoicesProvider';
 }
 
+/// Compras que entram na fatura [yearMonth] ('YYYY-MM') do cartão.
+
+@ProviderFor(invoiceTransactions)
+final invoiceTransactionsProvider = InvoiceTransactionsFamily._();
+
+/// Compras que entram na fatura [yearMonth] ('YYYY-MM') do cartão.
+
+final class InvoiceTransactionsProvider extends $FunctionalProvider<
+        AsyncValue<List<Transaction>>,
+        AsyncValue<List<Transaction>>,
+        AsyncValue<List<Transaction>>>
+    with $Provider<AsyncValue<List<Transaction>>> {
+  /// Compras que entram na fatura [yearMonth] ('YYYY-MM') do cartão.
+  InvoiceTransactionsProvider._(
+      {required InvoiceTransactionsFamily super.from,
+      required (
+        String,
+        String,
+      )
+          super.argument})
+      : super(
+          retry: null,
+          name: r'invoiceTransactionsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$invoiceTransactionsHash();
+
+  @override
+  String toString() {
+    return r'invoiceTransactionsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<Transaction>>> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<Transaction>> create(Ref ref) {
+    final argument = this.argument as (
+      String,
+      String,
+    );
+    return invoiceTransactions(
+      ref,
+      argument.$1,
+      argument.$2,
+    );
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<Transaction>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride:
+          $SyncValueProvider<AsyncValue<List<Transaction>>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is InvoiceTransactionsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$invoiceTransactionsHash() =>
+    r'f4d4bb2a8bde8f7f94a760cd5f7a40830b82a49e';
+
+/// Compras que entram na fatura [yearMonth] ('YYYY-MM') do cartão.
+
+final class InvoiceTransactionsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+            AsyncValue<List<Transaction>>,
+            (
+              String,
+              String,
+            )> {
+  InvoiceTransactionsFamily._()
+      : super(
+          retry: null,
+          name: r'invoiceTransactionsProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Compras que entram na fatura [yearMonth] ('YYYY-MM') do cartão.
+
+  InvoiceTransactionsProvider call(
+    String cardId,
+    String yearMonth,
+  ) =>
+      InvoiceTransactionsProvider._(argument: (
+        cardId,
+        yearMonth,
+      ), from: this);
+
+  @override
+  String toString() => r'invoiceTransactionsProvider';
+}
+
 /// Notifier para operações de criação, edição e exclusão de cartões.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(CreditCardNotifier)
 final creditCardProvider = CreditCardNotifierProvider._();
 
 /// Notifier para operações de criação, edição e exclusão de cartões.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class CreditCardNotifierProvider
     extends $NotifierProvider<CreditCardNotifier, AsyncValue<void>> {
   /// Notifier para operações de criação, edição e exclusão de cartões.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   CreditCardNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'creditCardProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -245,9 +554,11 @@ final class CreditCardNotifierProvider
 }
 
 String _$creditCardNotifierHash() =>
-    r'2e0206a467da4d0a08a875582e648007694d4028';
+    r'4b4db52d7484234f066970b72be31ac70ff56fd5';
 
 /// Notifier para operações de criação, edição e exclusão de cartões.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$CreditCardNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -266,29 +577,35 @@ abstract class _$CreditCardNotifier extends $Notifier<AsyncValue<void>> {
 
 /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
 ///
-/// Para cada parcela, cria uma transação com [accountId] vazio e atualiza o
-/// total da fatura do mês correspondente de forma atômica.
+/// Cada parcela vira uma transação com [accountId] vazio; as faturas são
+/// calculadas a partir delas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(PurchaseNotifier)
 final purchaseProvider = PurchaseNotifierProvider._();
 
 /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
 ///
-/// Para cada parcela, cria uma transação com [accountId] vazio e atualiza o
-/// total da fatura do mês correspondente de forma atômica.
+/// Cada parcela vira uma transação com [accountId] vazio; as faturas são
+/// calculadas a partir delas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class PurchaseNotifierProvider
     extends $NotifierProvider<PurchaseNotifier, AsyncValue<void>> {
   /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
   ///
-  /// Para cada parcela, cria uma transação com [accountId] vazio e atualiza o
-  /// total da fatura do mês correspondente de forma atômica.
+  /// Cada parcela vira uma transação com [accountId] vazio; as faturas são
+  /// calculadas a partir delas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   PurchaseNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'purchaseProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -309,12 +626,14 @@ final class PurchaseNotifierProvider
   }
 }
 
-String _$purchaseNotifierHash() => r'7b2f395a2462689fc6f840e0374ca522bd4f3bc2';
+String _$purchaseNotifierHash() => r'57d96434a16e6badce10b61f501785425bbf6434';
 
 /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
 ///
-/// Para cada parcela, cria uma transação com [accountId] vazio e atualiza o
-/// total da fatura do mês correspondente de forma atômica.
+/// Cada parcela vira uma transação com [accountId] vazio; as faturas são
+/// calculadas a partir delas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$PurchaseNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -332,30 +651,27 @@ abstract class _$PurchaseNotifier extends $Notifier<AsyncValue<void>> {
 }
 
 /// Notifier para pagamento de fatura de cartão de crédito.
-///
-/// 1. Cria uma transação de despesa na conta de pagamento.
-/// 2. Marca a fatura como paga com o ID da transação criada.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(PayInvoiceNotifier)
 final payInvoiceProvider = PayInvoiceNotifierProvider._();
 
 /// Notifier para pagamento de fatura de cartão de crédito.
-///
-/// 1. Cria uma transação de despesa na conta de pagamento.
-/// 2. Marca a fatura como paga com o ID da transação criada.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class PayInvoiceNotifierProvider
     extends $NotifierProvider<PayInvoiceNotifier, AsyncValue<void>> {
   /// Notifier para pagamento de fatura de cartão de crédito.
-  ///
-  /// 1. Cria uma transação de despesa na conta de pagamento.
-  /// 2. Marca a fatura como paga com o ID da transação criada.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   PayInvoiceNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'payInvoiceProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -377,12 +693,11 @@ final class PayInvoiceNotifierProvider
 }
 
 String _$payInvoiceNotifierHash() =>
-    r'6e39386a78d4eb962839e8e8dc9c6b5729454dba';
+    r'57e3920f2cce8e701f923d57154ec60a04f2c60a';
 
 /// Notifier para pagamento de fatura de cartão de crédito.
-///
-/// 1. Cria uma transação de despesa na conta de pagamento.
-/// 2. Marca a fatura como paga com o ID da transação criada.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$PayInvoiceNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

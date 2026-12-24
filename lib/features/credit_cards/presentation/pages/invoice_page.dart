@@ -7,8 +7,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
-import '../../../../shared/providers/firebase_providers.dart';
-import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../transactions/presentation/widgets/account_picker_sheet.dart';
 import '../../../transactions/presentation/widgets/transaction_list_tile.dart';
 import '../../domain/entities/credit_card.dart';
@@ -39,7 +37,7 @@ class InvoicePage extends ConsumerWidget {
             .firstOrNull ??
         invoice;
 
-    final txAsync = ref.watch(watchCreditCardTransactionsProvider(
+    final txAsync = ref.watch(invoiceTransactionsProvider(
       cardId,
       yearMonth,
     ));
@@ -108,10 +106,11 @@ class InvoicePage extends ConsumerWidget {
 
       // ── Botão pagar fatura ────────────────────────────────────────────────
       bottomNavigationBar:
-          currentInvoice != null && currentInvoice.status != InvoiceStatus.paid
+          currentInvoice != null &&
+                  currentInvoice.status != InvoiceStatus.paid &&
+                  currentInvoice.totalAmount > 0
               ? _PayInvoiceBar(
                   invoice: currentInvoice,
-                  cardId: cardId,
                 )
               : null,
     );
@@ -247,10 +246,9 @@ class _InfoChip extends StatelessWidget {
 // ── Barra de pagamento ────────────────────────────────────────────────────────
 
 class _PayInvoiceBar extends ConsumerWidget {
-  const _PayInvoiceBar({required this.invoice, required this.cardId});
+  const _PayInvoiceBar({required this.invoice});
 
   final Invoice invoice;
-  final String cardId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -299,14 +297,11 @@ class _PayInvoiceBar extends ConsumerWidget {
     );
     if (account == null || !context.mounted) return;
 
-    final userId = ref.read(currentUserIdProvider);
     final success = await ref
         .read(payInvoiceProvider.notifier)
         .payInvoice(
-          cardId: cardId,
           invoice: invoice,
           paymentAccountId: account.id,
-          userId: userId,
         );
 
     if (!context.mounted) return;

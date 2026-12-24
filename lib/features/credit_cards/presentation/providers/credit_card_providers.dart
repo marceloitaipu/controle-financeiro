@@ -4,11 +4,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../shared/providers/firebase_providers.dart';
 import '../../../transactions/domain/entities/transaction.dart';
+import '../../../transactions/domain/repositories/transaction_repository.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../data/datasources/credit_card_remote_datasource.dart';
 import '../../data/repositories/credit_card_repository_impl.dart';
 import '../../domain/entities/credit_card.dart';
 import '../../domain/entities/invoice.dart';
+import '../../domain/invoice_calculator.dart';
 import '../../domain/repositories/credit_card_repository.dart';
 
 part 'credit_card_providers.g.dart';
@@ -37,15 +39,70 @@ Stream<List<CreditCard>> watchCreditCards(Ref ref) {
   return ref.watch(creditCardRepositoryProvider).watchCreditCards();
 }
 
+/// Todas as compras de um cartão, em tempo real.
 @riverpod
-Stream<List<Invoice>> watchInvoices(Ref ref, String cardId) {
+Stream<List<Transaction>> cardTransactions(Ref ref, String cardId) {
+  return ref.watch(transactionRepositoryProvider).watchTransactions(
+        filter: TransactionFilter(creditCardId: cardId, limit: null),
+      );
+}
+
+/// Faturas gravadas (as pagas) de um cartão.
+@riverpod
+Stream<List<Invoice>> savedInvoices(Ref ref, String cardId) {
   return ref.watch(creditCardRepositoryProvider).watchInvoices(cardId);
+}
+
+/// Faturas de um cartão, calculadas a partir das compras.
+@riverpod
+AsyncValue<List<Invoice>> watchInvoices(Ref ref, String cardId) {
+  final cards = ref.watch(watchCreditCardsProvider);
+  final txs = ref.watch(cardTransactionsProvider(cardId));
+  final saved = ref.watch(savedInvoicesProvider(cardId));
+  for (final v in [cards, txs, saved]) {
+    if (v.hasError) return AsyncError(v.error!, v.stackTrace!);
+  }
+  if (!cards.hasValue || !txs.hasValue || !saved.hasValue) {
+    return const AsyncLoading();
+  }
+  final card = cards.requireValue.where((c) => c.id == cardId).firstOrNull;
+  if (card == null) return const AsyncData([]);
+  return AsyncData(buildInvoices(
+    card: card,
+    transactions: txs.requireValue,
+    saved: saved.requireValue,
+    now: DateTime.now(),
+  ));
+}
+
+/// Compras que entram na fatura [yearMonth] ('YYYY-MM') do cartão.
+@riverpod
+AsyncValue<List<Transaction>> invoiceTransactions(
+  Ref ref,
+  String cardId,
+  String yearMonth,
+) {
+  final closingDay = ref
+      .watch(watchCreditCardsProvider)
+      .value
+      ?.where((c) => c.id == cardId)
+      .firstOrNull
+      ?.closingDay;
+  final saved = ref.watch(savedInvoicesProvider(cardId)).value;
+  if (closingDay == null || saved == null) return const AsyncLoading();
+  return ref.watch(cardTransactionsProvider(cardId)).whenData((list) => list
+      .where((t) =>
+          isCardPurchase(t, cardId) &&
+          invoiceMonthOf(t.date, closingDay, saved) == yearMonth)
+      .toList());
 }
 
 // ── CRUD cartões ──────────────────────────────────────────────────────────────
 
 /// Notifier para operações de criação, edição e exclusão de cartões.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class CreditCardNotifier extends _$CreditCardNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);
@@ -99,27 +156,15 @@ class CreditCardNotifier extends _$CreditCardNotifier {
   }
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-/// Calcula o yearMonth ('YYYY-MM') da fatura para uma compra.
-///
-/// Se a data da compra é anterior ao dia de fechamento, a compra vai para a
-/// fatura do mês corrente; caso contrário, para a fatura do próximo mês.
-String computeInvoiceYearMonth(DateTime date, int closingDay) {
-  if (date.day < closingDay) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}';
-  }
-  final next = DateTime(date.year, date.month + 1);
-  return '${next.year}-${next.month.toString().padLeft(2, '0')}';
-}
-
 // ── Compra no cartão ──────────────────────────────────────────────────────────
 
 /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
 ///
-/// Para cada parcela, cria uma transação com [accountId] vazio e atualiza o
-/// total da fatura do mês correspondente de forma atômica.
-@riverpod
+/// Cada parcela vira uma transação com [accountId] vazio; as faturas são
+/// calculadas a partir delas.
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class PurchaseNotifier extends _$PurchaseNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);
@@ -137,16 +182,15 @@ class PurchaseNotifier extends _$PurchaseNotifier {
     state = const AsyncLoading();
     try {
       final txRepo = ref.read(transactionRepositoryProvider);
-      final cardRepo = ref.read(creditCardRepositoryProvider);
 
       final n = totalInstallments.clamp(1, 60);
-      final baseAmount = (totalAmountCents / n).round();
+      final baseAmount = totalAmountCents ~/ n;
       final now = DateTime.now();
 
       // ── 1. Constrói todas as transações de parcela em memória ──────────
       final transactions = <Transaction>[];
       for (var i = 0; i < n; i++) {
-        final purchaseDate = DateTime(date.year, date.month + i, date.day);
+        final purchaseDate = addMonths(date, i);
         // Última parcela absorve o resto do arredondamento
         final installmentAmount =
             (i == n - 1) ? totalAmountCents - baseAmount * (n - 1) : baseAmount;
@@ -181,23 +225,6 @@ class PurchaseNotifier extends _$PurchaseNotifier {
         return false;
       }
 
-      // ── 3. Atualiza totais das faturas (operações separadas por fatura) ─
-      // Falhas aqui não causam perda de transações — apenas inconsistência
-      // no total da fatura, que pode ser corrigida numa futura sincronização.
-      final savedTransactions = batchResult.getOrElse(() => []);
-      for (var i = 0; i < n; i++) {
-        final purchaseDate = DateTime(date.year, date.month + i, date.day);
-        final yearMonth =
-            computeInvoiceYearMonth(purchaseDate, card.closingDay);
-        await cardRepo.getOrCreateInvoice(
-            cardId: card.id, yearMonth: yearMonth);
-        await cardRepo.addToInvoiceTotal(
-          cardId: card.id,
-          yearMonth: yearMonth,
-          amount: savedTransactions[i].amount,
-        );
-      }
-
       state = const AsyncData(null);
       return true;
     } catch (e, st) {
@@ -210,72 +237,34 @@ class PurchaseNotifier extends _$PurchaseNotifier {
 // ── Pagamento de fatura ───────────────────────────────────────────────────────
 
 /// Notifier para pagamento de fatura de cartão de crédito.
-///
-/// 1. Cria uma transação de despesa na conta de pagamento.
-/// 2. Marca a fatura como paga com o ID da transação criada.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class PayInvoiceNotifier extends _$PayInvoiceNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);
 
   Future<bool> payInvoice({
-    required String cardId,
     required Invoice invoice,
     required String paymentAccountId,
-    required String userId,
   }) async {
     state = const AsyncLoading();
-    try {
-      final txRepo = ref.read(transactionRepositoryProvider);
-      final cardRepo = ref.read(creditCardRepositoryProvider);
-
-      // Cria transação de débito na conta de pagamento
-      final tx = Transaction(
-        id: '',
-        userId: userId,
-        type: TransactionType.expense,
-        amount: invoice.totalAmount,
-        description:
-            'Pagamento fatura ${_formatYearMonth(invoice.yearMonth)}',
-        date: DateTime.now(),
-        accountId: paymentAccountId,
-        status: TransactionStatus.completed,
-        recurrence: RecurrenceType.none,
-        notes: 'Pagamento cartão de crédito',
-        createdAt: DateTime.now(),
-      );
-
-      final txResult = await txRepo.createTransaction(tx);
-      if (txResult.isLeft()) {
-        final msg = txResult.fold(
-            (l) => l.message, (_) => 'Erro ao criar transação de pagamento.');
-        state = AsyncError(msg, StackTrace.current);
+    final result = await ref.read(creditCardRepositoryProvider).payInvoice(
+          invoice: invoice,
+          paymentAccountId: paymentAccountId,
+          description:
+              'Pagamento fatura ${_formatYearMonth(invoice.yearMonth)}',
+        );
+    return result.fold(
+      (f) {
+        state = AsyncError(f.message, StackTrace.current);
         return false;
-      }
-
-      final createdTx = txResult.getOrElse(() => tx);
-
-      // Marca fatura como paga com o ID real da transação
-      final payResult = await cardRepo.payInvoice(
-        cardId: cardId,
-        yearMonth: invoice.yearMonth,
-        paymentTransactionId: createdTx.id,
-      );
-
-      return payResult.fold<bool>(
-        (f) {
-          state = AsyncError(f.message, StackTrace.current);
-          return false;
-        },
-        (_) {
-          state = const AsyncData(null);
-          return true;
-        },
-      );
-    } catch (e, st) {
-      state = AsyncError(e, st);
-      return false;
-    }
+      },
+      (_) {
+        state = const AsyncData(null);
+        return true;
+      },
+    );
   }
 
   String _formatYearMonth(String yearMonth) {

@@ -13,6 +13,7 @@ import '../../../accounts/presentation/providers/account_providers.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../credit_cards/domain/entities/credit_card.dart';
+import '../../../credit_cards/domain/invoice_payment.dart';
 import '../../../credit_cards/presentation/providers/credit_card_providers.dart';
 import '../../../credit_cards/presentation/widgets/credit_card_picker_sheet.dart';
 import '../../domain/entities/transaction.dart';
@@ -29,6 +30,7 @@ class TransactionFormPage extends ConsumerStatefulWidget {
     super.key,
     this.transactionType,
     this.transaction,
+    this.accountId,
   });
 
   /// 'income', 'expense' ou 'transfer' — usado ao criar nova transação.
@@ -36,6 +38,9 @@ class TransactionFormPage extends ConsumerStatefulWidget {
 
   /// Transação existente a ser editada. null = modo criação.
   final Transaction? transaction;
+
+  /// Conta já escolhida ao criar (ex.: vindo do detalhe da conta).
+  final String? accountId;
 
   @override
   ConsumerState<TransactionFormPage> createState() =>
@@ -99,6 +104,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       _date = DateTime.now();
       _status = TransactionStatus.completed;
       _recurrence = RecurrenceType.none;
+      _selectedAccountId = widget.accountId;
     }
   }
 
@@ -235,7 +241,11 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                   ? 'Conta origem'
                   : 'Conta',
               excludeId: null,
-              onChanged: (id) => setState(() => _selectedAccountId = id),
+              onChanged: (id) => setState(() {
+                _selectedAccountId = id;
+                // Origem e destino não podem ser a mesma conta.
+                if (_selectedDestAccountId == id) _selectedDestAccountId = null;
+              }),
             ),
             const SizedBox(height: AppSpacing.xl2),
             ],
@@ -355,7 +365,11 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       }
     }
 
+    // Pagamento de fatura é uma transferência sem conta de destino.
+    final isInvoicePayment =
+        _isEditMode && InvoicePayment.parse(widget.transaction!.id) != null;
     if (_type == TransactionType.transfer &&
+        !isInvoicePayment &&
         _selectedDestAccountId == null) {
       _showSnack('Selecione a conta destino.');
       return;
@@ -420,6 +434,11 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
           : null,
       status: _status,
       recurrence: _recurrence,
+      // Mantém os dados de parcela e de repetição ao editar.
+      recurrenceGroupId: tx?.recurrenceGroupId,
+      isInstallment: tx?.isInstallment ?? false,
+      installmentNumber: tx?.installmentNumber,
+      totalInstallments: tx?.totalInstallments,
       // Anexos saíram do app; os links antigos ficam guardados.
       attachmentUrls: tx?.attachmentUrls ?? const [],
       // Mantém o vínculo com a conta fixa ao editar.

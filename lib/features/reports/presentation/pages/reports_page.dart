@@ -108,7 +108,7 @@ class _PeriodSelector extends ConsumerWidget {
     if (range != null) {
       ref.read(reportFilterProvider.notifier).setCustomRange(
             range.start,
-            DateTimeRange(start: range.start, end: range.end).end,
+            range.end,
           );
     }
   }
@@ -127,6 +127,7 @@ class _SummarySection extends ConsumerWidget {
       title: 'Resumo do período',
       icon: Icons.summarize_outlined,
       child: summaryAsync.when(
+        skipLoadingOnReload: true,
         loading: () => _shimmerSummary(),
         error: (e, _) => _ErrorText(message: e.toString()),
         data: (s) => _SummaryContent(summary: s),
@@ -238,6 +239,7 @@ class _EvolutionSection extends ConsumerWidget {
       title: 'Evolução mensal',
       icon: Icons.bar_chart_rounded,
       child: evolutionAsync.when(
+        skipLoadingOnReload: true,
         loading: () => const _ShimmerBox(height: 200, width: double.infinity),
         error: (e, _) => _ErrorText(message: e.toString()),
         data: (evolution) => ReportBarChart(data: evolution),
@@ -259,6 +261,7 @@ class _CategorySection extends ConsumerWidget {
       title: 'Despesas por categoria',
       icon: Icons.donut_large_rounded,
       child: byCategoryAsync.when(
+        skipLoadingOnReload: true,
         loading: () => const _ShimmerBox(height: 200, width: double.infinity),
         error: (e, _) => _ErrorText(message: e.toString()),
         data: (cats) => Column(
@@ -291,6 +294,7 @@ class _BalanceSection extends ConsumerWidget {
       title: 'Saldo acumulado',
       icon: Icons.show_chart_rounded,
       child: evolutionAsync.when(
+        skipLoadingOnReload: true,
         loading: () => const _ShimmerBox(height: 200, width: double.infinity),
         error: (e, _) => _ErrorText(message: e.toString()),
         data: (evolution) => ReportLineChart(data: evolution),

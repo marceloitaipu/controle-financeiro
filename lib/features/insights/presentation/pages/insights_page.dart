@@ -27,6 +27,7 @@ class InsightsPage extends ConsumerWidget {
         centerTitle: false,
       ),
       body: insightsAsync.when(
+        skipLoadingOnReload: true,
         loading: () => _ShimmerLoading(),
         error: (_, __) => AppErrorWidget(
           message: 'Não foi possível carregar os insights.',
@@ -90,6 +91,7 @@ class _MonthSummaryCard extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return summaryAsync.when(
+      skipLoadingOnReload: true,
       loading: () => _shimmerCard(),
       error: (_, __) => const SizedBox.shrink(),
       data: (summaries) {

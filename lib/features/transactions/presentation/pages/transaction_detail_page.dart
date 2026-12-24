@@ -12,6 +12,7 @@ import '../../../../core/utils/date_formatter.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
+import '../../../credit_cards/presentation/providers/credit_card_providers.dart';
 import '../../domain/entities/transaction.dart';
 import '../providers/transaction_providers.dart';
 
@@ -31,12 +32,12 @@ class TransactionDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Usa a transação passada diretamente, ou busca pelo ID
-    if (transaction != null) {
-      return _DetailContent(transaction: transaction!);
-    }
-
     final txAsync = ref.watch(transactionByIdProvider(transactionId));
+    // A transação da stream vem primeiro: a passada na navegação envelhece
+    // depois de uma edição. Ela só cobre o carregamento.
+    final current = txAsync.value ?? transaction;
+    if (current != null) return _DetailContent(transaction: current);
+
     return txAsync.when(
       loading: () => Scaffold(
         appBar: AppBar(title: const Text('Detalhe')),
@@ -181,12 +182,15 @@ class _DetailContent extends ConsumerWidget {
             value: statusLabel,
             valueColor: statusColor,
           ),
-          _AccountTile(
-            accountId: tx.accountId,
-            label: tx.type == TransactionType.transfer
-                ? 'Conta origem'
-                : 'Conta',
-          ),
+          if (tx.creditCardId != null)
+            _CardTile(cardId: tx.creditCardId!)
+          else
+            _AccountTile(
+              accountId: tx.accountId,
+              label: tx.type == TransactionType.transfer
+                  ? 'Conta origem'
+                  : 'Conta',
+            ),
           if (tx.destinationAccountId != null)
             _AccountTile(
               accountId: tx.destinationAccountId!,
@@ -207,8 +211,6 @@ class _DetailContent extends ConsumerWidget {
           ),
 
           const SizedBox(height: AppSpacing.xl3),
-
-          // ── Comprovantes ──────────────────────────────────────────────────
 
           // ── Botão Editar ──────────────────────────────────────────────────
           FilledButton.icon(
@@ -334,6 +336,25 @@ class _AccountTile extends ConsumerWidget {
       icon: Icons.account_balance_wallet_outlined,
       label: label,
       value: account?.name ?? '—',
+    );
+  }
+}
+
+class _CardTile extends ConsumerWidget {
+  const _CardTile({required this.cardId});
+  final String cardId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final card = ref
+        .watch(watchCreditCardsProvider)
+        .value
+        ?.where((c) => c.id == cardId)
+        .firstOrNull;
+    return _InfoTile(
+      icon: Icons.credit_card_outlined,
+      label: 'Cartão',
+      value: card?.name ?? '—',
     );
   }
 }

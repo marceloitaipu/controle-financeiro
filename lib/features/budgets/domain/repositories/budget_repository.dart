@@ -11,11 +11,4 @@ abstract interface class BudgetRepository {
   Future<Either<Failure, Budget>> createBudget(Budget budget);
   Future<Either<Failure, Budget>> updateBudget(Budget budget);
   Future<Either<Failure, void>> deleteBudget(String id);
-
-  /// Retorna o total gasto para uma categoria no período do orçamento.
-  Future<Either<Failure, int>> getSpentAmount({
-    required String categoryId,
-    required DateTime startDate,
-    required DateTime endDate,
-  });
 }

@@ -240,6 +240,8 @@ String _$currentUserHash() => r'2556b1de4e0d1d00b0cbeedfa3cde86d4e66a6ae';
 ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
 /// });
 /// ```
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(AuthNotifier)
 final authProvider = AuthNotifierProvider._();
@@ -253,6 +255,8 @@ final authProvider = AuthNotifierProvider._();
 ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
 /// });
 /// ```
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class AuthNotifierProvider
     extends $NotifierProvider<AuthNotifier, AsyncValue<void>> {
   /// Gerencia o estado das operações de autenticação (login, cadastro, logout...).
@@ -264,13 +268,15 @@ final class AuthNotifierProvider
   ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
   /// });
   /// ```
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   AuthNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'authProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -291,7 +297,7 @@ final class AuthNotifierProvider
   }
 }
 
-String _$authNotifierHash() => r'92e3571713d8282ab524ce0d52fedd2ee56631a1';
+String _$authNotifierHash() => r'0c97c05c9be907c2f1a2b2efa749f0801c7cadda';
 
 /// Gerencia o estado das operações de autenticação (login, cadastro, logout...).
 ///
@@ -302,6 +308,8 @@ String _$authNotifierHash() => r'92e3571713d8282ab524ce0d52fedd2ee56631a1';
 ///   next.whenOrNull(error: (e, _) => AppSnackBar.error(context, ...));
 /// });
 /// ```
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$AuthNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

@@ -1,11 +1,9 @@
 // lib/features/budgets/data/repositories/budget_repository_impl.dart
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failure.dart';
-import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/firestore_helper.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/repositories/budget_repository.dart';
@@ -15,11 +13,10 @@ import '../models/budget_model.dart';
 final class BudgetRepositoryImpl
     with FirestoreExceptionMapper
     implements BudgetRepository {
-  BudgetRepositoryImpl(this._ds, this._userId, this._firestore);
+  BudgetRepositoryImpl(this._ds, this._userId);
 
   final BudgetRemoteDataSource _ds;
   final String _userId;
-  final FirebaseFirestore _firestore;
 
   @override
   Stream<List<Budget>> watchBudgets({bool onlyActive = true}) {
@@ -74,35 +71,6 @@ final class BudgetRepositoryImpl
       return Left(mapException(e));
     } catch (e, st) {
       return Left(mapUnexpected(e, st, 'BudgetRepo.delete'));
-    }
-  }
-
-  @override
-  Future<Either<Failure, int>> getSpentAmount({
-    required String categoryId,
-    required DateTime startDate,
-    required DateTime endDate,
-  }) async {
-    try {
-      final snap = await _firestore
-          .collection('users')
-          .doc(_userId)
-          .collection('transactions')
-          .where('categoryId', isEqualTo: categoryId)
-          .where('type', isEqualTo: 'expense')
-          .where('date',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where('date', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
-          .get();
-
-      final total = snap.docs
-          .where((d) => d.data()['status'] != 'cancelled')
-          .map((d) => d.data()['amount'] as int? ?? 0)
-          .fold(0, (s, a) => s + a);
-      return Right(total);
-    } catch (e, st) {
-      AppLogger.error('BudgetRepo.getSpentAmount', e, st);
-      return Left(mapUnexpected(e, st, 'BudgetRepo.getSpentAmount'));
     }
   }
 }

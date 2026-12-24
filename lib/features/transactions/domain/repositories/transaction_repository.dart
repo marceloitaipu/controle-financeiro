@@ -21,6 +21,7 @@ final class TransactionFilter {
   final DateTime? startDate;
   final DateTime? endDate;
   final TransactionType? type;
+  /// Conta de origem ou de destino.
   final String? accountId;
   final String? categoryId;
   final TransactionStatus? status;
@@ -28,15 +29,16 @@ final class TransactionFilter {
   /// Filtra transações de um cartão de crédito específico.
   final String? creditCardId;
 
-  final int limit;
+  /// Máximo de transações; null traz todas.
+  final int? limit;
 }
 
 abstract interface class TransactionRepository {
   /// Stream de transações com filtros opcionais, ordenadas por data desc.
   Stream<List<Transaction>> watchTransactions({TransactionFilter? filter});
 
-  /// Retorna uma transação pelo ID.
-  Future<Either<Failure, Transaction>> getTransactionById(String id);
+  /// Transação [id] em tempo real; emite null quando ela não existe.
+  Stream<Transaction?> watchTransaction(String id);
 
   /// Cria uma transação e atualiza o saldo da conta de forma atômica.
   Future<Either<Failure, Transaction>> createTransaction(
@@ -56,22 +58,4 @@ abstract interface class TransactionRepository {
 
   /// Remove uma transação e reverte o efeito no saldo da conta.
   Future<Either<Failure, void>> deleteTransaction(Transaction transaction);
-
-  /// Retorna o total de receitas em um período.
-  Future<Either<Failure, int>> getTotalIncome({
-    required DateTime startDate,
-    required DateTime endDate,
-  });
-
-  /// Retorna o total de despesas em um período.
-  Future<Either<Failure, int>> getTotalExpense({
-    required DateTime startDate,
-    required DateTime endDate,
-  });
-
-  /// Retorna o saldo do período (receitas - despesas).
-  Future<Either<Failure, int>> getPeriodBalance({
-    required DateTime startDate,
-    required DateTime endDate,
-  });
 }

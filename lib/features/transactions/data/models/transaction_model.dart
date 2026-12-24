@@ -125,6 +125,18 @@ final class TransactionModel {
         fixedBillId: e.fixedBillId,
       );
 
+  /// Campos que [toFirestore] omite quando estão vazios.
+  static const optionalFields = [
+    'destinationAccountId',
+    'categoryId',
+    'creditCardId',
+    'recurrenceGroupId',
+    'installmentNumber',
+    'totalInstallments',
+    'notes',
+    'fixedBillId',
+  ];
+
   Map<String, dynamic> toFirestore({bool isCreate = false}) => {
         'userId': userId,
         'type': type.name,

@@ -9,6 +9,8 @@ import '../../domain/entities/budget.dart';
 import '../../domain/repositories/budget_repository.dart';
 import '../../../../core/utils/financial_period.dart';
 import '../../../../shared/providers/month_start_day_provider.dart';
+import '../../../transactions/domain/entities/transaction.dart';
+import '../../../transactions/presentation/providers/transaction_providers.dart';
 
 part 'budget_providers.g.dart';
 
@@ -26,7 +28,6 @@ BudgetRepository budgetRepository(Ref ref) {
   return BudgetRepositoryImpl(
     ref.watch(budgetRemoteDataSourceProvider),
     ref.watch(currentUserIdProvider),
-    ref.watch(firebaseFirestoreProvider),
   );
 }
 
@@ -103,33 +104,41 @@ final class BudgetProgress {
   };
 }
 
-/// Lista de [BudgetProgress] calculada para o mês informado.
-///
-/// Busca o valor gasto de cada orçamento ativo via [BudgetRepository.getSpentAmount].
+/// Total gasto na categoria, em centavos, sem contar os cancelados.
+int budgetSpent(Budget budget, Iterable<Transaction> transactions) =>
+    transactions
+        .where((t) =>
+            t.categoryId == budget.categoryId &&
+            t.type == TransactionType.expense &&
+            t.status != TransactionStatus.cancelled)
+        .fold(0, (total, t) => total + t.amount);
+
+/// Lista de [BudgetProgress] calculada para o mês informado, atualizada a
+/// cada lançamento.
 @riverpod
 Future<List<BudgetProgress>> budgetProgressList(
   Ref ref,
   DateTime month,
 ) async {
+  final startDay = ref.watch(monthStartDayProvider);
   // Aguarda a lista de orçamentos ativos.
   final budgets = await ref.watch(watchBudgetsProvider.future);
-  final repo = ref.watch(budgetRepositoryProvider);
 
+  // No período atual, a semana do orçamento semanal é a de hoje.
+  final isCurrent = month == FinancialPeriod.current(startDay);
   final results = <BudgetProgress>[];
 
   for (final budget in budgets) {
-    final (start, end) = budgetDateRange(
-      budget,
-      month,
-      startDay: ref.watch(monthStartDayProvider),
-    );
-    final spentResult = await repo.getSpentAmount(
-      categoryId: budget.categoryId,
-      startDate: start,
-      endDate: end,
-    );
-    final spent = spentResult.getOrElse(() => 0);
-    results.add(BudgetProgress(budget: budget, spentAmount: spent));
+    final reference = isCurrent && budget.period == BudgetPeriod.weekly
+        ? DateTime.now()
+        : month;
+    final (start, end) = budgetDateRange(budget, reference, startDay: startDay);
+    final transactions =
+        await ref.watch(transactionsBetweenProvider(start, end).future);
+    results.add(BudgetProgress(
+      budget: budget,
+      spentAmount: budgetSpent(budget, transactions),
+    ));
   }
 
   // Ordena: estourados primeiro, depois por percentual decrescente.
@@ -140,7 +149,9 @@ Future<List<BudgetProgress>> budgetProgressList(
 // ── CRUD ───────────────────────────────────────────────────────────────────
 
 /// Notifier responsável por criar, editar e remover orçamentos.
-@riverpod
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
+@Riverpod(keepAlive: true)
 class BudgetNotifier extends _$BudgetNotifier {
   @override
   AsyncValue<void> build() => const AsyncData(null);

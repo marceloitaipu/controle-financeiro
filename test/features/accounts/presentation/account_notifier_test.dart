@@ -189,30 +189,21 @@ void main() {
 
   // ── accountById ───────────────────────────────────────────────────────────
   group('accountByIdProvider', () {
-    test('retorna Account quando repositório tem sucesso', () async {
+    test('acompanha a conta da lista e dá null quando ela não existe',
+        () async {
       final container = makeContainer(mockRepo);
       addTearDown(container.dispose);
       final account = makeAccount();
+      when(() => mockRepo.watchAccounts())
+          .thenAnswer((_) => Stream.value([account]));
 
-      when(() => mockRepo.getAccountById('acc-1'))
-          .thenAnswer((_) async => Right(account));
+      container.listen(accountByIdProvider(account.id), (_, __) {});
+      container.listen(accountByIdProvider('xxx'), (_, __) {});
+      await container.read(watchAccountsProvider.future);
 
-      final result = await container.read(accountByIdProvider('acc-1').future);
-
-      expect(result, account);
-    });
-
-    test('retorna null quando repositório retorna Failure', () async {
-      final container = makeContainer(mockRepo);
-      addTearDown(container.dispose);
-
-      when(() => mockRepo.getAccountById(any())).thenAnswer(
-        (_) async => const Left(NotFoundFailure('não existe')),
-      );
-
-      final result = await container.read(accountByIdProvider('xxx').future);
-
-      expect(result, isNull);
+      expect(container.read(accountByIdProvider(account.id)).value, account);
+      expect(container.read(accountByIdProvider('xxx')).hasValue, isTrue);
+      expect(container.read(accountByIdProvider('xxx')).value, isNull);
     });
   });
 }

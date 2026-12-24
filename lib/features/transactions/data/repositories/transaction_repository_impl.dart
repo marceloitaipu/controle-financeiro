@@ -26,16 +26,8 @@ final class TransactionRepositoryImpl
   }
 
   @override
-  Future<Either<Failure, Transaction>> getTransactionById(String id) async {
-    try {
-      return Right(
-          (await _ds.getTransactionById(_userId, id)).toEntity());
-    } on AppException catch (e) {
-      return Left(mapException(e));
-    } catch (e, st) {
-      return Left(mapUnexpected(e, st, 'TransactionRepo.getById'));
-    }
-  }
+  Stream<Transaction?> watchTransaction(String id) =>
+      _ds.watchTransaction(_userId, id).map((m) => m?.toEntity());
 
   @override
   Future<Either<Failure, Transaction>> createTransaction(
@@ -97,70 +89,6 @@ final class TransactionRepositoryImpl
       return Left(mapException(e));
     } catch (e, st) {
       return Left(mapUnexpected(e, st, 'TransactionRepo.delete'));
-    }
-  }
-
-  @override
-  Future<Either<Failure, int>> getTotalIncome({
-    required DateTime startDate,
-    required DateTime endDate,
-  }) async {
-    try {
-      return Right(await _ds.sumAmount(
-        _userId,
-        startDate: startDate,
-        endDate: endDate,
-        type: TransactionType.income,
-      ));
-    } on AppException catch (e) {
-      return Left(mapException(e));
-    } catch (e, st) {
-      return Left(mapUnexpected(e, st, 'TransactionRepo.getTotalIncome'));
-    }
-  }
-
-  @override
-  Future<Either<Failure, int>> getTotalExpense({
-    required DateTime startDate,
-    required DateTime endDate,
-  }) async {
-    try {
-      return Right(await _ds.sumAmount(
-        _userId,
-        startDate: startDate,
-        endDate: endDate,
-        type: TransactionType.expense,
-      ));
-    } on AppException catch (e) {
-      return Left(mapException(e));
-    } catch (e, st) {
-      return Left(mapUnexpected(e, st, 'TransactionRepo.getTotalExpense'));
-    }
-  }
-
-  @override
-  Future<Either<Failure, int>> getPeriodBalance({
-    required DateTime startDate,
-    required DateTime endDate,
-  }) async {
-    try {
-      final income = await _ds.sumAmount(
-        _userId,
-        startDate: startDate,
-        endDate: endDate,
-        type: TransactionType.income,
-      );
-      final expense = await _ds.sumAmount(
-        _userId,
-        startDate: startDate,
-        endDate: endDate,
-        type: TransactionType.expense,
-      );
-      return Right(income - expense);
-    } on AppException catch (e) {
-      return Left(mapException(e));
-    } catch (e, st) {
-      return Left(mapUnexpected(e, st, 'TransactionRepo.getPeriodBalance'));
     }
   }
 }

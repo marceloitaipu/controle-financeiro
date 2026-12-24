@@ -108,6 +108,17 @@ class _AccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cardColor = _color;
 
+    return GestureDetector(
+      onTap: () => context.pushNamed(
+        AppRoutes.accountDetailName,
+        pathParameters: {'accountId': account.id},
+        extra: account,
+      ),
+      child: _buildCard(cardColor),
+    );
+  }
+
+  Widget _buildCard(Color cardColor) {
     return Container(
       width: 160,
       padding: const EdgeInsets.all(AppSpacing.md),

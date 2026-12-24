@@ -41,7 +41,7 @@ final class ReportFilterProvider
   }
 }
 
-String _$reportFilterHash() => r'fad0d0fe2e5c4df5eddacf38a8d8a44ce68a270a';
+String _$reportFilterHash() => r'd047832199b06a0945ab64513788ba5d6ae87ab7';
 
 abstract class _$ReportFilter extends $Notifier<ReportFilterState> {
   ReportFilterState build();
@@ -58,12 +58,16 @@ abstract class _$ReportFilter extends $Notifier<ReportFilterState> {
   }
 }
 
-/// Transações no período com filtros aplicados.
+/// Transações concluídas do período, com os filtros aplicados.
+///
+/// Pendentes e canceladas ficam de fora, como no resumo da tela inicial.
 
 @ProviderFor(reportTransactions)
 final reportTransactionsProvider = ReportTransactionsProvider._();
 
-/// Transações no período com filtros aplicados.
+/// Transações concluídas do período, com os filtros aplicados.
+///
+/// Pendentes e canceladas ficam de fora, como no resumo da tela inicial.
 
 final class ReportTransactionsProvider extends $FunctionalProvider<
         AsyncValue<List<Transaction>>,
@@ -72,7 +76,9 @@ final class ReportTransactionsProvider extends $FunctionalProvider<
     with
         $FutureModifier<List<Transaction>>,
         $StreamProvider<List<Transaction>> {
-  /// Transações no período com filtros aplicados.
+  /// Transações concluídas do período, com os filtros aplicados.
+  ///
+  /// Pendentes e canceladas ficam de fora, como no resumo da tela inicial.
   ReportTransactionsProvider._()
       : super(
           from: null,
@@ -100,7 +106,7 @@ final class ReportTransactionsProvider extends $FunctionalProvider<
 }
 
 String _$reportTransactionsHash() =>
-    r'adabe7623c92c4a88cc47731f9f02be4ce18d1f2';
+    r'05729d2bcc7c207d2714f767d76181e0b70c88e8';
 
 /// Resumo consolidado do período.
 
@@ -225,4 +231,4 @@ final class ReportEvolutionProvider extends $FunctionalProvider<
   }
 }
 
-String _$reportEvolutionHash() => r'dbfd13cb5d1626ca749a2d2afdd320779fd684c3';
+String _$reportEvolutionHash() => r'fa99ea355d6c2663ac41089330a5fc416037f582';

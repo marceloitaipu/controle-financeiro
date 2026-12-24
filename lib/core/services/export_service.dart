@@ -1,10 +1,9 @@
 // lib/core/services/export_service.dart
 
-import 'dart:io';
+import 'dart:convert';
 
 import 'package:csv/csv.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -53,17 +52,18 @@ final class ExportService {
 
     final csv = const CsvEncoder(fieldDelimiter: ';').convert(rows);
 
-    final dir = await getTemporaryDirectory();
     final filename =
         'transacoes_${_filenameFmt.format(start)}_${_filenameFmt.format(end)}.csv';
-    final file = File('${dir.path}/$filename');
-    await file.writeAsString('\uFEFF$csv'); // BOM para Excel reconhecer UTF-8
+    // BOM para o Excel reconhecer UTF-8. Em memória, porque a versão web não
+    // tem sistema de arquivos.
+    final bytes = utf8.encode('\uFEFF$csv');
 
-    AppLogger.info('ExportService: CSV gerado em ${file.path}');
+    AppLogger.info('ExportService: CSV gerado ($filename)');
 
     await SharePlus.instance.share(
       ShareParams(
-        files: [XFile(file.path, mimeType: 'text/csv', name: filename)],
+        files: [XFile.fromData(bytes, mimeType: 'text/csv', name: filename)],
+        fileNameOverrides: [filename],
         subject: 'Transações exportadas — '
             '${_dateFmt.format(start)} a ${_dateFmt.format(end)}',
       ),
@@ -79,10 +79,14 @@ final class ExportService {
     required DateTime end,
   }) async {
     final totalIncome = transactions
-        .where((t) => t.type == TransactionType.income)
+        .where((t) =>
+            t.type == TransactionType.income &&
+            t.status == TransactionStatus.completed)
         .fold(0, (sum, t) => sum + t.amount);
     final totalExpense = transactions
-        .where((t) => t.type == TransactionType.expense)
+        .where((t) =>
+            t.type == TransactionType.expense &&
+            t.status == TransactionStatus.completed)
         .fold(0, (sum, t) => sum + t.amount);
     final balance = totalIncome - totalExpense;
 

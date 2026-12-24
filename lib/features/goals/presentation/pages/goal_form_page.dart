@@ -98,6 +98,10 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
         iconCodePoint: _selectedIcon.codePoint,
         iconFontFamily: _selectedIcon.fontFamily ?? 'MaterialIcons',
         linkedAccountId: _linkedAccountId,
+        // Baixar o alvo para menos do que já foi guardado conclui a meta.
+        status: widget.goal!.currentAmount >= amountCents
+            ? GoalStatus.completed
+            : GoalStatus.active,
         updatedAt: now,
       );
     } else {

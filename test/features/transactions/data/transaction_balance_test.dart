@@ -7,6 +7,7 @@
 import 'package:controle_financeiro/features/transactions/data/datasources/transaction_remote_datasource.dart';
 import 'package:controle_financeiro/features/transactions/data/models/transaction_model.dart';
 import 'package:controle_financeiro/features/transactions/domain/entities/transaction.dart';
+import 'package:controle_financeiro/features/transactions/domain/repositories/transaction_repository.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -164,5 +165,74 @@ void main() {
     final saved = await ds.createTransaction(tx(accountId: ''));
     expect(await balanceOf('a1'), 10000);
     expect((await stored(saved.id)).balanceApplied, isFalse);
+  });
+
+  test('editar duas vezes com a tela desatualizada não distorce o saldo',
+      () async {
+    final first = await ds.createTransaction(tx());
+    TransactionModel withAmount(int v) =>
+        TransactionModel.fromEntity(first.toEntity().copyWith(amount: v));
+    await ds.updateTransaction(withAmount(2000), first);
+    // A segunda edição ainda traz a transação de antes da primeira.
+    await ds.updateTransaction(withAmount(3000), first);
+    expect(await balanceOf('a1'), 7000);
+    await ds.deleteTransaction(first);
+    expect(await balanceOf('a1'), 10000);
+    // Apagar de novo não devolve o valor outra vez.
+    await ds.deleteTransaction(first);
+    expect(await balanceOf('a1'), 10000);
+  });
+
+  test('editar lançamento importado da planilha não mexe no saldo', () async {
+    final imported = TransactionModel.fromEntity(
+        tx(id: 'xlsx-1').toEntity().copyWith(balanceApplied: false));
+    await firestore
+        .doc('users/$_uid/transactions/xlsx-1')
+        .set(imported.toFirestore());
+    await ds.updateTransaction(
+      TransactionModel.fromEntity(imported.toEntity().copyWith(amount: 5)),
+      imported,
+    );
+    expect(await balanceOf('a1'), 10000);
+    expect((await stored('xlsx-1')).balanceApplied, isFalse);
+  });
+
+  test('apaga transação de conta já excluída', () async {
+    final saved = await ds.createTransaction(tx());
+    await firestore.doc('users/$_uid/accounts/a1').delete();
+    await ds.deleteTransaction(saved);
+    expect((await firestore.doc('users/$_uid/transactions/${saved.id}').get())
+        .exists, isFalse);
+  });
+
+  test('esvaziar as notas ao editar apaga o campo', () async {
+    final saved = await ds.createTransaction(TransactionModel.fromEntity(
+        tx().toEntity().copyWith(notes: 'x', categoryId: 'c')));
+    await ds.updateTransaction(
+      TransactionModel.fromEntity(tx(id: saved.id).toEntity()),
+      saved,
+    );
+    final now = await stored(saved.id);
+    expect(now.notes, isNull);
+    expect(now.categoryId, isNull);
+  });
+
+  test('filtro por conta traz também as transferências recebidas', () async {
+    await ds.createTransaction(tx());
+    await ds.createTransaction(tx(
+      type: TransactionType.transfer,
+      destinationAccountId: 'a2',
+    ));
+    final list = await ds
+        .watchTransactions(
+          _uid,
+          filter: TransactionFilter(
+            accountId: 'a2',
+            startDate: DateTime(2027, 1, 1),
+            endDate: DateTime(2027, 1, 31),
+          ),
+        )
+        .first;
+    expect(list.single.type, TransactionType.transfer);
   });
 }

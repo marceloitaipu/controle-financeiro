@@ -187,6 +187,8 @@ String _$totalBalanceHash() => r'd216f0ad043b73949485ebbbc09bcf7f1b67ba92';
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem da [Failure].
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 @ProviderFor(AccountNotifier)
 final accountProvider = AccountNotifierProvider._();
@@ -195,19 +197,23 @@ final accountProvider = AccountNotifierProvider._();
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem da [Failure].
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 final class AccountNotifierProvider
     extends $NotifierProvider<AccountNotifier, AsyncValue<void>> {
   /// Notifier para criação, edição e exclusão de contas.
   ///
   /// Estado: [AsyncValue<void>] — AsyncData = idle, AsyncLoading = em progresso,
   /// AsyncError = falha com mensagem da [Failure].
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
   AccountNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'accountProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -228,12 +234,14 @@ final class AccountNotifierProvider
   }
 }
 
-String _$accountNotifierHash() => r'cbea3ec460f37b2b278bc1ddef8567034bb98a05';
+String _$accountNotifierHash() => r'e56da7abf21f21e6496693ecbae76f71948b4c24';
 
 /// Notifier para criação, edição e exclusão de contas.
 ///
 /// Estado: [AsyncValue<void>] — AsyncData = idle, AsyncLoading = em progresso,
 /// AsyncError = falha com mensagem da [Failure].
+// Vive durante todo o app: descartado no meio de uma gravação, o notifier
+// lança exceção, e a tela que o chamou fica parada sem avisar nada.
 
 abstract class _$AccountNotifier extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
@@ -250,17 +258,18 @@ abstract class _$AccountNotifier extends $Notifier<AsyncValue<void>> {
   }
 }
 
-/// Carrega uma conta pelo ID (usado na tela de detalhe via deep link).
+/// Conta [id] em tempo real; null quando ela não existe.
 
 @ProviderFor(accountById)
 final accountByIdProvider = AccountByIdFamily._();
 
-/// Carrega uma conta pelo ID (usado na tela de detalhe via deep link).
+/// Conta [id] em tempo real; null quando ela não existe.
 
 final class AccountByIdProvider extends $FunctionalProvider<
-        AsyncValue<Account?>, Account?, FutureOr<Account?>>
-    with $FutureModifier<Account?>, $FutureProvider<Account?> {
-  /// Carrega uma conta pelo ID (usado na tela de detalhe via deep link).
+    AsyncValue<Account?>,
+    AsyncValue<Account?>,
+    AsyncValue<Account?>> with $Provider<AsyncValue<Account?>> {
+  /// Conta [id] em tempo real; null quando ela não existe.
   AccountByIdProvider._(
       {required AccountByIdFamily super.from, required String super.argument})
       : super(
@@ -283,15 +292,24 @@ final class AccountByIdProvider extends $FunctionalProvider<
 
   @$internal
   @override
-  $FutureProviderElement<Account?> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $ProviderElement<AsyncValue<Account?>> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  FutureOr<Account?> create(Ref ref) {
+  AsyncValue<Account?> create(Ref ref) {
     final argument = this.argument as String;
     return accountById(
       ref,
       argument,
+    );
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<Account?> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<Account?>>(value),
     );
   }
 
@@ -306,12 +324,12 @@ final class AccountByIdProvider extends $FunctionalProvider<
   }
 }
 
-String _$accountByIdHash() => r'f9c5135e0af9083e0b830d45f21e3ed0d5496a73';
+String _$accountByIdHash() => r'2f2e42cf85f6e3c0d119172d7fb8834520770598';
 
-/// Carrega uma conta pelo ID (usado na tela de detalhe via deep link).
+/// Conta [id] em tempo real; null quando ela não existe.
 
 final class AccountByIdFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<Account?>, String> {
+    with $FunctionalFamilyOverride<AsyncValue<Account?>, String> {
   AccountByIdFamily._()
       : super(
           retry: null,
@@ -321,7 +339,7 @@ final class AccountByIdFamily extends $Family
           isAutoDispose: true,
         );
 
-  /// Carrega uma conta pelo ID (usado na tela de detalhe via deep link).
+  /// Conta [id] em tempo real; null quando ela não existe.
 
   AccountByIdProvider call(
     String id,

@@ -200,10 +200,7 @@ class _TransactionFilterSheetState
                               label: 'Últimos 3 meses',
                               isSelected: _isLast3Months,
                               onTap: () => _setPeriod(
-                                DateTime(
-                                  DateTime.now().year,
-                                  DateTime.now().month - 2,
-                                ),
+                                _last3MonthsStart,
                                 _thisMonthEnd,
                               ),
                             ),
@@ -224,7 +221,7 @@ class _TransactionFilterSheetState
                                     initialDate:
                                         _draft.startDate ?? DateTime.now(),
                                     firstDate: DateTime(2020),
-                                    lastDate: DateTime.now(),
+                                    lastDate: DateTime(2100),
                                   );
                                   if (picked != null) {
                                     setState(() => _draft =
@@ -251,12 +248,16 @@ class _TransactionFilterSheetState
                                     initialDate:
                                         _draft.endDate ?? DateTime.now(),
                                     firstDate: DateTime(2020),
-                                    lastDate: DateTime.now(),
+                                    lastDate: DateTime(2100),
                                   );
                                   if (picked != null) {
                                     setState(() => _draft =
                                         _draft.withDateRange(
-                                            _draft.startDate, picked));
+                                          _draft.startDate,
+                                          // Até o fim do dia escolhido.
+                                          DateTime(picked.year, picked.month,
+                                              picked.day, 23, 59, 59),
+                                        ));
                                   }
                                 },
                               ),
@@ -379,6 +380,9 @@ class _TransactionFilterSheetState
   DateTime get _lastMonthStart =>
       FinancialPeriod.start(_previousPeriod, _startDay);
 
+  DateTime get _last3MonthsStart => FinancialPeriod.start(
+      DateTime(_currentPeriod.year, _currentPeriod.month - 2), _startDay);
+
   DateTime get _lastMonthEnd {
     return FinancialPeriod.end(_previousPeriod, _startDay);
   }
@@ -398,8 +402,7 @@ class _TransactionFilterSheetState
       _draft.endDate!.month == _lastMonthEnd.month;
 
   bool get _isLast3Months {
-    final now = DateTime.now();
-    final threeMonthsAgo = DateTime(now.year, now.month - 2);
+    final threeMonthsAgo = _last3MonthsStart;
     return _draft.startDate != null &&
         _draft.startDate!.year == threeMonthsAgo.year &&
         _draft.startDate!.month == threeMonthsAgo.month;
