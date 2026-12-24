@@ -16,7 +16,7 @@ enum BillPayment {
 
   final String label;
 
-  /// O banco paga sozinho no vencimento; no app só falta confirmar.
+  /// O banco paga sozinho no vencimento, e o app lança o pagamento.
   bool get isAutomatic => this != manual;
 }
 
@@ -35,6 +35,7 @@ final class FixedBill extends Equatable {
     this.startMonth,
     this.endMonth,
     this.payment = BillPayment.manual,
+    this.autoFrom,
   });
 
   final String id;
@@ -69,6 +70,13 @@ final class FixedBill extends Equatable {
   /// Manual, débito automático ou programada no banco.
   final BillPayment payment;
 
+  /// Primeiro vencimento que o app ainda pode lançar sozinho.
+  ///
+  /// Avança a cada vencimento tratado, então um lançamento apagado não volta
+  /// e vencimentos anteriores à escolha do débito automático não são
+  /// lançados. Nulo: o app ainda não começou a acompanhar a conta.
+  final DateTime? autoFrom;
+
   bool get isIncome => type == TransactionType.income;
 
   /// Texto do botão de lançamento.
@@ -85,6 +93,27 @@ final class FixedBill extends Equatable {
     if (start != null && m < _ym(start)) return false;
     if (end != null && m > _ym(end)) return false;
     return true;
+  }
+
+  /// Vencimentos que o app deve lançar sozinho até [today], do mais antigo
+  /// ao mais novo, com o mês financeiro de cada um.
+  List<({DateTime month, DateTime due})> automaticDues(
+    DateTime today,
+    int startDay,
+  ) {
+    final from = autoFrom;
+    if (from == null || isIncome || !payment.isAutomatic) return const [];
+    final last = FinancialPeriod.monthOf(today, startDay);
+    final dues = <({DateTime month, DateTime due})>[];
+    for (var m = FinancialPeriod.monthOf(from, startDay);
+        !m.isAfter(last);
+        m = DateTime(m.year, m.month + 1)) {
+      final due = dueDateIn(m, startDay);
+      if (due == null || !appliesTo(m)) continue;
+      if (due.isBefore(from) || due.isAfter(today)) continue;
+      dues.add((month: m, due: due));
+    }
+    return dues;
   }
 
   static int _ym(DateTime d) => d.year * 100 + d.month;
@@ -131,6 +160,7 @@ final class FixedBill extends Equatable {
     DateTime? startMonth,
     DateTime? endMonth,
     BillPayment? payment,
+    DateTime? autoFrom,
   }) {
     return FixedBill(
       id: id ?? this.id,
@@ -144,6 +174,7 @@ final class FixedBill extends Equatable {
       startMonth: startMonth ?? this.startMonth,
       endMonth: endMonth ?? this.endMonth,
       payment: payment ?? this.payment,
+      autoFrom: autoFrom ?? this.autoFrom,
     );
   }
 
@@ -163,6 +194,7 @@ final class FixedBill extends Equatable {
       endMonth: _fromYm(d['endMonth']),
       payment:
           BillPayment.values.asNameMap()[d['payment']] ?? BillPayment.manual,
+      autoFrom: (d['autoFrom'] as Timestamp?)?.toDate(),
     );
   }
 
@@ -178,6 +210,7 @@ final class FixedBill extends Equatable {
         'startMonth': startMonth == null ? null : _ym(startMonth!),
         'endMonth': endMonth == null ? null : _ym(endMonth!),
         'payment': payment.name,
+        if (autoFrom != null) 'autoFrom': Timestamp.fromDate(autoFrom!),
         'updatedAt': FieldValue.serverTimestamp(),
       };
 
@@ -194,5 +227,6 @@ final class FixedBill extends Equatable {
         startMonth,
         endMonth,
         payment,
+        autoFrom,
       ];
 }

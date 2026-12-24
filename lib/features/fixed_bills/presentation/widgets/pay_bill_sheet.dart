@@ -12,6 +12,7 @@ import '../../../accounts/presentation/providers/account_providers.dart';
 import '../../../transactions/domain/entities/transaction.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../domain/fixed_bill.dart';
+import '../providers/fixed_bill_providers.dart';
 
 /// Abre o lançamento rápido de uma conta fixa.
 ///
@@ -76,6 +77,22 @@ class _PayBillSheetState extends ConsumerState<_PayBillSheet> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    if (widget.bill.payment.isAutomatic) {
+      // O app pode ter lançado o vencimento com esta tela aberta.
+      final bills = ref.read(watchFixedBillsProvider).value ?? const [];
+      final now = bills.where((b) => b.id == widget.bill.id).firstOrNull;
+      final from = now?.autoFrom;
+      if (from != null &&
+          from != widget.bill.autoFrom &&
+          widget.suggestedDate.isBefore(from)) {
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.of(context).pop(false);
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Este pagamento já está lançado.')),
+        );
+        return;
+      }
+    }
     final cents =
         (CurrencyInputFormatter.extractValue(_amount.text) * 100).round();
     setState(() => _saving = true);

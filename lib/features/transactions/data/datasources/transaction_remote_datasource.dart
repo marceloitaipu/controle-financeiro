@@ -6,6 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/firestore_helper.dart';
 import '../../../credit_cards/domain/invoice_payment.dart';
+import '../../../fixed_bills/data/fixed_bill_datasource.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../models/transaction_model.dart';
@@ -40,6 +41,16 @@ abstract interface class TransactionRemoteDataSource {
 
   /// Remove a transação e reverte saldo — tudo em batch.
   Future<void> deleteTransaction(TransactionModel model);
+
+  /// Pendentes que o app deve marcar como pagas na data.
+  Stream<List<TransactionModel>> watchAutoComplete(String userId);
+
+  /// Marca a pendente [id] como paga e desconta do saldo, se a data dela já
+  /// chegou em relação a [today]. Retorna se marcou.
+  ///
+  /// Relê o documento no servidor, então dois aparelhos abertos ao mesmo
+  /// tempo não descontam duas vezes. Falha sem conexão.
+  Future<bool> completeIfDue(String userId, String id, DateTime today);
 }
 
 final class TransactionRemoteDataSourceImpl
@@ -144,6 +155,21 @@ final class TransactionRemoteDataSourceImpl
         model.userId,
         _balanceEffect(toSave, applied: toSave.balanceApplied),
       );
+
+      // Avisa o lançamento automático de que a conta fixa foi paga à mão.
+      final billId = toSave.fixedBillId;
+      if (billId != null) {
+        final bill = firestore
+            .collection('users')
+            .doc(model.userId)
+            .collection('fixed_bills')
+            .doc(billId);
+        if ((await _readOrNull(bill))?.exists ?? false) {
+          batch.update(bill, {
+            FixedBillDataSource.manualPaymentsField: FieldValue.increment(1),
+          });
+        }
+      }
 
       await batch.commit();
       return toSave;
@@ -268,6 +294,54 @@ final class TransactionRemoteDataSourceImpl
       AppLogger.error('TransactionDS.delete', e, st);
       throw const UnexpectedException();
     }
+  }
+
+  @override
+  Stream<List<TransactionModel>> watchAutoComplete(String userId) =>
+      _txCol(userId).where('autoComplete', isEqualTo: true).snapshots().map(
+            (s) => s.docs
+                .map(TransactionModel.fromFirestore)
+                .where((t) => t.status == TransactionStatus.pending)
+                .toList(),
+          );
+
+  @override
+  Future<bool> completeIfDue(String userId, String id, DateTime today) {
+    final ref = _txCol(userId).doc(id);
+    final tomorrow = DateTime(today.year, today.month, today.day + 1);
+    return firestore.runTransaction((t) async {
+      final snap = await t.get(ref);
+      if (!snap.exists) return false;
+      final old = TransactionModel.fromFirestore(snap);
+      if (!old.autoComplete ||
+          old.status != TransactionStatus.pending ||
+          !old.date.isBefore(tomorrow)) {
+        return false;
+      }
+
+      // Pendentes antigas (sem o campo) já estavam somadas ao saldo.
+      final changes = old.balanceApplied
+          ? const <String, int>{}
+          : _balanceEffect(old, applied: true);
+      for (final accountId in changes.keys) {
+        // Sem a conta não há de onde descontar: continua pendente.
+        final account = await t.get(_accountRef(userId, accountId));
+        if (!account.exists) return false;
+      }
+
+      t.update(ref, {
+        'status': TransactionStatus.completed.name,
+        'balanceApplied': old.accountId.isNotEmpty,
+        // Se a pessoa voltar para pendente, o app não insiste.
+        'autoComplete': FieldValue.delete(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      changes.forEach((accountId, delta) => t.update(
+            _accountRef(userId, accountId),
+            {'balance': FieldValue.increment(delta)},
+          ));
+      return true;
+    });
   }
 
   /// Lê [ref], ou null quando não dá para saber (sem conexão e sem cache).

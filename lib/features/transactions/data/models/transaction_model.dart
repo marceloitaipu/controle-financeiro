@@ -28,6 +28,7 @@ final class TransactionModel {
     this.updatedAt,
     this.balanceApplied = true,
     this.fixedBillId,
+    this.autoComplete = false,
   });
 
   final String id;
@@ -54,6 +55,9 @@ final class TransactionModel {
   /// Ver [Transaction.balanceApplied].
   final bool balanceApplied;
   final String? fixedBillId;
+
+  /// Ver [Transaction.autoComplete].
+  final bool autoComplete;
 
   /// Cópia com [balanceApplied] trocado (usada pela camada de dados).
   TransactionModel withBalanceApplied(bool value) =>
@@ -97,6 +101,7 @@ final class TransactionModel {
           : null,
       balanceApplied: d['balanceApplied'] as bool? ?? true,
       fixedBillId: d['fixedBillId'] as String?,
+      autoComplete: d['autoComplete'] as bool? ?? false,
     );
   }
 
@@ -123,6 +128,7 @@ final class TransactionModel {
         updatedAt: e.updatedAt,
         balanceApplied: e.balanceApplied,
         fixedBillId: e.fixedBillId,
+        autoComplete: e.autoComplete,
       );
 
   /// Campos que [toFirestore] omite quando estão vazios.
@@ -135,6 +141,7 @@ final class TransactionModel {
     'totalInstallments',
     'notes',
     'fixedBillId',
+    'autoComplete',
   ];
 
   Map<String, dynamic> toFirestore({bool isCreate = false}) => {
@@ -162,6 +169,7 @@ final class TransactionModel {
         if (!isCreate) 'updatedAt': FieldValue.serverTimestamp(),
         'balanceApplied': balanceApplied,
         if (fixedBillId != null) 'fixedBillId': fixedBillId,
+        if (autoComplete) 'autoComplete': true,
       };
 
   Transaction toEntity() => Transaction(
@@ -187,5 +195,6 @@ final class TransactionModel {
         updatedAt: updatedAt,
         balanceApplied: balanceApplied,
         fixedBillId: fixedBillId,
+        autoComplete: autoComplete,
       );
 }

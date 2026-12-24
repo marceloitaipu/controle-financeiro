@@ -123,6 +123,11 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
     return 'Vence $count vezes, de ${due(start)} a ${due(end)}.';
   }
 
+  static const _automaticHint =
+      'No vencimento, o app lança o valor previsto como pago e desconta da '
+      'conta bancária escolhida, ao ser aberto. Precisa de dia, valor e conta '
+      'bancária.';
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final (start, end) = _months;
@@ -148,6 +153,7 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
       startMonth: start,
       endMonth: end,
       payment: _type == TransactionType.income ? BillPayment.manual : _payment,
+      autoFrom: widget.bill?.autoFrom,
     );
     try {
       await ref.read(fixedBillDataSourceProvider).save(bill);
@@ -299,8 +305,11 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<BillPayment>(
                 initialValue: _payment,
-                decoration:
-                    const InputDecoration(labelText: 'Forma de pagamento'),
+                decoration: InputDecoration(
+                  labelText: 'Forma de pagamento',
+                  helperText: _payment.isAutomatic ? _automaticHint : null,
+                  helperMaxLines: 4,
+                ),
                 items: [
                   for (final p in BillPayment.values)
                     DropdownMenuItem(value: p, child: Text(p.label)),
