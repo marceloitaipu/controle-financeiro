@@ -4,6 +4,7 @@
 import 'package:controle_financeiro/features/fixed_bills/data/fixed_bill_datasource.dart';
 import 'package:controle_financeiro/features/fixed_bills/domain/fixed_bill.dart';
 import 'package:controle_financeiro/features/fixed_bills/presentation/providers/auto_pay_provider.dart';
+import 'package:controle_financeiro/features/fixed_bills/presentation/providers/fixed_bill_providers.dart';
 import 'package:controle_financeiro/features/transactions/data/datasources/transaction_remote_datasource.dart';
 import 'package:controle_financeiro/features/transactions/data/models/transaction_model.dart';
 import 'package:controle_financeiro/features/transactions/domain/entities/transaction.dart';
@@ -14,6 +15,31 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Datasource em que todo lançamento falha, como sem conexão.
+class _AlwaysFails implements FixedBillDataSource {
+  _AlwaysFails(FakeFirebaseFirestore f) : _real = FixedBillDataSource(f, 'u');
+
+  final FixedBillDataSource _real;
+  final dues = <DateTime>{};
+
+  @override
+  Stream<List<FixedBill>> watchBills() => _real.watchBills();
+
+  @override
+  Future<bool> launchAutomatic(
+    FixedBill bill, {
+    required DateTime month,
+    required DateTime due,
+    required int startDay,
+  }) async {
+    dues.add(due);
+    throw Exception('sem conexão');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -232,6 +258,53 @@ void main() {
       expect(await ds.completeIfDue('u', id, DateTime(2027, 1, 1)), isFalse);
       expect((await txs()).single.status, TransactionStatus.pending);
     });
+  });
+
+  test('pagamento à mão avisa o lançamento automático', () async {
+    final due = DateTime(2026, 12, 25);
+    final b = bill(from: due);
+    await put(b);
+    await TransactionRemoteDataSourceImpl(firestore: firestore)
+        .createTransaction(TransactionModel.fromEntity(Transaction(
+      id: '',
+      userId: 'u',
+      type: TransactionType.expense,
+      amount: 150000,
+      date: due,
+      description: 'Escola',
+      accountId: 'a',
+      fixedBillId: 'b',
+      createdAt: due,
+    )));
+    final doc = await user.collection('fixed_bills').doc('b').get();
+    expect(doc.data()![FixedBillDataSource.manualPaymentsField], 1);
+    expect(
+      await FixedBillDataSource(firestore, 'u').launchAutomatic(b,
+          month: DateTime(2026, 12), due: due, startDay: 25),
+      isFalse,
+    );
+    expect(await balance(), 1000000 - 150000);
+  });
+
+  test('falha em um vencimento não deixa o seguinte passar na frente',
+      () async {
+    final now = DateTime.now();
+    final from = DateTime(now.year, now.month - 2, now.day > 28 ? 28 : now.day);
+    final source = _AlwaysFails(firestore);
+    await put(bill(dueDay: from.day, from: from));
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer(overrides: [
+      firebaseFirestoreProvider.overrideWithValue(firestore),
+      currentUserIdOrNullProvider.overrideWithValue('u'),
+      fixedBillDataSourceProvider.overrideWithValue(source),
+      sharedPreferencesProvider
+          .overrideWithValue(await SharedPreferences.getInstance()),
+    ]);
+    addTearDown(container.dispose);
+    container.listen(autoPayProvider, (_, __) {});
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(source.dues, {from});
+    expect((await stored()).autoFrom, from);
   });
 
   test('ao abrir o app, lança o que venceu', () async {

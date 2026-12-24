@@ -61,12 +61,14 @@ Future<void> autoPay(Ref ref) async {
   final pending = ref.watch(autoCompleteTransactionsProvider).value ?? const [];
 
   var failed = false;
-  Future<void> attempt(Future<void> Function() action) async {
+  Future<bool> attempt(Future<void> Function() action) async {
     try {
       await action();
+      return true;
     } catch (e, st) {
       AppLogger.error('autoPay', e, st);
       failed = true;
+      return false;
     }
   }
 
@@ -83,12 +85,14 @@ Future<void> autoPay(Ref ref) async {
       continue;
     }
     for (final d in bill.automaticDues(day, startDay)) {
-      await attempt(() => billSource.launchAutomatic(
+      final ok = await attempt(() => billSource.launchAutomatic(
             bill,
             month: d.month,
             due: d.due,
             startDay: startDay,
           ));
+      // Lançar o vencimento seguinte faria a conta esquecer este.
+      if (!ok) break;
     }
   }
 

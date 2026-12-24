@@ -8,8 +8,12 @@ import '../../transactions/domain/entities/transaction.dart';
 import '../domain/fixed_bill.dart';
 
 /// Acesso ao Firestore para contas fixas (`users/{uid}/fixed_bills`).
-final class FixedBillDataSource {
+class FixedBillDataSource {
   FixedBillDataSource(this.firestore, this.userId);
+
+  /// Quantos pagamentos da conta foram lançados à mão. Só serve para o
+  /// lançamento automático perceber um pagamento feito ao mesmo tempo.
+  static const manualPaymentsField = 'manualPayments';
 
   final FirebaseFirestore firestore;
   final String userId;
@@ -68,6 +72,9 @@ final class FixedBillDataSource {
   }) async {
     const server = GetOptions(source: Source.server);
     final (start, end) = FinancialPeriod.range(month, startDay);
+    // Lido antes da busca: se um pagamento feito à mão for gravado depois
+    // dela, a contagem muda e a transação abaixo desiste.
+    final before = await _bills.doc(bill.id).get(server);
     final inPeriod = await _transactionsBetween(start, end).get(server);
     final name = bill.name.trim().toLowerCase();
     final alreadyThere = inPeriod.docs
@@ -88,6 +95,10 @@ final class FixedBillDataSource {
     return firestore.runTransaction((t) async {
       final snap = await t.get(_bills.doc(bill.id));
       if (!snap.exists) return false;
+      if (snap.data()![manualPaymentsField] !=
+          before.data()?[manualPaymentsField]) {
+        return false;
+      }
       final now = FixedBill.fromMap(snap.id, snap.data()!);
       final from = now.autoFrom;
       // Mudou enquanto isso, ou outro aparelho já tratou este vencimento.

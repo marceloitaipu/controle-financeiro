@@ -6,6 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/firestore_helper.dart';
 import '../../../credit_cards/domain/invoice_payment.dart';
+import '../../../fixed_bills/data/fixed_bill_datasource.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../models/transaction_model.dart';
@@ -154,6 +155,21 @@ final class TransactionRemoteDataSourceImpl
         model.userId,
         _balanceEffect(toSave, applied: toSave.balanceApplied),
       );
+
+      // Avisa o lançamento automático de que a conta fixa foi paga à mão.
+      final billId = toSave.fixedBillId;
+      if (billId != null) {
+        final bill = firestore
+            .collection('users')
+            .doc(model.userId)
+            .collection('fixed_bills')
+            .doc(billId);
+        if ((await _readOrNull(bill))?.exists ?? false) {
+          batch.update(bill, {
+            FixedBillDataSource.manualPaymentsField: FieldValue.increment(1),
+          });
+        }
+      }
 
       await batch.commit();
       return toSave;
