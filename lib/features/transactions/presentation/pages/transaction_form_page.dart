@@ -523,7 +523,7 @@ class _TypeSelector extends StatelessWidget {
         _TypeChip(
           label: 'Despesa',
           type: TransactionType.expense,
-          color: AppColors.expense,
+          color: context.palette.expense,
           selected: selected,
           onTap: onChanged,
         ),
@@ -531,7 +531,7 @@ class _TypeSelector extends StatelessWidget {
         _TypeChip(
           label: 'Receita',
           type: TransactionType.income,
-          color: AppColors.income,
+          color: context.palette.income,
           selected: selected,
           onTap: onChanged,
         ),
@@ -539,7 +539,7 @@ class _TypeSelector extends StatelessWidget {
         _TypeChip(
           label: 'Transferência',
           type: TransactionType.transfer,
-          color: AppColors.transfer,
+          color: context.palette.transfer,
           selected: selected,
           onTap: onChanged,
         ),
@@ -587,7 +587,7 @@ class _TypeChip extends StatelessWidget {
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
             color: isSelected
-                ? Colors.white
+                ? AppColors.on(color)
                 : Theme.of(context).colorScheme.onSurface,
           ),
         ),
@@ -763,7 +763,7 @@ class _CategorySelector extends ConsumerWidget {
         child: Row(
           children: [
             if (selected != null)
-              Icon(selected.icon, size: 18, color: selected.color)
+              Icon(selected.icon, size: 18, color: context.palette.readable(selected.color))
             else
               Icon(
                 Icons.category_outlined,
@@ -807,7 +807,7 @@ class _StatusToggle extends StatelessWidget {
           icon: Icons.check_circle_outline,
           status: TransactionStatus.completed,
           current: status,
-          activeColor: AppColors.success,
+          activeColor: context.palette.success,
           onTap: onChanged,
         ),
         const SizedBox(width: AppSpacing.sm),
@@ -816,7 +816,7 @@ class _StatusToggle extends StatelessWidget {
           icon: Icons.schedule_outlined,
           status: TransactionStatus.pending,
           current: status,
-          activeColor: AppColors.warning,
+          activeColor: context.palette.warning,
           onTap: onChanged,
         ),
       ],

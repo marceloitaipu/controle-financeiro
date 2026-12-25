@@ -59,6 +59,7 @@ class GoalDetailPage extends ConsumerWidget {
         }
 
         final color = _parseColor(goal.colorHex);
+        final accent = context.palette.readable(color);
         final days = daysRemaining(goal);
         final daily = dailyAmountNeeded(goal);
 
@@ -134,14 +135,14 @@ class GoalDetailPage extends ConsumerWidget {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     // Progresso
-                    _ProgressCard(goal: goal, color: color),
+                    _ProgressCard(goal: goal, color: accent),
                     AppSpacing.vMd,
 
                     // Resumo
                     _SummaryRow(
                       label: 'Valor atual',
                       value: CurrencyFormatter.format(goal.currentAmount),
-                      color: color,
+                      color: accent,
                     ),
                     const Divider(height: 24),
                     _SummaryRow(
@@ -168,7 +169,7 @@ class GoalDetailPage extends ConsumerWidget {
                       _SummaryRow(
                         label: 'Depósito diário sugerido',
                         value: CurrencyFormatter.format(daily),
-                        color: AppColors.warning,
+                        color: context.palette.warning,
                       ),
                     ],
                     AppSpacing.vLg,
@@ -184,8 +185,8 @@ class GoalDetailPage extends ConsumerWidget {
                       onPressed: () => _showDepositSheet(context, ref, goal),
                       icon: const Icon(Icons.add_rounded),
                       label: const Text('Depositar'),
-                      backgroundColor: color,
-                      foregroundColor: Colors.white,
+                      backgroundColor: accent,
+                      foregroundColor: AppColors.on(accent),
                     )
                   : null,
         );
@@ -315,14 +316,14 @@ class _ProgressCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.emoji_events_rounded,
-                      color: Color(0xFFFFA000), size: 20),
+                  Icon(Icons.emoji_events_rounded,
+                      color: context.palette.warning, size: 20),
                   AppSpacing.hXs,
                   Text(
                     'Meta atingida!',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF2E7D32),
+                      color: context.palette.success,
                     ),
                   ),
                 ],

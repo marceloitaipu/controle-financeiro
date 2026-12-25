@@ -47,7 +47,7 @@ class SettingsPage extends ConsumerWidget {
           const _SectionLabel('Aparência'),
           _SettingsTile(
             icon: Icons.palette_outlined,
-            iconColor: AppColors.seed,
+            iconColor: Theme.of(context).colorScheme.primary,
             title: 'Tema do aplicativo',
             subtitle: _themeName(themeMode),
             onTap: () => _showThemePicker(context, ref, themeMode),
@@ -55,14 +55,14 @@ class SettingsPage extends ConsumerWidget {
           const _SectionLabel('Preferências'),
           _SettingsTile(
             icon: Icons.attach_money_rounded,
-            iconColor: AppColors.income,
+            iconColor: context.palette.income,
             title: 'Moeda',
             subtitle: '${currency.name} (${currency.symbol})',
             onTap: () => _showCurrencyPicker(context, ref, currency),
           ),
           _SettingsTile(
             icon: Icons.event_repeat_rounded,
-            iconColor: AppColors.info,
+            iconColor: context.palette.info,
             title: 'Início do mês',
             subtitle: startDay == 1
                 ? 'Dia 1 (mês de calendário)'
@@ -71,7 +71,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           _SettingsTile(
             icon: Icons.category_outlined,
-            iconColor: AppColors.success,
+            iconColor: context.palette.success,
             title: 'Categorias',
             subtitle: 'Criar, editar e excluir categorias',
             onTap: () => context.push(AppRoutes.categories),
@@ -79,7 +79,7 @@ class SettingsPage extends ConsumerWidget {
           const _SectionLabel('Notificações'),
           _SettingsTile(
             icon: Icons.notifications_outlined,
-            iconColor: AppColors.warning,
+            iconColor: context.palette.warning,
             title: 'Notificações e lembretes',
             subtitle: 'Lembretes, alertas de orçamento e metas',
             onTap: () => context.push(AppRoutes.notifications),
@@ -87,7 +87,7 @@ class SettingsPage extends ConsumerWidget {
           const _SectionLabel('Segurança'),
           _SettingsTile(
             icon: Icons.security_rounded,
-            iconColor: AppColors.info,
+            iconColor: context.palette.info,
             title: 'Segurança',
             subtitle: 'Alterar senha e exclusão de conta',
             onTap: () => context.push(AppRoutes.security),
@@ -95,14 +95,14 @@ class SettingsPage extends ConsumerWidget {
           const _SectionLabel('Dados'),
           _SettingsTile(
             icon: Icons.download_outlined,
-            iconColor: AppColors.success,
+            iconColor: context.palette.success,
             title: 'Exportar dados',
             subtitle: 'CSV ou PDF do período selecionado',
             onTap: () => context.push(AppRoutes.export),
           ),
           _SettingsTile(
             icon: Icons.upload_file_outlined,
-            iconColor: AppColors.info,
+            iconColor: context.palette.info,
             title: 'Importar planilha',
             subtitle: 'Contas e lançamentos de um arquivo .xlsx',
             onTap: () => context.push(AppRoutes.importSpreadsheet),
@@ -110,7 +110,7 @@ class SettingsPage extends ConsumerWidget {
           const _SectionLabel('Conta'),
           _SettingsTile(
             icon: Icons.logout_rounded,
-            iconColor: AppColors.danger,
+            iconColor: context.palette.danger,
             title: 'Sair',
             subtitle: 'Encerrar sessão',
             enabled: !isLoading,
@@ -119,7 +119,7 @@ class SettingsPage extends ConsumerWidget {
           const _SectionLabel('Sobre'),
           _SettingsTile(
             icon: Icons.info_outline_rounded,
-            iconColor: AppColors.info,
+            iconColor: context.palette.info,
             title: 'Sobre o aplicativo',
             subtitle: AppConstants.appName,
             onTap: () => _showAbout(context),
@@ -137,7 +137,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           _SettingsTile(
             icon: Icons.cloud_done_outlined,
-            iconColor: AppColors.info,
+            iconColor: context.palette.info,
             title: 'Sincronização',
             subtitle: ref.watch(syncStatusProvider).when(
                   skipLoadingOnRefresh: false,
@@ -310,7 +310,7 @@ class SettingsPage extends ConsumerWidget {
     final confirmed = await AppDialog.confirm(
       context,
       title: 'Sair da conta',
-      message: 'Deseja realmente encerrar a sessao?',
+      message: 'Deseja realmente encerrar a sessão?',
       confirmLabel: 'Sair',
       isDestructive: true,
       icon: Icons.logout_rounded,
@@ -325,10 +325,10 @@ class SettingsPage extends ConsumerWidget {
       context: context,
       applicationName: AppConstants.appName,
       applicationVersion: AppConstants.appVersion,
-      applicationIcon: const Icon(
+      applicationIcon: Icon(
         Icons.account_balance_wallet_rounded,
         size: 48,
-        color: AppColors.seed,
+        color: Theme.of(context).colorScheme.primary,
       ),
       children: const [
         SizedBox(height: AppSpacing.sm),

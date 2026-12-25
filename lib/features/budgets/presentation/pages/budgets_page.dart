@@ -149,14 +149,14 @@ class _ProgressList extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded,
-                          size: 16, color: AppColors.warning),
+                      Icon(Icons.warning_amber_rounded,
+                          size: 16, color: context.palette.warning),
                       const SizedBox(width: 6),
                       Text(
                         'Atenção (${alerts.length})',
                         style:
                             Theme.of(context).textTheme.labelLarge?.copyWith(
-                                  color: AppColors.warning,
+                                  color: context.palette.warning,
                                   fontWeight: FontWeight.w700,
                                 ),
                       ),
@@ -188,7 +188,7 @@ class _ProgressList extends ConsumerWidget {
                     'Em dia (${normal.length})',
                     style:
                         Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: AppColors.income,
+                              color: context.palette.income,
                               fontWeight: FontWeight.w700,
                             ),
                   ),
@@ -239,7 +239,8 @@ class _BudgetTile extends StatelessWidget {
     return BudgetProgressCard(
       progress: progress,
       categoryName: cat?.name ?? 'Sem categoria',
-      categoryColor: cat?.color ?? AppColors.categoryOther,
+      categoryColor:
+          context.palette.readable(cat?.color ?? AppColors.categoryOther),
       categoryIcon: cat?.icon ?? Icons.category_rounded,
       onLongPress: () => _showOptions(context),
     );
@@ -283,8 +284,8 @@ class _BudgetOptionsSheet extends StatelessWidget {
           ListTile(
             leading: cat != null
                 ? CircleAvatar(
-                    backgroundColor: cat.color.withValues(alpha: 0.15),
-                    child: Icon(cat.icon, color: cat.color, size: 20),
+                    backgroundColor: context.palette.readable(cat.color).withValues(alpha: 0.15),
+                    child: Icon(cat.icon, color: context.palette.readable(cat.color), size: 20),
                   )
                 : const CircleAvatar(child: Icon(Icons.category_rounded)),
             title: Text(
@@ -423,7 +424,7 @@ class _MonthlySummary extends StatelessWidget {
                   label: 'Total gasto',
                   value: CurrencyFormatter.format(totalSpent),
                   color: totalSpent > totalBudget
-                      ? AppColors.danger
+                      ? context.palette.danger
                       : theme.colorScheme.onPrimaryContainer,
                 ),
               ),
@@ -438,13 +439,13 @@ class _MonthlySummary extends StatelessWidget {
                   _Badge(
                     label:
                         '$overCount ${overCount == 1 ? 'estourado' : 'estourados'}',
-                    color: AppColors.danger,
+                    color: context.palette.danger,
                   ),
                 if (alertCount > 0)
                   _Badge(
                     label:
                         '$alertCount em alerta',
-                    color: AppColors.warning,
+                    color: context.palette.warning,
                   ),
               ],
             ),

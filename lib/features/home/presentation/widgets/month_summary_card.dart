@@ -25,7 +25,7 @@ class MonthSummaryCard extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: context.palette.card,
         borderRadius: AppRadius.cardRadius,
         boxShadow: AppShadows.sm,
         border: Border.all(
@@ -38,7 +38,7 @@ class MonthSummaryCard extends ConsumerWidget {
             Expanded(
               child: _SummaryTile(
                 label: 'Receitas',
-                color: AppColors.income,
+                color: context.palette.income,
                 icon: Icons.arrow_upward_rounded,
                 valueAsync: incomeAsync,
               ),
@@ -51,7 +51,7 @@ class MonthSummaryCard extends ConsumerWidget {
             Expanded(
               child: _SummaryTile(
                 label: 'Despesas',
-                color: AppColors.expense,
+                color: context.palette.expense,
                 icon: Icons.arrow_downward_rounded,
                 valueAsync: expenseAsync,
               ),
@@ -113,10 +113,10 @@ class _SummaryTile extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           valueAsync.when(
-            loading: () => _shimmerValue(),
-            error: (_, __) => const Text(
+            loading: () => _shimmerValue(context),
+            error: (_, __) => Text(
               'Erro',
-              style: TextStyle(fontSize: 12, color: Colors.red),
+              style: TextStyle(fontSize: 12, color: context.palette.danger),
             ),
             data: (value) => Text(
               CurrencyFormatter.formatCompact(value),
@@ -130,10 +130,10 @@ class _SummaryTile extends StatelessWidget {
     );
   }
 
-  Widget _shimmerValue() {
+  Widget _shimmerValue(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey.shade300,
-      highlightColor: Colors.grey.shade100,
+      baseColor: context.palette.shimmerBase,
+      highlightColor: context.palette.shimmerHighlight,
       child: Container(
         height: 16,
         width: 60,
@@ -178,8 +178,8 @@ class _ResultTile extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Shimmer.fromColors(
-              baseColor: Colors.grey.shade300,
-              highlightColor: Colors.grey.shade100,
+              baseColor: context.palette.shimmerBase,
+              highlightColor: context.palette.shimmerHighlight,
               child: Container(
                 height: 16,
                 width: 60,
@@ -198,7 +198,7 @@ class _ResultTile extends StatelessWidget {
     final expense = expenseAsync.value ?? 0;
     final result = income - expense;
     final isPositive = result >= 0;
-    final color = isPositive ? AppColors.income : AppColors.expense;
+    final color = isPositive ? context.palette.income : context.palette.expense;
 
     return Padding(
       padding: const EdgeInsets.symmetric(

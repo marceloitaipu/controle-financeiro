@@ -30,10 +30,10 @@ class TransactionListTile extends ConsumerWidget {
   /// Se false, omite a data/hora — use quando um header de data agrupa os itens.
   final bool showDate;
 
-  Color get _amountColor => switch (transaction.type) {
-        TransactionType.income => AppColors.income,
-        TransactionType.expense => AppColors.expense,
-        TransactionType.transfer => AppColors.transfer,
+  Color _amountColor(BuildContext context) => switch (transaction.type) {
+        TransactionType.income => context.palette.income,
+        TransactionType.expense => context.palette.expense,
+        TransactionType.transfer => context.palette.transfer,
       };
 
   IconData get _typeIcon => switch (transaction.type) {
@@ -60,7 +60,7 @@ class TransactionListTile extends ConsumerWidget {
         .firstOrNull;
 
     final iconColor =
-        category != null ? category.color : _amountColor;
+        category != null ? context.palette.readable(category.color) : _amountColor(context);
     final iconData =
         category != null ? category.icon : _typeIcon;
 
@@ -78,13 +78,13 @@ class TransactionListTile extends ConsumerWidget {
         ),
         decoration: BoxDecoration(
           color: _isPending
-              ? colorScheme.surface.withValues(alpha: 0.7)
-              : colorScheme.surface,
+              ? context.palette.card.withValues(alpha: 0.7)
+              : context.palette.card,
           borderRadius: AppRadius.cardRadius,
           boxShadow: AppShadows.sm,
           border: Border.all(
             color: _isPending
-                ? AppColors.warning.withValues(alpha: 0.4)
+                ? context.palette.warning.withValues(alpha: 0.4)
                 : colorScheme.outlineVariant.withValues(alpha: 0.4),
           ),
         ),
@@ -125,10 +125,10 @@ class TransactionListTile extends ConsumerWidget {
                       ),
                       if (_isPending) ...[
                         const SizedBox(width: AppSpacing.xs),
-                        const Icon(
+                        Icon(
                           Icons.schedule_outlined,
                           size: 13,
-                          color: AppColors.warning,
+                          color: context.palette.warning,
                         ),
                       ],
                     ],
@@ -180,8 +180,8 @@ class TransactionListTile extends ConsumerWidget {
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: _isPending
-                    ? _amountColor.withValues(alpha: 0.6)
-                    : _amountColor,
+                    ? _amountColor(context).withValues(alpha: 0.6)
+                    : _amountColor(context),
               ),
             ),
           ],

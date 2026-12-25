@@ -3,7 +3,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/financial_period.dart';
@@ -39,7 +38,7 @@ class MonthSelector extends ConsumerWidget {
               fontWeight: FontWeight.w600,
               color: isCurrentMonth
                   ? Theme.of(context).colorScheme.onSurface
-                  : AppColors.seed,
+                  : Theme.of(context).colorScheme.primary,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

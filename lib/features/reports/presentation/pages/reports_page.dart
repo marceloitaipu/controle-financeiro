@@ -160,7 +160,7 @@ class _SummaryContent extends StatelessWidget {
               child: _KpiTile(
                 label: 'Receitas',
                 value: CurrencyFormatter.format(summary.totalIncome),
-                color: AppColors.income,
+                color: context.palette.income,
                 icon: Icons.arrow_downward_rounded,
               ),
             ),
@@ -169,7 +169,7 @@ class _SummaryContent extends StatelessWidget {
               child: _KpiTile(
                 label: 'Despesas',
                 value: CurrencyFormatter.format(summary.totalExpense),
-                color: AppColors.expense,
+                color: context.palette.expense,
                 icon: Icons.arrow_upward_rounded,
               ),
             ),
@@ -183,8 +183,8 @@ class _SummaryContent extends StatelessWidget {
                 label: 'Saldo',
                 value: CurrencyFormatter.format(summary.balance),
                 color: summary.balance >= 0
-                    ? AppColors.income
-                    : AppColors.expense,
+                    ? context.palette.income
+                    : context.palette.expense,
                 icon: Icons.account_balance_wallet_rounded,
               ),
             ),
@@ -193,7 +193,7 @@ class _SummaryContent extends StatelessWidget {
               child: _KpiTile(
                 label: 'Transações',
                 value: '${summary.transactionCount}',
-                color: AppColors.info,
+                color: context.palette.info,
                 icon: Icons.receipt_long_rounded,
               ),
             ),
@@ -206,7 +206,7 @@ class _SummaryContent extends StatelessWidget {
               child: _KpiTile(
                 label: 'Gasto médio/dia',
                 value: CurrencyFormatter.format(summary.avgExpensePerDay),
-                color: AppColors.warning,
+                color: context.palette.warning,
                 icon: Icons.today_rounded,
               ),
             ),
@@ -215,7 +215,7 @@ class _SummaryContent extends StatelessWidget {
               child: _KpiTile(
                 label: 'Maior despesa',
                 value: CurrencyFormatter.format(summary.biggestExpense),
-                color: AppColors.danger,
+                color: context.palette.danger,
                 icon: Icons.warning_amber_rounded,
               ),
             ),

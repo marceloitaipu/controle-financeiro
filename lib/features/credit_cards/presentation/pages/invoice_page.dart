@@ -137,9 +137,9 @@ class _InvoiceHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final statusColor = switch (invoice.status) {
-      InvoiceStatus.open => AppColors.warning,
-      InvoiceStatus.closed => AppColors.expense,
-      InvoiceStatus.paid => AppColors.income,
+      InvoiceStatus.open => context.palette.warning,
+      InvoiceStatus.closed => context.palette.expense,
+      InvoiceStatus.paid => context.palette.income,
     };
     final statusLabel = invoice.status.label;
 
@@ -213,7 +213,7 @@ class _InvoiceHeader extends StatelessWidget {
                 icon: Icons.check_circle_outline,
                 label:
                     'Pago em ${DateFormatter.shortDate(invoice.paidAt!)}',
-                color: AppColors.income,
+                color: context.palette.income,
               ),
             ),
         ],
@@ -282,7 +282,8 @@ class _PayInvoiceBar extends ConsumerWidget {
           ),
           style: FilledButton.styleFrom(
             minimumSize: const Size(double.infinity, 52),
-            backgroundColor: AppColors.income,
+            backgroundColor: context.palette.income,
+            foregroundColor: AppColors.on(context.palette.income),
           ),
         ),
       ),
@@ -312,8 +313,9 @@ class _PayInvoiceBar extends ConsumerWidget {
               ? 'Fatura paga com sucesso!'
               : ref.read(payInvoiceProvider).error?.toString() ??
                   'Erro ao pagar fatura.',
+          style: TextStyle(color: AppColors.on(context.palette.income)),
         ),
-        backgroundColor: success ? AppColors.income : AppColors.expense,
+        backgroundColor: success ? context.palette.income : context.palette.expense,
       ),
     );
   }

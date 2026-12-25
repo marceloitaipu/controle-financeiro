@@ -2,6 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
@@ -49,7 +50,7 @@ class InfoCard extends StatelessWidget {
       child: Container(
         padding: AppSpacing.cardPadding,
         decoration: BoxDecoration(
-          color: colorScheme.surface,
+          color: context.palette.card,
           borderRadius: AppRadius.cardRadius,
           boxShadow: AppShadows.sm,
         ),
@@ -127,8 +128,8 @@ class _TrendBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, color) = switch (trend) {
-      InfoCardTrend.up => (Icons.trending_up_rounded, const Color(0xFF1B5E20)),
-      InfoCardTrend.down => (Icons.trending_down_rounded, const Color(0xFFB71C1C)),
+      InfoCardTrend.up => (Icons.trending_up_rounded, context.palette.income),
+      InfoCardTrend.down => (Icons.trending_down_rounded, context.palette.expense),
       InfoCardTrend.neutral => (Icons.trending_flat_rounded, Theme.of(context).colorScheme.onSurfaceVariant),
     };
 

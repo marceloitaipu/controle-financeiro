@@ -39,11 +39,11 @@ enum InsightType {
 enum InsightSeverity { success, info, warning, danger }
 
 extension InsightSeverityX on InsightSeverity {
-  Color get color => switch (this) {
-        InsightSeverity.danger => AppColors.danger,
-        InsightSeverity.warning => AppColors.warning,
-        InsightSeverity.info => AppColors.info,
-        InsightSeverity.success => AppColors.success,
+  Color color(BuildContext context) => switch (this) {
+        InsightSeverity.danger => context.palette.danger,
+        InsightSeverity.warning => context.palette.warning,
+        InsightSeverity.info => context.palette.info,
+        InsightSeverity.success => context.palette.success,
       };
 
   String get sectionLabel => switch (this) {

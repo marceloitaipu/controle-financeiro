@@ -192,7 +192,8 @@ class CreditCardDetailPage extends ConsumerWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.expense,
+              backgroundColor: context.palette.expense,
+              foregroundColor: AppColors.on(context.palette.expense),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Excluir'),
@@ -306,8 +307,8 @@ class _InvoiceCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                         color: inv.status == InvoiceStatus.paid
-                            ? AppColors.income
-                            : AppColors.expense,
+                            ? context.palette.income
+                            : context.palette.expense,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -345,9 +346,9 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color) = switch (status) {
-      InvoiceStatus.open => ('Aberta', AppColors.warning),
-      InvoiceStatus.closed => ('Fechada', AppColors.expense),
-      InvoiceStatus.paid => ('Paga', AppColors.income),
+      InvoiceStatus.open => ('Aberta', context.palette.warning),
+      InvoiceStatus.closed => ('Fechada', context.palette.expense),
+      InvoiceStatus.paid => ('Paga', context.palette.income),
     };
 
     return Container(

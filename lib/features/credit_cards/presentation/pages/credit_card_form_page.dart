@@ -18,7 +18,7 @@ import '../providers/credit_card_providers.dart';
 import '../widgets/credit_card_widget.dart';
 
 const _kColorPalette = [
-  '#4CAF50', '#2196F3', '#9C27B0', '#F44336',
+  AppColors.brandHex, '#4CAF50', '#2196F3', '#9C27B0', '#F44336',
   '#FF9800', '#009688', '#3F51B5', '#E91E63',
   '#607D8B', '#795548', '#00BCD4', '#8BC34A',
 ];
@@ -399,7 +399,7 @@ class _ColorPicker extends StatelessWidget {
             int.parse('FF${hex.replaceFirst('#', '')}', radix: 16),
           );
         } catch (_) {
-          color = AppColors.expense;
+          color = context.palette.expense;
         }
         final isSelected = hex == selected;
         return GestureDetector(

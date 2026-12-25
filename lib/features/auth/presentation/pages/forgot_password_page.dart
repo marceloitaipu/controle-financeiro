@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/validators.dart';
@@ -176,13 +177,13 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: const Color(0xFF1B5E20).withValues(alpha: 0.12),
+              color: context.palette.success.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(18),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.mark_email_read_outlined,
               size: 38,
-              color: Color(0xFF1B5E20),
+              color: context.palette.success,
             ),
           ),
         ),

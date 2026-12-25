@@ -76,7 +76,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           _SectionCard(
             title: 'Lembrete diário',
             icon: Icons.alarm_rounded,
-            iconColor: AppColors.info,
+            iconColor: context.palette.info,
             children: [
               SwitchListTile(
                 contentPadding:
@@ -103,7 +103,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           _SectionCard(
             title: 'Orçamentos',
             icon: Icons.account_balance_wallet_rounded,
-            iconColor: AppColors.warning,
+            iconColor: context.palette.warning,
             children: [
               SwitchListTile(
                 contentPadding:
@@ -123,7 +123,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           _SectionCard(
             title: 'Contas fixas',
             icon: Icons.receipt_long_rounded,
-            iconColor: AppColors.expense,
+            iconColor: context.palette.expense,
             children: [
               SwitchListTile(
                 contentPadding:
@@ -143,7 +143,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           _SectionCard(
             title: 'Metas',
             icon: Icons.flag_rounded,
-            iconColor: AppColors.success,
+            iconColor: context.palette.success,
             children: [
               SwitchListTile(
                 contentPadding:
@@ -163,7 +163,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           _SectionCard(
             title: 'Relatórios',
             icon: Icons.bar_chart_rounded,
-            iconColor: AppColors.seed,
+            iconColor: Theme.of(context).colorScheme.primary,
             children: [
               SwitchListTile(
                 contentPadding:
@@ -183,7 +183,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           _SectionCard(
             title: 'Verificar alertas',
             icon: Icons.notifications_active_outlined,
-            iconColor: AppColors.danger,
+            iconColor: context.palette.danger,
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -297,14 +297,14 @@ class _PermissionBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.1),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
+        color: context.palette.warning.withValues(alpha: 0.1),
+        border: Border.all(color: context.palette.warning.withValues(alpha: 0.4)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(Icons.notifications_off_outlined,
-              color: AppColors.warning, size: 28),
+          Icon(Icons.notifications_off_outlined,
+              color: context.palette.warning, size: 28),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -314,7 +314,7 @@ class _PermissionBanner extends StatelessWidget {
                   'Notificações desativadas',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: AppColors.warning,
+                        color: context.palette.warning,
                       ),
                 ),
                 const SizedBox(height: AppSpacing.xs),

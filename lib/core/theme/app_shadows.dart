@@ -55,7 +55,7 @@ abstract final class AppShadows {
   /// Sombra para cards de saldo — efeito premium.
   static const List<BoxShadow> balanceCard = [
     BoxShadow(
-      color: Color(0x331565C0), // seed color com 20% opacidade
+      color: Color(0x3340382D), // cor da marca com 20% de opacidade
       blurRadius: 24,
       offset: Offset(0, 8),
     ),

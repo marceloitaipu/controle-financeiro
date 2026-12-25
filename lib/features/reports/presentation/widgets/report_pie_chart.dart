@@ -3,6 +3,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
@@ -78,7 +79,8 @@ class _ReportPieChartState extends State<ReportPieChart> {
                 sections: List.generate(items.length, (i) {
                   final item = items[i];
                   final touched = i == _touchedIndex;
-                  final color = _parseColor(item.colorHex);
+                  final color =
+                      context.palette.readable(_parseColor(item.colorHex));
                   return PieChartSectionData(
                     value: item.total.toDouble(),
                     color: color,
@@ -86,8 +88,8 @@ class _ReportPieChartState extends State<ReportPieChart> {
                     title: touched
                         ? '${(item.percentage * 100).toStringAsFixed(1).replaceAll('.', ',')}%'
                         : '',
-                    titleStyle: const TextStyle(
-                      color: Colors.white,
+                    titleStyle: TextStyle(
+                      color: AppColors.on(color),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -110,7 +112,8 @@ class _ReportPieChartState extends State<ReportPieChart> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(items.length, (i) {
                 final item = items[i];
-                final color = _parseColor(item.colorHex);
+                final color =
+                      context.palette.readable(_parseColor(item.colorHex));
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                       vertical: 3),

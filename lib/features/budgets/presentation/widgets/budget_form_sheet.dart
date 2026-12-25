@@ -278,14 +278,14 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.warning.withValues(alpha: 0.12),
+                        color: context.palette.warning.withValues(alpha: 0.12),
                         borderRadius: AppRadius.fullRadius,
                       ),
                       child: Text(
                         _thresholdLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.warning,
+                          color: context.palette.warning,
                         ),
                       ),
                     ),
@@ -371,14 +371,14 @@ class _CategorySection extends ConsumerWidget {
                   avatar: Icon(
                     cat.icon,
                     size: 16,
-                    color: isSelected ? Colors.white : cat.color,
+                    color: isSelected ? AppColors.on(cat.color) : context.palette.readable(cat.color),
                   ),
                   label: Text(cat.name),
                   selected: isSelected,
                   selectedColor: cat.color,
                   labelStyle: TextStyle(
                     color: isSelected
-                        ? Colors.white
+                        ? AppColors.on(cat.color)
                         : theme.colorScheme.onSurface,
                     fontWeight: isSelected
                         ? FontWeight.w600

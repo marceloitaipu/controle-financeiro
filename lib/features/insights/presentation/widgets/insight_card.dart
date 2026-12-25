@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../providers/insight_providers.dart';
@@ -17,12 +18,12 @@ class InsightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = insight.severity.color;
+    final color = insight.severity.color(context);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Material(
-        color: theme.colorScheme.surface,
+        color: context.palette.card,
         borderRadius: AppRadius.cardRadius,
         elevation: 0,
         child: Container(

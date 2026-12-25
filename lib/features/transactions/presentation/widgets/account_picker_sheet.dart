@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
@@ -62,7 +63,7 @@ class _AccountPickerSheet extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: context.palette.card,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -173,6 +174,7 @@ class _AccountTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final color = context.palette.readable(_color);
 
     return ListTile(
       onTap: onTap,
@@ -180,10 +182,10 @@ class _AccountTile extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: _color.withValues(alpha: 0.15),
+          color: color.withValues(alpha: 0.15),
           borderRadius: AppRadius.chipRadius,
         ),
-        child: Icon(_icon, color: _color, size: 20),
+        child: Icon(_icon, color: color, size: 20),
       ),
       title: Text(
         account.name,

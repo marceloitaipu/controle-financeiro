@@ -14,7 +14,7 @@ class SplashPage extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.primary,
+      backgroundColor: colorScheme.surface,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -24,7 +24,7 @@ class SplashPage extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: colorScheme.onPrimary,
+                color: colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Icon(
@@ -37,7 +37,7 @@ class SplashPage extends StatelessWidget {
             Text(
               AppConstants.appName,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: colorScheme.onPrimary,
+                    color: colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
             ),
@@ -45,7 +45,7 @@ class SplashPage extends StatelessWidget {
             Text(
               'Seu dinheiro sob controle',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onPrimary.withValues(alpha: 0.8),
+                    color: colorScheme.onSurfaceVariant,
                   ),
             ),
             const SizedBox(height: 48),
@@ -54,7 +54,7 @@ class SplashPage extends StatelessWidget {
               height: 24,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: colorScheme.onPrimary.withValues(alpha: 0.7),
+                color: colorScheme.primary,
               ),
             ),
           ],

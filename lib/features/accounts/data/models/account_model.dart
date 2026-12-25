@@ -2,6 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/account.dart';
 
 final class AccountModel {
@@ -46,7 +47,7 @@ final class AccountModel {
         orElse: () => AccountType.other,
       ),
       balance: d['balance'] as int? ?? 0,
-      colorHex: d['colorHex'] as String? ?? '#1565C0',
+      colorHex: AppColors.storedHex(d['colorHex'] as String?),
       iconCodePoint: d['iconCodePoint'] as int,
       iconFontFamily: d['iconFontFamily'] as String? ?? 'MaterialIcons',
       bankName: d['bankName'] as String?,

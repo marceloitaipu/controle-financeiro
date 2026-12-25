@@ -70,7 +70,7 @@ class _TransactionFilterSheetState
       expand: false,
       builder: (_, scrollController) => Container(
         decoration: BoxDecoration(
-          color: colorScheme.surface,
+          color: context.palette.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
@@ -134,7 +134,7 @@ class _TransactionFilterSheetState
                         _TypeChip(
                           label: 'Receita',
                           icon: Icons.arrow_circle_up_outlined,
-                          color: AppColors.income,
+                          color: context.palette.income,
                           isSelected: _draft.type == TransactionType.income,
                           onTap: () => setState(() {
                             _draft = _draft.withType(
@@ -147,7 +147,7 @@ class _TransactionFilterSheetState
                         _TypeChip(
                           label: 'Despesa',
                           icon: Icons.arrow_circle_down_outlined,
-                          color: AppColors.expense,
+                          color: context.palette.expense,
                           isSelected: _draft.type == TransactionType.expense,
                           onTap: () => setState(() {
                             _draft = _draft.withType(
@@ -160,7 +160,7 @@ class _TransactionFilterSheetState
                         _TypeChip(
                           label: 'Transferência',
                           icon: Icons.swap_horiz_outlined,
-                          color: AppColors.transfer,
+                          color: context.palette.transfer,
                           isSelected:
                               _draft.type == TransactionType.transfer,
                           onTap: () => setState(() {
@@ -307,7 +307,7 @@ class _TransactionFilterSheetState
                                 avatar: Icon(
                                   cat.icon,
                                   size: 16,
-                                  color: cat.color,
+                                  color: context.palette.readable(cat.color),
                                 ),
                                 label: Text(cat.name),
                                 selected: _draft.categoryId == cat.id,

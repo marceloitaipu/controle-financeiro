@@ -49,15 +49,15 @@ class TransactionsPage extends ConsumerWidget {
                   child: Container(
                     width: 16,
                     height: 16,
-                    decoration: const BoxDecoration(
-                      color: AppColors.seed,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary,
                       shape: BoxShape.circle,
                     ),
                     child: Center(
                       child: Text(
                         '$filterCount',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                         ),
@@ -121,7 +121,7 @@ class _TypeFilterBar extends StatelessWidget {
           _QuickTypeChip(
             label: 'Receitas',
             isSelected: filterState.type == TransactionType.income,
-            color: AppColors.income,
+            color: context.palette.income,
             onTap: () => ref
                 .read(transactionFilterProvider.notifier)
                 .setType(filterState.type == TransactionType.income
@@ -132,7 +132,7 @@ class _TypeFilterBar extends StatelessWidget {
           _QuickTypeChip(
             label: 'Despesas',
             isSelected: filterState.type == TransactionType.expense,
-            color: AppColors.expense,
+            color: context.palette.expense,
             onTap: () => ref
                 .read(transactionFilterProvider.notifier)
                 .setType(filterState.type == TransactionType.expense
@@ -143,7 +143,7 @@ class _TypeFilterBar extends StatelessWidget {
           _QuickTypeChip(
             label: 'Transferências',
             isSelected: filterState.type == TransactionType.transfer,
-            color: AppColors.transfer,
+            color: context.palette.transfer,
             onTap: () => ref
                 .read(transactionFilterProvider.notifier)
                 .setType(filterState.type == TransactionType.transfer
@@ -192,7 +192,7 @@ class _QuickTypeChip extends StatelessWidget {
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
             color: isSelected
-                ? Colors.white
+                ? AppColors.on(color)
                 : Theme.of(context).colorScheme.onSurface,
           ),
         ),
@@ -225,10 +225,10 @@ class _ActivePeriodBanner extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.sm,
       ),
-      color: AppColors.info.withValues(alpha: 0.08),
+      color: context.palette.info.withValues(alpha: 0.08),
       child: Row(
         children: [
-          const Icon(Icons.date_range_outlined, size: 14, color: AppColors.info),
+          Icon(Icons.date_range_outlined, size: 14, color: context.palette.info),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
@@ -260,7 +260,7 @@ class _TransactionsList extends ConsumerWidget {
     final transactionsAsync = ref.watch(watchFilteredTransactionsProvider);
 
     return transactionsAsync.when(
-      loading: () => _buildShimmer(),
+      loading: () => _buildShimmer(context),
       error: (_, __) => _buildError(context),
       data: (transactions) {
         if (transactions.isEmpty) {
@@ -305,13 +305,13 @@ class _TransactionsList extends ConsumerWidget {
     );
   }
 
-  Widget _buildShimmer() {
+  Widget _buildShimmer(BuildContext context) {
     return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.lg),
       itemCount: 8,
       itemBuilder: (_, __) => Shimmer.fromColors(
-        baseColor: Colors.grey.shade300,
-        highlightColor: Colors.grey.shade100,
+        baseColor: context.palette.shimmerBase,
+        highlightColor: context.palette.shimmerHighlight,
         child: Container(
           height: 72,
           margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -405,7 +405,7 @@ class _DateGroup extends StatelessWidget {
       }
     }
 
-    final resultColor = dayResult >= 0 ? AppColors.income : AppColors.expense;
+    final resultColor = dayResult >= 0 ? context.palette.income : context.palette.expense;
     final resultPrefix = dayResult >= 0 ? '+' : '-';
 
     return Column(

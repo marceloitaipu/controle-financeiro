@@ -2,6 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/goal.dart';
 
 final class GoalModel {
@@ -46,7 +47,7 @@ final class GoalModel {
       targetAmount: d['targetAmount'] as int,
       currentAmount: d['currentAmount'] as int? ?? 0,
       deadline: (d['deadline'] as Timestamp).toDate(),
-      colorHex: d['colorHex'] as String? ?? '#1565C0',
+      colorHex: AppColors.storedHex(d['colorHex'] as String?),
       iconCodePoint: d['iconCodePoint'] as int,
       iconFontFamily: d['iconFontFamily'] as String? ?? 'MaterialIcons',
       linkedAccountId: d['linkedAccountId'] as String?,

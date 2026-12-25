@@ -24,7 +24,7 @@ class RecentTransactionsList extends ConsumerWidget {
     final transactionsAsync = ref.watch(watchRecentTransactionsProvider);
 
     return transactionsAsync.when(
-      loading: () => _buildShimmer(),
+      loading: () => _buildShimmer(context),
       error: (_, __) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         child: Column(
@@ -55,7 +55,7 @@ class RecentTransactionsList extends ConsumerWidget {
     );
   }
 
-  Widget _buildShimmer() {
+  Widget _buildShimmer(BuildContext context) {
     return Column(
       children: List.generate(
         5,
@@ -65,8 +65,8 @@ class RecentTransactionsList extends ConsumerWidget {
             vertical: AppSpacing.xs,
           ),
           child: Shimmer.fromColors(
-            baseColor: Colors.grey.shade300,
-            highlightColor: Colors.grey.shade100,
+            baseColor: context.palette.shimmerBase,
+            highlightColor: context.palette.shimmerHighlight,
             child: Container(
               height: 64,
               decoration: const BoxDecoration(
@@ -113,10 +113,10 @@ class _TransactionTile extends StatelessWidget {
 
   final Transaction transaction;
 
-  Color get _amountColor => switch (transaction.type) {
-        TransactionType.income => AppColors.income,
-        TransactionType.expense => AppColors.expense,
-        TransactionType.transfer => AppColors.transfer,
+  Color _amountColor(BuildContext context) => switch (transaction.type) {
+        TransactionType.income => context.palette.income,
+        TransactionType.expense => context.palette.expense,
+        TransactionType.transfer => context.palette.transfer,
       };
 
   IconData get _typeIcon => switch (transaction.type) {
@@ -151,7 +151,7 @@ class _TransactionTile extends StatelessWidget {
         vertical: AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: context.palette.card,
         borderRadius: AppRadius.cardRadius,
         boxShadow: AppShadows.sm,
         border: Border.all(
@@ -164,10 +164,10 @@ class _TransactionTile extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: _amountColor.withValues(alpha: 0.12),
+              color: _amountColor(context).withValues(alpha: 0.12),
               borderRadius: AppRadius.chipRadius,
             ),
-            child: Icon(_typeIcon, color: _amountColor, size: 20),
+            child: Icon(_typeIcon, color: _amountColor(context), size: 20),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -203,7 +203,7 @@ class _TransactionTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: _amountColor,
+              color: _amountColor(context),
             ),
           ),
         ],

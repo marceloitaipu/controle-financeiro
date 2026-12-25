@@ -240,7 +240,7 @@ class _ExportPageState extends ConsumerState<ExportPage> {
                 icon: Icons.table_chart_outlined,
                 label: 'Planilha CSV',
                 sublabel: 'Compatível com Excel e Google Sheets',
-                color: AppColors.income,
+                color: context.palette.income,
                 onTap: _isLoading ? null : () => _export(_ExportFormat.csv),
               ),
 
@@ -251,7 +251,7 @@ class _ExportPageState extends ConsumerState<ExportPage> {
                 icon: Icons.picture_as_pdf_outlined,
                 label: 'Relatório PDF',
                 sublabel: 'Resumo + tabela de transações formatada',
-                color: AppColors.danger,
+                color: context.palette.danger,
                 onTap: _isLoading ? null : () => _export(_ExportFormat.pdf),
                 filled: true,
               ),
@@ -359,6 +359,8 @@ class _ExportButton extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
 
+    final onColor = AppColors.on(color);
+
     return Material(
       color: filled ? color : Colors.transparent,
       borderRadius: BorderRadius.circular(12),
@@ -382,13 +384,13 @@ class _ExportButton extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: filled
-                      ? Colors.white.withValues(alpha: 0.15)
+                      ? onColor.withValues(alpha: 0.15)
                       : color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   icon,
-                  color: filled ? Colors.white : color,
+                  color: filled ? onColor : color,
                   size: 22,
                 ),
               ),
@@ -400,7 +402,7 @@ class _ExportButton extends StatelessWidget {
                     Text(
                       label,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        color: filled ? Colors.white : null,
+                        color: filled ? onColor : null,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -408,7 +410,7 @@ class _ExportButton extends StatelessWidget {
                       sublabel,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: filled
-                            ? Colors.white.withValues(alpha: 0.8)
+                            ? onColor.withValues(alpha: 0.8)
                             : cs.onSurfaceVariant,
                       ),
                     ),
@@ -417,7 +419,7 @@ class _ExportButton extends StatelessWidget {
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                color: filled ? Colors.white70 : cs.onSurfaceVariant,
+                color: filled ? onColor.withValues(alpha: 0.7) : cs.onSurfaceVariant,
               ),
             ],
           ),
@@ -441,7 +443,7 @@ class _LoadingOverlay extends StatelessWidget {
             vertical: AppSpacing.xl,
           ),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
+            color: context.palette.card,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(

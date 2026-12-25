@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_input_formatter.dart';
@@ -18,7 +19,7 @@ import '../../../../core/theme/icon_registry.dart';
 // ── Paleta de cores predefinidas ───────────────────────────────────────────
 
 const _kColors = [
-  '#1565C0', '#2E7D32', '#C62828', '#F57C00',
+  AppColors.brandHex, '#2E7D32', '#C62828', '#F57C00',
   '#6A1B9A', '#00838F', '#AD1457', '#37474F',
   '#4E342E', '#558B2F', '#00695C', '#E65100',
 ];
@@ -190,7 +191,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
     // alterar o estado de um notifier já descartado lança exceção.
     ref.watch(goalProvider);
     final theme = Theme.of(context);
-    final color = _parseColor(_selectedColor);
+    final color = context.palette.readable(_parseColor(_selectedColor));
 
     return Scaffold(
       appBar: AppBar(

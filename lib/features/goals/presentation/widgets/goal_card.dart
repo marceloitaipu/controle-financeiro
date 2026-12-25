@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
@@ -32,7 +33,7 @@ class GoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = _color;
+    final color = context.palette.readable(_color);
     final days = daysRemaining(goal);
     final isOverdue = days == 0 && !goal.isCompleted;
 
@@ -254,15 +255,15 @@ class _StatusChip extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFF2E7D32).withValues(alpha: 0.12),
+          color: context.palette.success.withValues(alpha: 0.12),
           borderRadius: AppRadius.fullRadius,
         ),
-        child: const Text(
+        child: Text(
           '100%',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF2E7D32),
+            color: context.palette.success,
           ),
         ),
       );
