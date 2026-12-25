@@ -53,12 +53,27 @@ const _serverWait = Duration(seconds: 20);
 ///
 /// Sem conexão, o Firestore já aplicou a gravação no aparelho e vai enviá-la
 /// quando a internet voltar, só que o `Future` nunca termina, e a tela ficaria
-/// parada. Um erro do servidor (ex.: regra de segurança) continua chegando.
-Future<void> confirmOrQueue(Future<void> write) =>
-    write.timeout(_confirmWait, onTimeout: () {});
+/// parada. Um erro do servidor (ex.: regra de segurança) continua chegando:
+/// dentro do prazo, por exceção; depois dele, por [rejectedWrites].
+Future<void> confirmOrQueue(Future<void> write) {
+  var queued = false;
+  return write.catchError((Object e, StackTrace st) {
+    if (!queued) Error.throwWithStackTrace(e, st);
+    AppLogger.error('Gravação em fila recusada', e, st);
+    _rejectedWrites.add(++_rejectedCount);
+  }).timeout(_confirmWait, onTimeout: () => queued = true);
+}
+
+final _rejectedWrites = StreamController<int>.broadcast();
+int _rejectedCount = 0;
+
+/// Avisa cada gravação recusada pelo servidor depois que a tela já a deu como
+/// salva. O Firestore a desfaz no aparelho, e sem aviso ela só sumiria.
+Stream<int> get rejectedWrites => _rejectedWrites.stream;
 
 /// Executa uma transação do Firestore, que não funciona sem conexão.
-/// Lança [NetworkException] quando o servidor não responde.
+/// Lança [NetworkException] quando o servidor não responde. O prazo não cancela
+/// a operação, que ainda pode ser concluída: repeti-la precisa ser inofensivo.
 Future<T> onServer<T>(Future<T> Function() operation) async {
   try {
     return await operation().timeout(_serverWait);

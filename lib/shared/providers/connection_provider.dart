@@ -4,9 +4,14 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/utils/firestore_helper.dart' as firestore;
 import 'firebase_providers.dart';
 
 part 'connection_provider.g.dart';
+
+/// Gravações que o servidor recusou depois de a tela já as dar como salvas.
+@Riverpod(keepAlive: true)
+Stream<int> rejectedWrites(Ref ref) => firestore.rejectedWrites;
 
 /// Se o app está há alguns segundos sem falar com o servidor.
 ///

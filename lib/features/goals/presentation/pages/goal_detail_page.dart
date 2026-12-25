@@ -1,6 +1,7 @@
 // lib/features/goals/presentation/pages/goal_detail_page.dart
 
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -384,6 +385,9 @@ class _DepositSheet extends ConsumerStatefulWidget {
 
 class _DepositSheetState extends ConsumerState<_DepositSheet> {
   final _ctrl = TextEditingController();
+
+  /// O mesmo em todas as tentativas, para uma repetição não somar duas vezes.
+  final _depositId = const Uuid().v4();
   bool _isSaving = false;
 
   @override
@@ -404,7 +408,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
     final cents = (amount * 100).round();
     final ok = await ref
         .read(goalProvider.notifier)
-        .addProgress(widget.goal.id, cents);
+        .addProgress(widget.goal.id, cents, depositId: _depositId);
     if (mounted) {
       setState(() => _isSaving = false);
       if (ok) {

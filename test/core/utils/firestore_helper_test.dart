@@ -22,6 +22,19 @@ void main() {
       expect(done, isTrue);
     });
 
+    testWidgets('recusa que chega depois do prazo é avisada', (tester) async {
+      final write = Completer<void>();
+      final rejected = <int>[];
+      addTearDown(rejectedWrites.listen(rejected.add).cancel);
+      unawaited(confirmOrQueue(write.future));
+
+      await tester.pump(const Duration(seconds: 6));
+      expect(rejected, isEmpty);
+      write.completeError(StateError('recusado'));
+      await tester.pump();
+      expect(rejected, hasLength(1));
+    });
+
     test('repassa a recusa do servidor', () {
       expect(
         confirmOrQueue(Future.error(StateError('recusado'))),

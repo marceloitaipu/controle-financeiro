@@ -75,10 +75,11 @@ final class GoalRepositoryImpl
   @override
   Future<Either<Failure, void>> addProgress(
     String goalId,
-    int amount,
-  ) async {
+    int amount, {
+    required String depositId,
+  }) async {
     try {
-      await _ds.addProgress(_userId, goalId, amount);
+      await _ds.addProgress(_userId, goalId, amount, depositId: depositId);
       return const Right(null);
     } on AppException catch (e) {
       return Left(mapException(e));

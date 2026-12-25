@@ -14,5 +14,10 @@ abstract interface class GoalRepository {
 
   /// Adiciona valor ao progresso da meta de forma atômica.
   /// [amount] em centavos. Positivo para depositar, negativo para retirar.
-  Future<Either<Failure, void>> addProgress(String goalId, int amount);
+  /// Repetir com o mesmo [depositId] corrige o depósito em vez de somar outro.
+  Future<Either<Failure, void>> addProgress(
+    String goalId,
+    int amount, {
+    required String depositId,
+  });
 }

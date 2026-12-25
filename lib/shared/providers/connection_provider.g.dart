@@ -8,6 +8,44 @@ part of 'connection_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Gravações que o servidor recusou depois de a tela já as dar como salvas.
+
+@ProviderFor(rejectedWrites)
+final rejectedWritesProvider = RejectedWritesProvider._();
+
+/// Gravações que o servidor recusou depois de a tela já as dar como salvas.
+
+final class RejectedWritesProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, Stream<int>>
+    with $FutureModifier<int>, $StreamProvider<int> {
+  /// Gravações que o servidor recusou depois de a tela já as dar como salvas.
+  RejectedWritesProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'rejectedWritesProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$rejectedWritesHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<int> create(Ref ref) {
+    return rejectedWrites(ref);
+  }
+}
+
+String _$rejectedWritesHash() => r'0a1a41b7e5f2f72899b39707957121160aab4d83';
+
 /// Se o app está há alguns segundos sem falar com o servidor.
 ///
 /// Sem conexão, o Firestore mostra o que está guardado no aparelho e não

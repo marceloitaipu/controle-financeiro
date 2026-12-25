@@ -105,6 +105,18 @@ class _OfflineNotice extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(rejectedWritesProvider, (_, next) {
+      if (!next.hasValue) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 12),
+          content: Text(
+            'O servidor recusou algo que você salvou sem conexão, e isso não '
+            'foi gravado. Confira os últimos lançamentos.',
+          ),
+        ),
+      );
+    });
     final offline = ref.watch(serverOfflineProvider);
     final scheme = Theme.of(context).colorScheme;
     return Column(

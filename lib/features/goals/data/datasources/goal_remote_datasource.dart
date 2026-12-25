@@ -14,7 +14,14 @@ abstract interface class GoalRemoteDataSource {
   Future<GoalModel> createGoal(GoalModel model);
   Future<GoalModel> updateGoal(GoalModel model);
   Future<void> deleteGoal(String userId, String id);
-  Future<void> addProgress(String userId, String goalId, int amount);
+  /// Soma [amount] ao valor guardado. Repetir com o mesmo [depositId] corrige
+  /// o depósito em vez de somar outro.
+  Future<void> addProgress(
+    String userId,
+    String goalId,
+    int amount, {
+    required String depositId,
+  });
 }
 
 final class GoalRemoteDataSourceImpl implements GoalRemoteDataSource {
@@ -102,19 +109,27 @@ final class GoalRemoteDataSourceImpl implements GoalRemoteDataSource {
   Future<void> addProgress(
     String userId,
     String goalId,
-    int amount,
-  ) async {
+    int amount, {
+    required String depositId,
+  }) async {
     try {
       final ref = _col(userId).doc(goalId);
       await onServer(() => firestore.runTransaction((tx) async {
         final snap = await tx.get(ref);
-        final current = snap.data()?['currentAmount'] as int? ?? 0;
+        // Se a tentativa anterior chegou ao servidor depois do prazo, parte do
+        // valor de antes dela.
+        final last = snap.data()?['lastDeposit'] as Map<String, dynamic>?;
+        final current = last?['id'] == depositId
+            ? last!['from'] as int
+            : snap.data()?['currentAmount'] as int? ?? 0;
         final target = snap.data()?['targetAmount'] as int? ?? 0;
         final updated = current + amount < 0 ? 0 : current + amount;
         final isCompleted = updated >= target;
         tx.update(ref, {
           'currentAmount': updated,
-          if (isCompleted) 'status': GoalStatus.completed.name,
+          'status':
+              (isCompleted ? GoalStatus.completed : GoalStatus.active).name,
+          'lastDeposit': {'id': depositId, 'from': current},
           'updatedAt': FieldValue.serverTimestamp(),
         });
       }));
