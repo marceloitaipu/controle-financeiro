@@ -40,10 +40,10 @@ class ReportLineChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             _Legend(
-              color: AppColors.income,
+              color: context.palette.income,
               label: 'Saldo acumulado',
             ),
           ],
@@ -95,21 +95,21 @@ class ReportLineChart extends StatelessWidget {
                 LineChartBarData(
                   spots: spots,
                   isCurved: true,
-                  color: AppColors.income,
+                  color: context.palette.income,
                   barWidth: 2.5,
                   dotData: FlDotData(
                     show: true,
                     getDotPainter: (spot, _, __, ___) =>
                         FlDotCirclePainter(
                       radius: 4,
-                      color: AppColors.income,
+                      color: context.palette.income,
                       strokeColor: theme.colorScheme.surface,
                       strokeWidth: 2,
                     ),
                   ),
                   belowBarData: BarAreaData(
                     show: true,
-                    color: AppColors.income.withValues(alpha: 0.08),
+                    color: context.palette.income.withValues(alpha: 0.08),
                   ),
                 ),
               ],

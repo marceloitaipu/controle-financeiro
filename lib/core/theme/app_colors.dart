@@ -2,46 +2,123 @@
 
 import 'package:material_ui/material_ui.dart';
 
-/// Paleta de cores do aplicativo.
-/// Baseada no Material 3 Color System com seed personalizado.
+/// Cores fixas da paleta "Grafite e champagne".
+///
+/// Cores com significado (receita, despesa, avisos) mudam entre o tema claro e
+/// o escuro: use `context.palette`, de [AppPalette].
 abstract final class AppColors {
-  // ── Seed / Brand ──────────────────────────────────────────────────────────
-  static const Color seed = Color(0xFF1565C0); // Azul financeiro
+  static const Color graphite = Color(0xFF191919);
+  static const Color graphiteSurface = Color(0xFF292929);
 
-  // ── Receitas e Despesas ───────────────────────────────────────────────────
-  static const Color income = Color(0xFF2E7D32);       // Verde escuro
-  static const Color incomeLight = Color(0xFFA5D6A7);  // Verde claro
-  static const Color expense = Color(0xFFC62828);      // Vermelho escuro
-  static const Color expenseLight = Color(0xFFEF9A9A); // Vermelho claro
-  static const Color transfer = Color(0xFF1565C0);     // Azul
+  /// Cor da marca: fundo de cartões de destaque, sempre com texto branco.
+  static const Color brand = Color(0xFF40382D);
+  static const String brandHex = '#40382D';
+  static const Color champagne = Color(0xFFD5BB8D);
 
-  // ── Status ────────────────────────────────────────────────────────────────
-  static const Color success = Color(0xFF388E3C);
-  static const Color warning = Color(0xFFF57C00);
-  static const Color info = Color(0xFF0288D1);
-  static const Color danger = Color(0xFFD32F2F);
-
-  // ── Gráficos (paleta sequencial para charts) ──────────────────────────────
-  static const List<Color> chartPalette = [
-    Color(0xFF1565C0),
-    Color(0xFF2E7D32),
-    Color(0xFFF57C00),
-    Color(0xFF6A1B9A),
-    Color(0xFF00838F),
-    Color(0xFFAD1457),
-    Color(0xFF37474F),
-    Color(0xFF4E342E),
-  ];
-
-  // ── Categorias padrão (ícones/cores) ──────────────────────────────────────
-  static const Color categoryFood = Color(0xFFFF7043);
-  static const Color categoryTransport = Color(0xFF42A5F5);
-  static const Color categoryHealth = Color(0xFFEC407A);
-  static const Color categoryLeisure = Color(0xFFAB47BC);
-  static const Color categoryEducation = Color(0xFF26A69A);
-  static const Color categoryHousing = Color(0xFF8D6E63);
-  static const Color categoryShopping = Color(0xFFFFCA28);
-  static const Color categoryInvestments = Color(0xFF66BB6A);
-  static const Color categorySalary = Color(0xFF26C6DA);
+  /// Categoria sem cor ou já excluída.
   static const Color categoryOther = Color(0xFF78909C);
+
+  /// Cor padrão usada antes desta paleta. Quem não escolheu outra ficou com
+  /// ela gravada nas contas, metas e cartões.
+  static const String _oldDefaultHex = '#1565C0';
+
+  /// Cor gravada de uma conta, meta ou cartão, com o padrão antigo trocado
+  /// pelo atual.
+  static String storedHex(String? hex) =>
+      hex == null || hex.toUpperCase() == _oldDefaultHex ? brandHex : hex;
+
+  /// Preto ou branco, o que for legível sobre [background].
+  static Color on(Color background) =>
+      ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+          ? Colors.white
+          : graphite;
+}
+
+/// Cores com significado, uma versão para cada tema.
+class AppPalette extends ThemeExtension<AppPalette> {
+  const AppPalette({
+    required this.income,
+    required this.expense,
+    required this.transfer,
+    required this.success,
+    required this.warning,
+    required this.info,
+    required this.danger,
+    required this.card,
+    required this.shimmerBase,
+    required this.shimmerHighlight,
+    required this.isDark,
+  });
+
+  static const dark = AppPalette(
+    income: Color(0xFF8FC5A3),
+    expense: Color(0xFFDF9290),
+    transfer: AppColors.champagne,
+    success: Color(0xFF8FC5A3),
+    warning: Color(0xFFE3AE72),
+    info: AppColors.champagne,
+    danger: Color(0xFFDF9290),
+    card: AppColors.graphiteSurface,
+    shimmerBase: Color(0xFF333333),
+    shimmerHighlight: Color(0xFF444444),
+    isDark: true,
+  );
+
+  static const light = AppPalette(
+    income: Color(0xFF2F6B47),
+    expense: Color(0xFFA8403D),
+    transfer: Color(0xFF75592A),
+    success: Color(0xFF2F6B47),
+    warning: Color(0xFF97540F),
+    info: Color(0xFF75592A),
+    danger: Color(0xFFA8403D),
+    card: Color(0xFFFFFBF5),
+    shimmerBase: Color(0xFFE6E0D6),
+    shimmerHighlight: Color(0xFFF6F2EA),
+    isDark: false,
+  );
+
+  final Color income;
+  final Color expense;
+  final Color transfer;
+  final Color success;
+  final Color warning;
+  final Color info;
+  final Color danger;
+
+  /// Fundo de cartões e folhas, destacado do fundo da tela.
+  final Color card;
+  final Color shimmerBase;
+  final Color shimmerHighlight;
+  final bool isDark;
+
+  /// Versão de uma cor escolhida pelo usuário que aparece sobre o fundo do
+  /// tema, para ícones, textos e barras. No escuro, clareia as cores fechadas.
+  Color readable(Color color) {
+    if (!isDark) return color;
+    if (color == AppColors.brand) return AppColors.champagne;
+    final hsl = HSLColor.fromColor(color);
+    if (hsl.lightness >= 0.68) return color;
+    return hsl
+        .withLightness(0.68)
+        .withSaturation(hsl.saturation.clamp(0.0, 0.55))
+        .toColor();
+  }
+
+  @override
+  AppPalette copyWith() => this;
+
+  @override
+  AppPalette lerp(AppPalette? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
+
+extension AppPaletteContext on BuildContext {
+  AppPalette get palette {
+    final theme = Theme.of(this);
+    return theme.extension<AppPalette>() ??
+        (theme.brightness == Brightness.dark
+            ? AppPalette.dark
+            : AppPalette.light);
+  }
 }

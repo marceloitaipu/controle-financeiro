@@ -32,9 +32,9 @@ class BudgetProgressCard extends StatelessWidget {
   final VoidCallback? onLongPress;
 
   Color _progressColor(BuildContext context) {
-    if (progress.isOverBudget) return AppColors.danger;
-    if (progress.isAlert) return AppColors.warning;
-    return AppColors.income;
+    if (progress.isOverBudget) return context.palette.danger;
+    if (progress.isAlert) return context.palette.warning;
+    return context.palette.income;
   }
 
   @override
@@ -176,16 +176,16 @@ class BudgetProgressCard extends StatelessWidget {
                 AppSpacing.vXs,
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.warning_amber_rounded,
                       size: 14,
-                      color: AppColors.danger,
+                      color: context.palette.danger,
                     ),
                     AppSpacing.hXs,
                     Text(
                       'Estourado em ${CurrencyFormatter.format(-progress.remaining)}',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.danger,
+                        color: context.palette.danger,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -197,7 +197,7 @@ class BudgetProgressCard extends StatelessWidget {
                   'Restam ${CurrencyFormatter.format(progress.remaining)}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: progress.isAlert
-                        ? AppColors.warning
+                        ? context.palette.warning
                         : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -225,20 +225,20 @@ class _StatusBadge extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: AppColors.danger.withValues(alpha: 0.1),
+          color: context.palette.danger.withValues(alpha: 0.1),
           borderRadius: AppRadius.fullRadius,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.warning_rounded, size: 12, color: AppColors.danger),
+            Icon(Icons.warning_rounded, size: 12, color: context.palette.danger),
             const SizedBox(width: 4),
             Text(
               '$pct%',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.danger,
+                color: context.palette.danger,
               ),
             ),
           ],
@@ -250,15 +250,15 @@ class _StatusBadge extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: AppColors.warning.withValues(alpha: 0.1),
+          color: context.palette.warning.withValues(alpha: 0.1),
           borderRadius: AppRadius.fullRadius,
         ),
         child: Text(
           '$pct%',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: AppColors.warning,
+            color: context.palette.warning,
           ),
         ),
       );

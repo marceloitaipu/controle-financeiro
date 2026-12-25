@@ -35,11 +35,11 @@ class ReportBarChart extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Legenda
-        const Row(
+        Row(
           children: [
-            _Legend(color: AppColors.income, label: 'Receitas'),
+            _Legend(color: context.palette.income, label: 'Receitas'),
             SizedBox(width: AppSpacing.lg),
-            _Legend(color: AppColors.expense, label: 'Despesas'),
+            _Legend(color: context.palette.expense, label: 'Despesas'),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -92,13 +92,13 @@ class ReportBarChart extends StatelessWidget {
                   barRods: [
                     BarChartRodData(
                       toY: e.income / 100,
-                      color: AppColors.income,
+                      color: context.palette.income,
                       width: _kBarWidth,
                       borderRadius: AppRadius.chipRadius,
                     ),
                     BarChartRodData(
                       toY: e.expense / 100,
-                      color: AppColors.expense,
+                      color: context.palette.expense,
                       width: _kBarWidth,
                       borderRadius: AppRadius.chipRadius,
                     ),

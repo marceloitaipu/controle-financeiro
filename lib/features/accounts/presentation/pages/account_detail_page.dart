@@ -221,16 +221,16 @@ class _DetailContent extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.warning.withValues(alpha: 0.1),
+                  color: context.palette.warning.withValues(alpha: 0.1),
                   borderRadius: AppRadius.cardRadius,
                   border: Border.all(
-                    color: AppColors.warning.withValues(alpha: 0.4),
+                    color: context.palette.warning.withValues(alpha: 0.4),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber_rounded,
-                        color: AppColors.warning, size: 18),
+                    Icon(Icons.warning_amber_rounded,
+                        color: context.palette.warning, size: 18),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
@@ -287,8 +287,8 @@ class _InfoGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final balanceColor = account.balance >= 0
-        ? AppColors.income
-        : AppColors.expense;
+        ? context.palette.income
+        : context.palette.expense;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),

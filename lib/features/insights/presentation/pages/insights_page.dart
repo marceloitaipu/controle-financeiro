@@ -92,7 +92,7 @@ class _MonthSummaryCard extends ConsumerWidget {
 
     return summaryAsync.when(
       skipLoadingOnReload: true,
-      loading: () => _shimmerCard(),
+      loading: () => _shimmerCard(context),
       error: (_, __) => const SizedBox.shrink(),
       data: (summaries) {
         if (summaries.isEmpty) return const SizedBox.shrink();
@@ -140,7 +140,7 @@ class _MonthSummaryCard extends ConsumerWidget {
                     child: _SummaryTile(
                       label: 'Receitas',
                       value: current.income,
-                      color: AppColors.income,
+                      color: context.palette.income,
                       icon: Icons.arrow_downward_rounded,
                     ),
                   ),
@@ -149,7 +149,7 @@ class _MonthSummaryCard extends ConsumerWidget {
                     child: _SummaryTile(
                       label: 'Despesas',
                       value: current.expense,
-                      color: AppColors.expense,
+                      color: context.palette.expense,
                       icon: Icons.arrow_upward_rounded,
                     ),
                   ),
@@ -158,7 +158,7 @@ class _MonthSummaryCard extends ConsumerWidget {
                     child: _SummaryTile(
                       label: 'Saldo',
                       value: balance,
-                      color: balance >= 0 ? AppColors.income : AppColors.expense,
+                      color: balance >= 0 ? context.palette.income : context.palette.expense,
                       icon: balance >= 0
                           ? Icons.trending_up_rounded
                           : Icons.trending_down_rounded,
@@ -176,9 +176,9 @@ class _MonthSummaryCard extends ConsumerWidget {
   String _capitalize(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
-  Widget _shimmerCard() => Shimmer.fromColors(
-        baseColor: Colors.grey[300]!,
-        highlightColor: Colors.grey[100]!,
+  Widget _shimmerCard(BuildContext context) => Shimmer.fromColors(
+        baseColor: context.palette.shimmerBase,
+        highlightColor: context.palette.shimmerHighlight,
         child: Container(
           height: 140,
           decoration: const BoxDecoration(
@@ -244,7 +244,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = severity.color;
+    final color = severity.color(context);
     return Row(
       children: [
         Container(
@@ -284,13 +284,13 @@ class _EmptyState extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: AppColors.success.withValues(alpha: 0.1),
+              color: context.palette.success.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_circle_rounded,
               size: 36,
-              color: AppColors.success,
+              color: context.palette.success,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -321,8 +321,8 @@ class _ShimmerLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[300]!,
-      highlightColor: Colors.grey[100]!,
+      baseColor: context.palette.shimmerBase,
+      highlightColor: context.palette.shimmerHighlight,
       child: ListView(
         padding: AppSpacing.pagePadding,
         children: [

@@ -21,10 +21,10 @@ extension TransactionTypeLabel on TransactionType {
         TransactionType.transfer => Icons.swap_horiz_rounded,
       };
 
-  Color get color => switch (this) {
-        TransactionType.income => AppColors.income,
-        TransactionType.expense => AppColors.expense,
-        TransactionType.transfer => AppColors.transfer,
+  Color color(BuildContext context) => switch (this) {
+        TransactionType.income => context.palette.income,
+        TransactionType.expense => context.palette.expense,
+        TransactionType.transfer => context.palette.transfer,
       };
 }
 
@@ -71,16 +71,20 @@ class TransactionTypeChip extends StatelessWidget {
             avatar: Icon(
               type.icon,
               size: 18,
-              color: isSelected ? colorScheme.onPrimary : type.color,
+              color: isSelected
+                  ? AppColors.on(type.color(context))
+                  : type.color(context),
             ),
             label: Text(type.label),
-            selectedColor: type.color,
+            selectedColor: type.color(context),
             labelStyle: TextStyle(
-              color: isSelected ? Colors.white : colorScheme.onSurface,
+              color: isSelected
+                  ? AppColors.on(type.color(context))
+                  : colorScheme.onSurface,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
             ),
             side: BorderSide(
-              color: isSelected ? type.color : colorScheme.outlineVariant,
+              color: isSelected ? type.color(context) : colorScheme.outlineVariant,
             ),
             showCheckmark: false,
           ),

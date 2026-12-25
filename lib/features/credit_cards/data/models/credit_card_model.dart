@@ -2,6 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/credit_card.dart';
 
 final class CreditCardModel {
@@ -51,7 +52,7 @@ final class CreditCardModel {
       creditLimit: d['creditLimit'] as int,
       closingDay: d['closingDay'] as int,
       dueDay: d['dueDay'] as int,
-      colorHex: d['colorHex'] as String? ?? '#1565C0',
+      colorHex: AppColors.storedHex(d['colorHex'] as String?),
       paymentAccountId: d['paymentAccountId'] as String?,
       isActive: d['isActive'] as bool? ?? true,
       // Nulo até o servidor confirmar a gravação.

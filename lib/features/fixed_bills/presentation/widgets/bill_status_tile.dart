@@ -43,7 +43,7 @@ class BillStatusTile extends StatelessWidget {
     final bill = status.bill;
     final scheme = Theme.of(context).colorScheme;
     final overdue = status.isOverdue(DateTime.now());
-    final color = bill.isIncome ? AppColors.income : AppColors.expense;
+    final color = bill.isIncome ? context.palette.income : context.palette.expense;
 
     final subtitle = <String>[
       if (status.dueDate != null)
@@ -68,7 +68,7 @@ class BillStatusTile extends StatelessWidget {
                       BillPayment.autoDebit => Icons.autorenew_rounded,
                       BillPayment.scheduled => Icons.event_available_outlined,
                     }),
-          color: status.isPaid ? AppColors.income : color,
+          color: status.isPaid ? context.palette.income : color,
         ),
       ),
       title: Text(bill.name),

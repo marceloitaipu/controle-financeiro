@@ -47,7 +47,7 @@ class SecurityPage extends ConsumerWidget {
             children: [
               _SecurityTile(
                 icon: Icons.lock_reset_rounded,
-                iconColor: AppColors.info,
+                iconColor: context.palette.info,
                 title: 'Alterar senha',
                 subtitle:
                     'Enviar e-mail de redefinição para ${user?.email ?? ''}',
@@ -63,11 +63,11 @@ class SecurityPage extends ConsumerWidget {
           // ── Zona de perigo ─────────────────────────────────────────────────
           _SecurityCard(
             title: 'Zona de perigo',
-            titleColor: AppColors.danger,
+            titleColor: context.palette.danger,
             children: [
               _SecurityTile(
                 icon: Icons.delete_forever_rounded,
-                iconColor: AppColors.danger,
+                iconColor: context.palette.danger,
                 title: 'Excluir conta',
                 subtitle:
                     'Remove permanentemente sua conta e todos os dados',
@@ -146,13 +146,13 @@ class _InfoBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.info.withValues(alpha: 0.08),
-        border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
+        color: context.palette.info.withValues(alpha: 0.08),
+        border: Border.all(color: context.palette.info.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(AppSpacing.md),
       ),
       child: Row(
         children: [
-          const Icon(Icons.security_rounded, color: AppColors.info, size: 24),
+          Icon(Icons.security_rounded, color: context.palette.info, size: 24),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(

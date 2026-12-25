@@ -156,8 +156,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           OutlinedButton.icon(
             onPressed: isLoading ? null : _confirmLogout,
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.danger,
-              side: const BorderSide(color: AppColors.danger),
+              foregroundColor: context.palette.danger,
+              side: BorderSide(color: context.palette.danger),
             ),
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Sair da conta'),

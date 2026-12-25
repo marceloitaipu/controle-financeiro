@@ -40,7 +40,7 @@ class AccountsPage extends ConsumerWidget {
         ],
       ),
       body: accountsAsync.when(
-        loading: () => _buildShimmer(),
+        loading: () => _buildShimmer(context),
         error: (_, __) => AppErrorWidget(
           message: 'Erro ao carregar contas.',
           onRetry: () => ref.invalidate(watchAccountsProvider),
@@ -79,15 +79,8 @@ class AccountsPage extends ConsumerWidget {
             ),
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.xl2),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.seed,
-                    AppColors.seed.withValues(alpha: 0.8),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+              decoration: const BoxDecoration(
+                color: AppColors.brand,
                 borderRadius: AppRadius.cardRadius,
               ),
               child: Column(
@@ -212,14 +205,14 @@ class AccountsPage extends ConsumerWidget {
 
   // ── Shimmer de carregamento ───────────────────────────────────────────────
 
-  Widget _buildShimmer() {
+  Widget _buildShimmer(BuildContext context) {
     return ListView.separated(
       padding: const EdgeInsets.all(AppSpacing.lg),
       itemCount: 4,
       separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (_, __) => Shimmer.fromColors(
-        baseColor: Colors.grey.shade300,
-        highlightColor: Colors.grey.shade100,
+        baseColor: context.palette.shimmerBase,
+        highlightColor: context.palette.shimmerHighlight,
         child: Container(
           height: 128,
           decoration: const BoxDecoration(

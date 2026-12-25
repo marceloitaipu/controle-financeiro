@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../categories/domain/entities/category.dart';
@@ -56,7 +57,7 @@ class _CategoryPickerSheet extends ConsumerWidget {
       expand: false,
       builder: (_, scrollController) => Container(
         decoration: BoxDecoration(
-          color: colorScheme.surface,
+          color: context.palette.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
@@ -156,6 +157,7 @@ class _CategoryGridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = context.palette.readable(category.color);
     final colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(
@@ -164,12 +166,12 @@ class _CategoryGridItem extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
           color: isSelected
-              ? category.color.withValues(alpha: 0.15)
+              ? color.withValues(alpha: 0.15)
               : colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
           borderRadius: AppRadius.cardRadius,
           border: Border.all(
             color: isSelected
-                ? category.color
+                ? color
                 : colorScheme.outlineVariant.withValues(alpha: 0.4),
             width: isSelected ? 2 : 1,
           ),
@@ -179,7 +181,7 @@ class _CategoryGridItem extends StatelessWidget {
           children: [
             Icon(
               category.icon,
-              color: category.color,
+              color: color,
               size: 28,
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -192,7 +194,7 @@ class _CategoryGridItem extends StatelessWidget {
                   fontWeight:
                       isSelected ? FontWeight.w600 : FontWeight.w400,
                   color: isSelected
-                      ? category.color
+                      ? color
                       : colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,

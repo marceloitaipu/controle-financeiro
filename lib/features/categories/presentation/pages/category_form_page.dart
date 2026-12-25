@@ -201,7 +201,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
                   ? 'Prévia'
                   : _nameController.text,
               icon: _selectedIcon,
-              color: _selectedColor,
+              color: context.palette.readable(_selectedColor),
               type: _selectedType,
             ),
             const SizedBox(height: AppSpacing.xl2),
@@ -248,7 +248,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
             const SizedBox(height: AppSpacing.sm),
             _IconGrid(
               selectedIcon: _selectedIcon,
-              accentColor: _selectedColor,
+              accentColor: context.palette.readable(_selectedColor),
               onChanged: (icon) =>
                   setState(() => _selectedIcon = icon),
             ),
@@ -291,7 +291,7 @@ class _CategoryPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isIncome = type == CategoryType.income;
-    final typeColor = isIncome ? AppColors.income : AppColors.expense;
+    final typeColor = isIncome ? context.palette.income : context.palette.expense;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -375,7 +375,7 @@ class _TypeToggle extends StatelessWidget {
           child: _TypeButton(
             label: 'Despesa',
             icon: Icons.arrow_downward_rounded,
-            color: AppColors.expense,
+            color: context.palette.expense,
             isSelected: selected == CategoryType.expense,
             onTap: () => onChanged(CategoryType.expense),
           ),
@@ -385,7 +385,7 @@ class _TypeToggle extends StatelessWidget {
           child: _TypeButton(
             label: 'Receita',
             icon: Icons.arrow_upward_rounded,
-            color: AppColors.income,
+            color: context.palette.income,
             isSelected: selected == CategoryType.income,
             onTap: () => onChanged(CategoryType.income),
           ),

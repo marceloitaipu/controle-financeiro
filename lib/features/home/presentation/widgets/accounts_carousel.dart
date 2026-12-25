@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_shadows.dart';
@@ -26,7 +27,7 @@ class AccountsCarousel extends ConsumerWidget {
     final isVisible = ref.watch(balanceVisibilityProvider);
 
     return accountsAsync.when(
-      loading: () => _buildShimmer(),
+      loading: () => _buildShimmer(context),
       error: (_, __) => const SizedBox.shrink(),
       data: (accounts) {
         if (accounts.isEmpty) {
@@ -50,7 +51,7 @@ class AccountsCarousel extends ConsumerWidget {
     );
   }
 
-  Widget _buildShimmer() {
+  Widget _buildShimmer(BuildContext context) {
     return SizedBox(
       height: 120,
       child: ListView.separated(
@@ -59,8 +60,8 @@ class AccountsCarousel extends ConsumerWidget {
         itemCount: 3,
         separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (_, __) => Shimmer.fromColors(
-          baseColor: Colors.grey.shade300,
-          highlightColor: Colors.grey.shade100,
+          baseColor: context.palette.shimmerBase,
+          highlightColor: context.palette.shimmerHighlight,
           child: Container(
             width: 150,
             decoration: const BoxDecoration(

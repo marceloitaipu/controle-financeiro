@@ -7,13 +7,42 @@ import 'app_colors.dart';
 abstract final class AppTheme {
   // ── ColorScheme ───────────────────────────────────────────────────────────
   static final ColorScheme _lightColorScheme = ColorScheme.fromSeed(
-    seedColor: AppColors.seed,
+    seedColor: AppColors.champagne,
     brightness: Brightness.light,
+  ).copyWith(
+    primary: const Color(0xFF6B5327),
+    onPrimary: Colors.white,
+    primaryContainer: const Color(0xFFEFE0C4),
+    onPrimaryContainer: AppColors.brand,
+    error: AppPalette.light.danger,
   );
 
   static final ColorScheme _darkColorScheme = ColorScheme.fromSeed(
-    seedColor: AppColors.seed,
+    seedColor: AppColors.champagne,
     brightness: Brightness.dark,
+    // Superfícies em cinza neutro, sem puxar para o tom do champagne.
+    dynamicSchemeVariant: DynamicSchemeVariant.neutral,
+  ).copyWith(
+    primary: AppColors.champagne,
+    onPrimary: AppColors.graphite,
+    primaryContainer: AppColors.brand,
+    onPrimaryContainer: const Color(0xFFF1E4CB),
+    secondary: AppColors.champagne,
+    onSecondary: AppColors.graphite,
+    secondaryContainer: AppColors.brand,
+    onSecondaryContainer: const Color(0xFFF1E4CB),
+    surface: AppColors.graphite,
+    onSurface: const Color(0xFFF2F0EC),
+    onSurfaceVariant: const Color(0xFFB9B4AC),
+    surfaceContainerLowest: AppColors.graphite,
+    surfaceContainerLow: const Color(0xFF212121),
+    surfaceContainer: const Color(0xFF242424),
+    surfaceContainerHigh: AppColors.graphiteSurface,
+    surfaceContainerHighest: const Color(0xFF333333),
+    outline: const Color(0xFF7D776D),
+    outlineVariant: const Color(0xFF3A3834),
+    error: AppPalette.dark.danger,
+    onError: AppColors.graphite,
   );
 
   // ── TextTheme ─────────────────────────────────────────────────────────────
@@ -44,7 +73,9 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: cs.outlineVariant, width: 1),
         ),
-        color: cs.surface,
+        color: cs.brightness == Brightness.dark
+            ? AppPalette.dark.card
+            : AppPalette.light.card,
         margin: EdgeInsets.zero,
       );
 
@@ -185,6 +216,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       fontFamily: 'Inter',
       colorScheme: cs,
+      extensions: const [AppPalette.light],
       textTheme: _buildTextTheme(cs),
       appBarTheme: _appBarTheme(cs),
       cardTheme: _cardTheme(cs),
@@ -211,6 +243,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       fontFamily: 'Inter',
       colorScheme: cs,
+      extensions: const [AppPalette.dark],
       textTheme: _buildTextTheme(cs),
       appBarTheme: _appBarTheme(cs),
       cardTheme: _cardTheme(cs),

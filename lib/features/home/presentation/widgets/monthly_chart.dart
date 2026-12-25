@@ -25,7 +25,7 @@ class MonthlyBarChart extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: context.palette.card,
         borderRadius: AppRadius.cardRadius,
         boxShadow: AppShadows.sm,
         border: Border.all(
@@ -38,11 +38,11 @@ class MonthlyBarChart extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              _Legend(color: AppColors.income, label: 'Receitas'),
+              _Legend(color: context.palette.income, label: 'Receitas'),
               SizedBox(width: AppSpacing.lg),
-              _Legend(color: AppColors.expense, label: 'Despesas'),
+              _Legend(color: context.palette.expense, label: 'Despesas'),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -50,7 +50,7 @@ class MonthlyBarChart extends ConsumerWidget {
             height: 180,
             child: summaryAsync.when(
               skipLoadingOnReload: true,
-              loading: () => _buildShimmer(),
+              loading: () => _buildShimmer(context),
               error: (_, __) => const Center(
                 child: Text('Erro ao carregar gráfico'),
               ),
@@ -62,10 +62,10 @@ class MonthlyBarChart extends ConsumerWidget {
     );
   }
 
-  Widget _buildShimmer() {
+  Widget _buildShimmer(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey.shade300,
-      highlightColor: Colors.grey.shade100,
+      baseColor: context.palette.shimmerBase,
+      highlightColor: context.palette.shimmerHighlight,
       child: Container(
         decoration: const BoxDecoration(
           color: Colors.grey,
@@ -112,7 +112,7 @@ class MonthlyBarChart extends ConsumerWidget {
               return BarTooltipItem(
                 '${isIncome ? '↑' : '↓'} ${CurrencyFormatter.formatCompact(value)}',
                 TextStyle(
-                  color: isIncome ? AppColors.income : AppColors.expense,
+                  color: isIncome ? context.palette.income : context.palette.expense,
                   fontWeight: FontWeight.w600,
                   fontSize: 11,
                 ),
@@ -176,7 +176,7 @@ class MonthlyBarChart extends ConsumerWidget {
             barRods: [
               BarChartRodData(
                 toY: s.income.toDouble(),
-                color: AppColors.income,
+                color: context.palette.income,
                 width: 10,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(4),
@@ -184,7 +184,7 @@ class MonthlyBarChart extends ConsumerWidget {
               ),
               BarChartRodData(
                 toY: s.expense.toDouble(),
-                color: AppColors.expense,
+                color: context.palette.expense,
                 width: 10,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(4),

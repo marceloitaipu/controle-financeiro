@@ -2,6 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
@@ -25,7 +26,7 @@ class CategoryRankList extends StatelessWidget {
     return Column(
       children: List.generate(data.length > 10 ? 10 : data.length, (i) {
         final item = data[i];
-        final color = _parseColor(item.colorHex);
+        final color = context.palette.readable(_parseColor(item.colorHex));
         return _CategoryRow(
           rank: i + 1,
           item: item,

@@ -24,8 +24,9 @@ class ThemeModeNotifier extends _$ThemeModeNotifier {
     final saved = prefs.getString(AppConstants.kThemeModeKey);
     return switch (saved) {
       'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      'system' => ThemeMode.system,
+      // O visual do app foi pensado no escuro; os outros são por escolha.
+      _ => ThemeMode.dark,
     };
   }
 

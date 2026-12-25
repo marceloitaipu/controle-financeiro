@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/validators.dart';
@@ -487,16 +488,16 @@ class _CategoriesPreviewPage extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           AppSpacing.vXl2,
-          const _CategoryGroupPreview(
+          _CategoryGroupPreview(
             title: 'Receitas',
-            color: Color(0xFF2E7D32),
+            color: context.palette.success,
             icon: Icons.trending_up_rounded,
             names: incomeNames,
           ),
           AppSpacing.vLg,
-          const _CategoryGroupPreview(
+          _CategoryGroupPreview(
             title: 'Despesas',
-            color: Color(0xFFE53935),
+            color: context.palette.expense,
             icon: Icons.trending_down_rounded,
             names: expenseNames,
           ),

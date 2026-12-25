@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_input_formatter.dart';
@@ -15,7 +16,7 @@ import '../../../../core/theme/icon_registry.dart';
 
 /// Paleta de cores predefinidas para contas.
 const _kColorPalette = [
-  '#1565C0',
+  AppColors.brandHex,
   '#2E7D32',
   '#C62828',
   '#F57C00',
@@ -249,7 +250,8 @@ class _AccountFormPageState extends ConsumerState<AccountFormPage> {
             const SizedBox(height: AppSpacing.sm),
             _IconPicker(
               selectedCodePoint: _selectedIconCodePoint,
-              selectedColor: _parseColor(_selectedColorHex),
+              selectedColor:
+                  context.palette.readable(_parseColor(_selectedColorHex)),
               onChanged: (cp) =>
                   setState(() => _selectedIconCodePoint = cp),
             ),

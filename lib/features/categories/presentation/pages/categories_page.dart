@@ -139,8 +139,8 @@ class _CategoryTab extends ConsumerWidget {
               label: 'Personalizadas',
               icon: Icons.tune_rounded,
               color: type == CategoryType.income
-                  ? AppColors.income
-                  : AppColors.expense,
+                  ? context.palette.income
+                  : context.palette.expense,
             ),
             if (custom.isEmpty)
               _EmptyCustomState(type: type)
@@ -258,17 +258,17 @@ class _CategoryTile extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.1),
+                color: context.palette.warning.withValues(alpha: 0.1),
                 borderRadius: AppRadius.cardRadius,
                 border: Border.all(
-                  color: AppColors.warning.withValues(alpha: 0.4),
+                  color: context.palette.warning.withValues(alpha: 0.4),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.info_outline_rounded,
-                    color: AppColors.warning,
+                    color: context.palette.warning,
                     size: 16,
                   ),
                   SizedBox(width: AppSpacing.sm),
@@ -324,16 +324,17 @@ class _CategoryIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = context.palette.readable(category.color);
     return Container(
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: category.color.withValues(alpha: 0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Icon(
         category.icon,
-        color: category.color,
+        color: color,
         size: 22,
       ),
     );

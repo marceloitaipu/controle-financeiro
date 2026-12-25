@@ -77,9 +77,9 @@ class _DetailContent extends ConsumerWidget {
     final tx = transaction;
 
     final typeColor = switch (tx.type) {
-      TransactionType.income => AppColors.income,
-      TransactionType.expense => AppColors.expense,
-      TransactionType.transfer => AppColors.transfer,
+      TransactionType.income => context.palette.income,
+      TransactionType.expense => context.palette.expense,
+      TransactionType.transfer => context.palette.transfer,
     };
 
     final typeLabel = switch (tx.type) {
@@ -96,8 +96,8 @@ class _DetailContent extends ConsumerWidget {
     };
 
     final statusColor = switch (tx.status) {
-      TransactionStatus.completed => AppColors.success,
-      TransactionStatus.pending => AppColors.warning,
+      TransactionStatus.completed => context.palette.success,
+      TransactionStatus.pending => context.palette.warning,
       TransactionStatus.cancelled => colorScheme.onSurfaceVariant,
     };
 
@@ -382,8 +382,9 @@ class _CategoryTile extends ConsumerWidget {
           Icon(
             cat?.icon ?? Icons.category_outlined,
             size: 20,
-            color: cat?.color ??
-                Theme.of(context).colorScheme.onSurfaceVariant,
+            color: cat != null
+                ? context.palette.readable(cat.color)
+                : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           const SizedBox(width: AppSpacing.md),
           Column(

@@ -111,7 +111,7 @@ class _SummaryTable extends StatelessWidget {
         CurrencyFormatter.format(summary.expectedIncomePerMonth),
         [for (final x in p) x.income],
         summary.totalIncome,
-        color: AppColors.income,
+        color: context.palette.income,
         bold: true,
       ),
       _row(
@@ -119,7 +119,7 @@ class _SummaryTable extends StatelessWidget {
         CurrencyFormatter.format(summary.expectedExpensePerMonth),
         [for (final x in p) x.expense],
         summary.totalExpense,
-        color: AppColors.expense,
+        color: context.palette.expense,
         bold: true,
       ),
       _row(

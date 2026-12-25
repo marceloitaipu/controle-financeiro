@@ -24,7 +24,7 @@ class QuickActionsRow extends StatelessWidget {
           _QuickAction(
             icon: Icons.add_circle_outline_rounded,
             label: 'Receita',
-            color: AppColors.income,
+            color: context.palette.income,
             onTap: () => context.pushNamed(
               AppRoutes.transactionNewName,
               queryParameters: {'type': 'income'},
@@ -33,7 +33,7 @@ class QuickActionsRow extends StatelessWidget {
           _QuickAction(
             icon: Icons.remove_circle_outline_rounded,
             label: 'Despesa',
-            color: AppColors.expense,
+            color: context.palette.expense,
             onTap: () => context.pushNamed(
               AppRoutes.transactionNewName,
               queryParameters: {'type': 'expense'},
@@ -42,7 +42,7 @@ class QuickActionsRow extends StatelessWidget {
           _QuickAction(
             icon: Icons.swap_horiz_rounded,
             label: 'Transferir',
-            color: AppColors.transfer,
+            color: Theme.of(context).colorScheme.primary,
             onTap: () => context.pushNamed(
               AppRoutes.transactionNewName,
               queryParameters: {'type': 'transfer'},
@@ -51,31 +51,31 @@ class QuickActionsRow extends StatelessWidget {
           _QuickAction(
             icon: Icons.receipt_long_outlined,
             label: 'Contas fixas',
-            color: const Color(0xFFAD1457),
+            color: Theme.of(context).colorScheme.primary,
             onTap: () => context.push(AppRoutes.fixedBills),
           ),
           _QuickAction(
             icon: Icons.account_balance_outlined,
             label: 'Contas',
-            color: const Color(0xFF6A1B9A),
+            color: Theme.of(context).colorScheme.primary,
             onTap: () => context.push(AppRoutes.accounts),
           ),
           _QuickAction(
             icon: Icons.flag_outlined,
             label: 'Metas',
-            color: const Color(0xFF2E7D32),
+            color: Theme.of(context).colorScheme.primary,
             onTap: () => context.push(AppRoutes.goals),
           ),
           _QuickAction(
             icon: Icons.pie_chart_outline_rounded,
             label: 'Orçamentos',
-            color: const Color(0xFFE65100),
+            color: Theme.of(context).colorScheme.primary,
             onTap: () => context.push(AppRoutes.budgets),
           ),
           _QuickAction(
             icon: Icons.bar_chart_rounded,
             label: 'Relatórios',
-            color: const Color(0xFF00838F),
+            color: Theme.of(context).colorScheme.primary,
             onTap: () => context.push(AppRoutes.reports),
           ),
         ],
@@ -108,12 +108,8 @@ class _QuickAction extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
               shape: BoxShape.circle,
-              border: Border.all(
-                color: color.withValues(alpha: 0.25),
-                width: 1.5,
-              ),
             ),
             child: Icon(icon, color: color, size: 24),
           ),
