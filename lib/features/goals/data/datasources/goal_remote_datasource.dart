@@ -14,7 +14,14 @@ abstract interface class GoalRemoteDataSource {
   Future<GoalModel> createGoal(GoalModel model);
   Future<GoalModel> updateGoal(GoalModel model);
   Future<void> deleteGoal(String userId, String id);
-  Future<void> addProgress(String userId, String goalId, int amount);
+  /// Soma [amount] ao valor guardado. Repetir com o mesmo [depositId] corrige
+  /// o depósito em vez de somar outro.
+  Future<void> addProgress(
+    String userId,
+    String goalId,
+    int amount, {
+    required String depositId,
+  });
 }
 
 final class GoalRemoteDataSourceImpl implements GoalRemoteDataSource {
@@ -65,7 +72,7 @@ final class GoalRemoteDataSourceImpl implements GoalRemoteDataSource {
       final toSave = model.id.isEmpty
           ? GoalModel.fromEntity(model.toEntity().copyWith(id: ref.id))
           : model;
-      await ref.set(toSave.toFirestore());
+      await confirmOrQueue(ref.set(toSave.toFirestore()));
       return toSave;
     } catch (e, st) {
       AppLogger.error('GoalDS.create', e, st);
@@ -76,9 +83,9 @@ final class GoalRemoteDataSourceImpl implements GoalRemoteDataSource {
   @override
   Future<GoalModel> updateGoal(GoalModel model) async {
     try {
-      await _col(model.userId).doc(model.id).update(
+      await confirmOrQueue(_col(model.userId).doc(model.id).update(
             clearMissing(model.toFirestore(), const ['linkedAccountId']),
-          );
+          ));
       return model;
     } catch (e, st) {
       AppLogger.error('GoalDS.update', e, st);
@@ -89,9 +96,9 @@ final class GoalRemoteDataSourceImpl implements GoalRemoteDataSource {
   @override
   Future<void> deleteGoal(String userId, String id) async {
     try {
-      await _col(userId)
+      await confirmOrQueue(_col(userId)
           .doc(id)
-          .update({'status': GoalStatus.cancelled.name});
+          .update({'status': GoalStatus.cancelled.name}));
     } catch (e, st) {
       AppLogger.error('GoalDS.delete', e, st);
       throw const UnexpectedException();
@@ -102,22 +109,32 @@ final class GoalRemoteDataSourceImpl implements GoalRemoteDataSource {
   Future<void> addProgress(
     String userId,
     String goalId,
-    int amount,
-  ) async {
+    int amount, {
+    required String depositId,
+  }) async {
     try {
       final ref = _col(userId).doc(goalId);
-      await firestore.runTransaction((tx) async {
+      await onServer(() => firestore.runTransaction((tx) async {
         final snap = await tx.get(ref);
-        final current = snap.data()?['currentAmount'] as int? ?? 0;
+        // Se a tentativa anterior chegou ao servidor depois do prazo, parte do
+        // valor de antes dela.
+        final last = snap.data()?['lastDeposit'] as Map<String, dynamic>?;
+        final current = last?['id'] == depositId
+            ? last!['from'] as int
+            : snap.data()?['currentAmount'] as int? ?? 0;
         final target = snap.data()?['targetAmount'] as int? ?? 0;
-        final updated = (current + amount).clamp(0, target * 2);
+        final updated = current + amount < 0 ? 0 : current + amount;
         final isCompleted = updated >= target;
         tx.update(ref, {
           'currentAmount': updated,
-          if (isCompleted) 'status': GoalStatus.completed.name,
+          'status':
+              (isCompleted ? GoalStatus.completed : GoalStatus.active).name,
+          'lastDeposit': {'id': depositId, 'from': current},
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      });
+      }));
+    } on AppException {
+      rethrow;
     } catch (e, st) {
       AppLogger.error('GoalDS.addProgress', e, st);
       throw const UnexpectedException();

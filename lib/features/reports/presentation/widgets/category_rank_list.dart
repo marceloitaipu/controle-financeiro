@@ -122,7 +122,7 @@ class _CategoryRow extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
-                      '${(item.percentage * 100).toStringAsFixed(1)}%',
+                      '${(item.percentage * 100).toStringAsFixed(1).replaceAll('.', ',')}%',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

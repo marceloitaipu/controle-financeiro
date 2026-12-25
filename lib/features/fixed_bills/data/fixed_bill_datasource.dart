@@ -3,6 +3,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart' hide Transaction;
 
 import '../../../core/utils/financial_period.dart';
+import '../../../core/utils/firestore_helper.dart';
 import '../../transactions/data/models/transaction_model.dart';
 import '../../transactions/domain/entities/transaction.dart';
 import '../domain/fixed_bill.dart';
@@ -43,11 +44,12 @@ class FixedBillDataSource {
       id: ref.id,
       autoFrom: from != null && from.isAfter(today) ? from : today,
     );
-    await ref.set(saved.toMap(), SetOptions(merge: true));
+    await confirmOrQueue(ref.set(saved.toMap(), SetOptions(merge: true)));
     return saved;
   }
 
-  Future<void> delete(String id) => _bills.doc(id).delete();
+  Future<void> delete(String id) =>
+      confirmOrQueue(_bills.doc(id).delete());
 
   /// Começa a acompanhar os vencimentos da conta [id] a partir de [today].
   Future<void> startAutomatic(String id, DateTime today) {

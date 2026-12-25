@@ -1,6 +1,7 @@
 // test/features/credit_cards/domain/invoice_entity_test.dart
 
 import 'package:controle_financeiro/features/credit_cards/domain/entities/invoice.dart';
+import 'package:controle_financeiro/features/credit_cards/domain/invoice_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -29,6 +30,18 @@ void main() {
       createdAt: createdAt ?? baseDate,
     );
   }
+
+  test('usedLimit soma as faturas em aberto e ignora as pagas', () {
+    expect(
+      usedLimit([
+        makeInvoice(totalAmount: 15000, status: InvoiceStatus.paid),
+        makeInvoice(totalAmount: 20000, status: InvoiceStatus.closed),
+        makeInvoice(totalAmount: 5000),
+      ]),
+      25000,
+    );
+    expect(usedLimit(const []), 0);
+  });
 
   // ── totalAmountInReais ────────────────────────────────────────────────────
   group('Invoice.totalAmountInReais', () {

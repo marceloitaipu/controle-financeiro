@@ -8,7 +8,6 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/credit_card.dart';
-import '../../domain/entities/invoice.dart';
 import '../../domain/invoice_calculator.dart';
 import '../providers/credit_card_providers.dart';
 import '../widgets/credit_card_widget.dart';
@@ -69,18 +68,8 @@ class _CardItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final invoicesAsync = ref.watch(watchInvoicesProvider(card.id));
-    final now = DateTime.now();
-    final currentYearMonth = computeInvoiceYearMonth(now, card.closingDay);
 
-    Invoice? currentInvoice;
-    if (invoicesAsync.hasValue) {
-      try {
-        currentInvoice = invoicesAsync.value!
-            .firstWhere((inv) => inv.yearMonth == currentYearMonth);
-      } catch (_) {
-        currentInvoice = null;
-      }
-    }
+    final invoices = invoicesAsync.value;
 
     return GestureDetector(
       onTap: () => context.pushNamed(
@@ -92,7 +81,7 @@ class _CardItem extends ConsumerWidget {
         tag: 'card_${card.id}',
         child: CreditCardWidget(
           card: card,
-          usedAmount: currentInvoice?.totalAmount,
+          usedAmount: invoices == null ? null : usedLimit(invoices),
         ),
       ),
     );

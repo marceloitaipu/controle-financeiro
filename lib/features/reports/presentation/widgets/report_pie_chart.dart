@@ -84,7 +84,7 @@ class _ReportPieChartState extends State<ReportPieChart> {
                     color: color,
                     radius: touched ? 72 : 58,
                     title: touched
-                        ? '${(item.percentage * 100).toStringAsFixed(1)}%'
+                        ? '${(item.percentage * 100).toStringAsFixed(1).replaceAll('.', ',')}%'
                         : '',
                     titleStyle: const TextStyle(
                       color: Colors.white,

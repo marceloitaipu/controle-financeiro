@@ -56,7 +56,7 @@ final class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
       final toSave = model.id.isEmpty
           ? AccountModel.fromEntity(model.toEntity().copyWith(id: ref.id))
           : model;
-      await ref.set(toSave.toFirestore());
+      await confirmOrQueue(ref.set(toSave.toFirestore()));
       return toSave;
     } catch (e, st) {
       AppLogger.error('AccountDS.create', e, st);
@@ -83,7 +83,7 @@ final class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
   @override
   Future<void> deleteAccount(String userId, String id) async {
     try {
-      await _col(userId).doc(id).delete();
+      await confirmOrQueue(_col(userId).doc(id).delete());
     } catch (e, st) {
       AppLogger.error('AccountDS.delete', e, st);
       throw const UnexpectedException();

@@ -136,6 +136,7 @@ abstract final class AppTheme {
             return TextStyle(
               fontFamily: 'Inter',
               fontSize: 11,
+              letterSpacing: 0,
               fontWeight: FontWeight.w600,
               color: cs.onSurface,
             );
@@ -143,6 +144,7 @@ abstract final class AppTheme {
           return TextStyle(
             fontFamily: 'Inter',
             fontSize: 11,
+            letterSpacing: 0,
             fontWeight: FontWeight.w400,
             color: cs.onSurfaceVariant,
           );

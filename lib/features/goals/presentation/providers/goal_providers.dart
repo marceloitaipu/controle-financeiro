@@ -134,10 +134,16 @@ class GoalNotifier extends _$GoalNotifier {
   }
 
   /// Deposita (positivo) ou retira (negativo) valor da meta.
-  Future<bool> addProgress(String goalId, int amountCents) async {
+  /// Use o mesmo [depositId] ao tentar de novo o mesmo depósito.
+  Future<bool> addProgress(
+    String goalId,
+    int amountCents, {
+    required String depositId,
+  }) async {
     state = const AsyncLoading();
-    final result =
-        await ref.read(goalRepositoryProvider).addProgress(goalId, amountCents);
+    final result = await ref
+        .read(goalRepositoryProvider)
+        .addProgress(goalId, amountCents, depositId: depositId);
     return result.fold(
       (failure) {
         state = AsyncError(failure.message, StackTrace.current);

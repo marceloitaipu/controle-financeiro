@@ -1,5 +1,6 @@
 // lib/main.dart
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +32,13 @@ Future<void> main() async {
     runApp(_StartupErrorApp(error: e));
     return;
   }
+
+  // Guarda os dados no aparelho. No celular isso já é o padrão; na web, sem
+  // esta opção, o que foi lançado sem internet se perde ao fechar a aba.
+  FirebaseFirestore.instance.settings = const Settings(
+    persistenceEnabled: true,
+    webPersistentTabManager: WebPersistentMultipleTabManager(),
+  );
 
   // ── Crashlytics ───────────────────────────────────────────────────────────
   // Crashlytics não suporta web — ignorado nessa plataforma.

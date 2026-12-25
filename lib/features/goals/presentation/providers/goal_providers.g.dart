@@ -249,7 +249,7 @@ final class GoalNotifierProvider
   }
 }
 
-String _$goalNotifierHash() => r'57af3fa406e2a8a712738b23237a2fa58a7174b8';
+String _$goalNotifierHash() => r'8e89f1b0043d5186cf813dd0956c494574db7421';
 
 /// Notifier responsável por criar, editar, remover e depositar nas metas.
 // Vive durante todo o app: descartado no meio de uma gravação, o notifier

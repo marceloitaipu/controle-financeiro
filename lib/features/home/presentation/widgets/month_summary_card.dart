@@ -228,7 +228,7 @@ class _ResultTile extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            CurrencyFormatter.formatCompact(result.abs()),
+            CurrencyFormatter.formatCompact(result),
             style: AppTextStyles.currencySmall.copyWith(color: color),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
