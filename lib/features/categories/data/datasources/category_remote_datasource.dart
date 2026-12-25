@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/constants/default_categories.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/firestore_helper.dart';
 import '../../domain/entities/category.dart';
 import '../models/category_model.dart';
 
@@ -77,7 +78,7 @@ final class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
       final toSave = model.id.isEmpty
           ? CategoryModel.fromEntity(model.toEntity().copyWith(id: docRef.id))
           : model;
-      await docRef.set(toSave.toFirestore());
+      await confirmOrQueue(docRef.set(toSave.toFirestore()));
       return toSave;
     } catch (e, st) {
       AppLogger.error('Erro ao criar categoria', e, st);
@@ -88,7 +89,7 @@ final class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
   @override
   Future<CategoryModel> updateCategory(CategoryModel model) async {
     try {
-      await _col(model.userId).doc(model.id).update(model.toFirestore());
+      await confirmOrQueue(_col(model.userId).doc(model.id).update(model.toFirestore()));
       return model;
     } catch (e, st) {
       AppLogger.error('Erro ao atualizar categoria', e, st);
@@ -99,7 +100,7 @@ final class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
   @override
   Future<void> deleteCategory(String userId, String id) async {
     try {
-      await _col(userId).doc(id).delete();
+      await confirmOrQueue(_col(userId).doc(id).delete());
     } catch (e, st) {
       AppLogger.error('Erro ao deletar categoria', e, st);
       throw const UnexpectedException();

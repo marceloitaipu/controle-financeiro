@@ -10,8 +10,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/router/app_router.dart';
+import 'core/theme/app_spacing.dart';
 import 'core/theme/app_theme.dart';
 import 'features/fixed_bills/presentation/providers/auto_pay_provider.dart';
+import 'shared/providers/connection_provider.dart';
 import 'shared/providers/theme_provider.dart';
 
 /// Widget raiz do aplicativo.
@@ -87,10 +89,67 @@ class App extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
-            child: child,
+            child: _OfflineNotice(child: child ?? const SizedBox.shrink()),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Faixa no rodapé enquanto o app está sem falar com o servidor.
+class _OfflineNotice extends ConsumerWidget {
+  const _OfflineNotice({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final offline = ref.watch(serverOfflineProvider);
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeBottom: offline,
+            child: child,
+          ),
+        ),
+        if (offline)
+          Material(
+            color: scheme.errorContainer,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.cloud_off_rounded,
+                      size: 18,
+                      color: scheme.onErrorContainer,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Sem conexão com o servidor. Pode faltar algum '
+                        'lançamento. O que você salvar será enviado depois.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

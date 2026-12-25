@@ -115,3 +115,9 @@ Invoice _invoice(
     updatedAt: saved?.updatedAt,
   );
 }
+
+/// Quanto do limite está ocupado: a soma das faturas ainda não pagas,
+/// inclusive as parcelas dos próximos meses.
+int usedLimit(Iterable<Invoice> invoices) => invoices
+    .where((i) => i.status != InvoiceStatus.paid)
+    .fold(0, (total, i) => total + i.totalAmount);

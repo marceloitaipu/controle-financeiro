@@ -171,7 +171,7 @@ final class TransactionRemoteDataSourceImpl
         }
       }
 
-      await batch.commit();
+      await confirmOrQueue(batch.commit());
       return toSave;
     } catch (e, st) {
       AppLogger.error('TransactionDS.create', e, st);
@@ -201,7 +201,7 @@ final class TransactionRemoteDataSourceImpl
         savedModels.add(toSave);
       }
 
-      await batch.commit();
+      await confirmOrQueue(batch.commit());
       return savedModels;
     } catch (e, st) {
       AppLogger.error('TransactionDS.createBatch', e, st);
@@ -248,7 +248,7 @@ final class TransactionRemoteDataSourceImpl
         await _onlyExistingAccounts(model.userId, changes),
       );
 
-      await batch.commit();
+      await confirmOrQueue(batch.commit());
       return toSave;
     } catch (e, st) {
       AppLogger.error('TransactionDS.update', e, st);
@@ -289,7 +289,7 @@ final class TransactionRemoteDataSourceImpl
         await _onlyExistingAccounts(model.userId, changes),
       );
 
-      await batch.commit();
+      await confirmOrQueue(batch.commit());
     } catch (e, st) {
       AppLogger.error('TransactionDS.delete', e, st);
       throw const UnexpectedException();

@@ -112,7 +112,7 @@ class GoalDetailPage extends ConsumerWidget {
                   ),
                 ),
                 actions: [
-                  if (goal.status == GoalStatus.active) ...[
+                  if (goal.status != GoalStatus.cancelled) ...[
                     IconButton(
                       icon: const Icon(Icons.edit_outlined),
                       color: Colors.white,
@@ -291,7 +291,7 @@ class _ProgressCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${pct.toStringAsFixed(1)}%',
+                  '${pct.toStringAsFixed(1).replaceAll('.', ',')}%',
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: color,

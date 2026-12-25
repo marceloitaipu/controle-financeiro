@@ -328,13 +328,15 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             ],
 
             // ── Status ────────────────────────────────────────────────────────
+            // Compra no cartão não tem status: quem é paga é a fatura.
+            if (!_useCreditCard) ...[
             const _SectionLabel('Status'),
             const SizedBox(height: AppSpacing.sm),
             _StatusToggle(
               status: _status,
               onChanged: (s) => setState(() => _status = s),
             ),
-            if (_status == TransactionStatus.pending && !_useCreditCard)
+            if (_status == TransactionStatus.pending)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Marcar como paga na data'),
@@ -345,6 +347,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                 onChanged: (v) => setState(() => _autoComplete = v),
               ),
             const SizedBox(height: AppSpacing.xl2),
+            ],
 
             // ── Notas ─────────────────────────────────────────────────────────
             const _SectionLabel('Notas (opcional)'),

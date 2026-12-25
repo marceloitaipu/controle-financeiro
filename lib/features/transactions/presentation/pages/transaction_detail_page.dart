@@ -336,7 +336,7 @@ class _AccountTile extends ConsumerWidget {
     return _InfoTile(
       icon: Icons.account_balance_wallet_outlined,
       label: label,
-      value: account?.name ?? '—',
+      value: account?.name ?? (accountsAsync.hasValue ? 'Conta excluída' : '—'),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/firestore_helper.dart';
 import '../models/budget_model.dart';
 
 abstract interface class BudgetRemoteDataSource {
@@ -60,7 +61,7 @@ final class BudgetRemoteDataSourceImpl implements BudgetRemoteDataSource {
       final toSave = model.id.isEmpty
           ? BudgetModel.fromEntity(model.toEntity().copyWith(id: ref.id))
           : model;
-      await ref.set(toSave.toFirestore());
+      await confirmOrQueue(ref.set(toSave.toFirestore()));
       return toSave;
     } catch (e, st) {
       AppLogger.error('BudgetDS.create', e, st);
@@ -71,7 +72,7 @@ final class BudgetRemoteDataSourceImpl implements BudgetRemoteDataSource {
   @override
   Future<BudgetModel> updateBudget(BudgetModel model) async {
     try {
-      await _col(model.userId).doc(model.id).update(model.toFirestore());
+      await confirmOrQueue(_col(model.userId).doc(model.id).update(model.toFirestore()));
       return model;
     } catch (e, st) {
       AppLogger.error('BudgetDS.update', e, st);
@@ -82,7 +83,7 @@ final class BudgetRemoteDataSourceImpl implements BudgetRemoteDataSource {
   @override
   Future<void> deleteBudget(String userId, String id) async {
     try {
-      await _col(userId).doc(id).update({'isActive': false});
+      await confirmOrQueue(_col(userId).doc(id).update({'isActive': false}));
     } catch (e, st) {
       AppLogger.error('BudgetDS.delete', e, st);
       throw const UnexpectedException();

@@ -223,7 +223,7 @@ class _SummaryTile extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          CurrencyFormatter.formatCompact(value.abs()),
+          CurrencyFormatter.formatCompact(value),
           style: theme.textTheme.titleSmall?.copyWith(
             color: color,
             fontWeight: FontWeight.w700,

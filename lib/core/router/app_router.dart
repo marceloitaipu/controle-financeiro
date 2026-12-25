@@ -86,6 +86,9 @@ GoRouter appRouter(Ref ref) {
 
   return GoRouter(
     initialLocation: AppRoutes.splash,
+    // Ao recarregar a página na web, volta ao início: aberta direto pelo
+    // endereço, uma tela interna não tem botão de voltar.
+    overridePlatformDefaultLocation: true,
     debugLogDiagnostics: kDebugMode,
 
     // refreshListenable dispara re-avaliação do redirect sem recriar o router.

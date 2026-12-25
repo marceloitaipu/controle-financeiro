@@ -82,7 +82,7 @@ final class CreditCardRemoteDataSourceImpl
           ? CreditCardModel.fromEntity(
               model.toEntity().copyWith(id: ref.id))
           : model;
-      await ref.set(toSave.toFirestore());
+      await confirmOrQueue(ref.set(toSave.toFirestore()));
       return toSave;
     } catch (e, st) {
       AppLogger.error('CreditCardDS.create', e, st);
@@ -93,9 +93,9 @@ final class CreditCardRemoteDataSourceImpl
   @override
   Future<CreditCardModel> updateCreditCard(CreditCardModel model) async {
     try {
-      await _cardCol(model.userId).doc(model.id).update(
+      await confirmOrQueue(_cardCol(model.userId).doc(model.id).update(
             clearMissing(model.toFirestore(), const ['paymentAccountId']),
-          );
+          ));
       return model;
     } catch (e, st) {
       AppLogger.error('CreditCardDS.update', e, st);
@@ -106,7 +106,7 @@ final class CreditCardRemoteDataSourceImpl
   @override
   Future<void> deleteCreditCard(String userId, String id) async {
     try {
-      await _cardCol(userId).doc(id).update({'isActive': false});
+      await confirmOrQueue(_cardCol(userId).doc(id).update({'isActive': false}));
     } catch (e, st) {
       AppLogger.error('CreditCardDS.delete', e, st);
       throw const UnexpectedException();
@@ -151,7 +151,7 @@ final class CreditCardRemoteDataSourceImpl
 
       // Transação, e não lote: dois aparelhos pagando ao mesmo tempo não
       // podem debitar a conta duas vezes.
-      await firestore.runTransaction((tx) async {
+      await onServer(() => firestore.runTransaction((tx) async {
         final saved = await tx.get(invoiceRef);
         if (saved.data()?['status'] == InvoiceStatus.paid.name) {
           throw const ConflictException('Esta fatura já foi paga.');
@@ -173,7 +173,7 @@ final class CreditCardRemoteDataSourceImpl
           'month': invoice.yearMonth,
           'totalCents': invoice.totalAmount,
         });
-      });
+      }));
     } on AppException {
       rethrow;
     } catch (e, st) {

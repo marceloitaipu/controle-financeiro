@@ -1,6 +1,9 @@
 // lib/core/utils/firestore_helper.dart
 
-import 'package:cloud_firestore/cloud_firestore.dart' show FieldValue;
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart'
+    show FieldValue, FirebaseException;
 
 import '../errors/app_exception.dart';
 import '../errors/failure.dart';
@@ -39,3 +42,32 @@ Map<String, dynamic> clearMissing(
         if (!data.containsKey(field)) field: FieldValue.delete(),
       ...data,
     };
+
+/// Quanto esperar o servidor confirmar uma gravação simples.
+const _confirmWait = Duration(seconds: 5);
+
+/// Quanto esperar uma operação que só vale com o servidor.
+const _serverWait = Duration(seconds: 20);
+
+/// Espera o servidor confirmar [write], mas não para sempre.
+///
+/// Sem conexão, o Firestore já aplicou a gravação no aparelho e vai enviá-la
+/// quando a internet voltar, só que o `Future` nunca termina, e a tela ficaria
+/// parada. Um erro do servidor (ex.: regra de segurança) continua chegando.
+Future<void> confirmOrQueue(Future<void> write) =>
+    write.timeout(_confirmWait, onTimeout: () {});
+
+/// Executa uma transação do Firestore, que não funciona sem conexão.
+/// Lança [NetworkException] quando o servidor não responde.
+Future<T> onServer<T>(Future<T> Function() operation) async {
+  try {
+    return await operation().timeout(_serverWait);
+  } on TimeoutException {
+    throw const NetworkException();
+  } on FirebaseException catch (e) {
+    if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
+      throw const NetworkException();
+    }
+    rethrow;
+  }
+}

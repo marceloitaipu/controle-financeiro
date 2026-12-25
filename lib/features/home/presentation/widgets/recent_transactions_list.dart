@@ -2,8 +2,10 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_shadows.dart';
@@ -133,7 +135,13 @@ class _TransactionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push(
+        AppRoutes.transactionDetailPath(transaction.id),
+        extra: transaction,
+      ),
+      child: Container(
       margin: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
@@ -177,7 +185,11 @@ class _TransactionTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  DateFormatter.relative(transaction.date),
+                  [
+                    DateFormatter.relative(transaction.date),
+                    if (transaction.status == TransactionStatus.pending)
+                      'pendente',
+                  ].join(' · '),
                   style: TextStyle(
                     fontSize: 11,
                     color: colorScheme.onSurfaceVariant,
@@ -196,6 +208,7 @@ class _TransactionTile extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

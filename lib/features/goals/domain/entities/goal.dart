@@ -76,7 +76,8 @@ final class Goal extends Equatable {
     String? colorHex,
     int? iconCodePoint,
     String? iconFontFamily,
-    String? linkedAccountId,
+    // Função para poder apagar o vínculo: `linkedAccountId: () => null`.
+    String? Function()? linkedAccountId,
     GoalStatus? status,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -91,7 +92,8 @@ final class Goal extends Equatable {
       colorHex: colorHex ?? this.colorHex,
       iconCodePoint: iconCodePoint ?? this.iconCodePoint,
       iconFontFamily: iconFontFamily ?? this.iconFontFamily,
-      linkedAccountId: linkedAccountId ?? this.linkedAccountId,
+      linkedAccountId:
+          linkedAccountId != null ? linkedAccountId() : this.linkedAccountId,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

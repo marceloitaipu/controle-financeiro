@@ -1,5 +1,6 @@
 // lib/features/notifications/presentation/pages/notifications_page.dart
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,8 +52,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       body: ListView(
         padding: AppSpacing.pagePadding,
         children: [
+          if (kIsWeb) ...[
+            const Text(
+              'Os avisos funcionam só no app do celular. No navegador, as '
+              'opções abaixo não têm efeito.',
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+
           // ── Banner de permissão ────────────────────────────────────────────
-          if (_permissionGranted == false) ...[
+          if (!kIsWeb && _permissionGranted == false) ...[
             _PermissionBanner(
               onAllow: () async {
                 final granted = await LocalNotificationService.instance

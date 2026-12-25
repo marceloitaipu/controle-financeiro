@@ -101,7 +101,7 @@ class CreditCardDetailPage extends ConsumerWidget {
             tag: 'card_$cardId',
             child: CreditCardWidget(
               card: card,
-              usedAmount: currentInvoice?.totalAmount,
+              usedAmount: usedLimit(invoices),
             ),
           ),
           const SizedBox(height: AppSpacing.xl2),
