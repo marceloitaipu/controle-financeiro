@@ -5,9 +5,11 @@ App pessoal de controle financeiro, feito em Flutter com Firebase
 
 ## Funções
 
-- Contas, transações (receitas, despesas e transferências) e categorias
+- Contas e transações (receitas, despesas e transferências)
+- Categorias e subcategorias com ícone, cor, ordem e arquivamento
+- Backup de todos os dados num arquivo e restauração conferida
 - Cartões de crédito com faturas e parcelamento
-- Orçamentos, metas, relatórios e insights
+- Orçamentos por categoria e subcategoria, metas, relatórios e insights
 - Contas fixas (previsto x pago), mês financeiro configurável (ex.: do dia 25
   ao 24), resumo anual e importação da planilha de gastos (.xlsx)
 - Exportação em CSV e PDF
@@ -45,6 +47,36 @@ SHA-256 da chave no app Android do Firebase.
 O workflow `.github/workflows/deploy-web.yml` publica o app no GitHub
 Pages a cada push na `main`:
 https://marceloitaipu.github.io/controle-financeiro/
+
+## Subcategorias
+
+Ficam em `users/{uid}/subcategories`. O id começa com o id da categoria
+(`<categoria>_<chave>`), e as regras do Firestore usam isso para recusar um
+lançamento com subcategoria de outra categoria. `subcategoryId` é opcional em
+transações, contas fixas e orçamentos.
+
+As subcategorias sugeridas (`lib/core/constants/default_subcategories.dart`)
+só entram quando o usuário pede, em Categorias > Adicionar subcategorias
+sugeridas. Essa migração só cria documentos novos, pode ser repetida sem
+duplicar e registra a versão em `settings/subcategories`. Ao mudar a lista,
+aumente `SubcategorySetup.version`.
+
+**Publique `firestore.rules` no console do Firebase antes do app.** As regras
+novas aceitam o app antigo; o app novo com as regras antigas funciona, mas sem
+subcategorias.
+
+## Backup e recuperação
+
+Em Configurações > Backup, o app lê tudo do servidor e grava um arquivo
+`.json` com um código de conferência (SHA-256). Para voltar atrás:
+
+1. Dados: Configurações > Backup > Escolher arquivo de backup. O app mostra o
+   que vai mudar, guarda um backup do estado atual, restaura e compara com o
+   arquivo. Se parar no meio, repita: ele termina o que falta.
+2. Código: reverta o commit na `main`; o site e o APK são publicados de novo.
+   As regras novas podem ficar, porque aceitam a versão antiga.
+
+Uma nova coleção de dados precisa entrar em `BackupService`.
 
 ## Estrutura
 

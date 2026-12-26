@@ -15,6 +15,8 @@ final class CategoryModel {
     required this.iconCodePoint,
     required this.iconFontFamily,
     required this.isDefault,
+    this.isArchived = false,
+    this.sortOrder,
     required this.createdAt,
     this.updatedAt,
   });
@@ -27,6 +29,8 @@ final class CategoryModel {
   final int iconCodePoint;
   final String iconFontFamily;
   final bool isDefault;
+  final bool isArchived;
+  final int? sortOrder;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -43,6 +47,8 @@ final class CategoryModel {
       iconCodePoint: data['iconCodePoint'] as int,
       iconFontFamily: data['iconFontFamily'] as String? ?? 'MaterialIcons',
       isDefault: data['isDefault'] as bool? ?? false,
+      isArchived: data['isArchived'] as bool? ?? false,
+      sortOrder: (data['sortOrder'] as num?)?.toInt(),
       // Nulo até o servidor confirmar a gravação.
       createdAt:
           (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -62,6 +68,8 @@ final class CategoryModel {
       iconCodePoint: entity.iconCodePoint,
       iconFontFamily: entity.iconFontFamily,
       isDefault: entity.isDefault,
+      isArchived: entity.isArchived,
+      sortOrder: entity.sortOrder,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
     );
@@ -76,6 +84,8 @@ final class CategoryModel {
       'iconCodePoint': iconCodePoint,
       'iconFontFamily': iconFontFamily,
       'isDefault': isDefault,
+      'isArchived': isArchived,
+      if (sortOrder != null) 'sortOrder': sortOrder,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -91,6 +101,8 @@ final class CategoryModel {
       iconCodePoint: iconCodePoint,
       iconFontFamily: iconFontFamily,
       isDefault: isDefault,
+      isArchived: isArchived,
+      sortOrder: sortOrder,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

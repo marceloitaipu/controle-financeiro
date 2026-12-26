@@ -63,6 +63,9 @@ final class BudgetProgress {
   /// O gasto atingiu ou ultrapassou o limiar de alerta.
   bool get isAlert => percentage >= budget.alertThreshold;
 
+  /// O gasto chegou a 100% do orçamento.
+  bool get isLimitReached => budget.amount > 0 && spentAmount >= budget.amount;
+
   /// O orçamento foi estourado.
   bool get isOverBudget => spentAmount > budget.amount;
 }
@@ -104,14 +107,48 @@ final class BudgetProgress {
   };
 }
 
-/// Total gasto na categoria, em centavos, sem contar os cancelados.
+/// Total gasto na categoria ou subcategoria do orçamento, em centavos, sem
+/// contar os cancelados.
 int budgetSpent(Budget budget, Iterable<Transaction> transactions) =>
     transactions
         .where((t) =>
             t.categoryId == budget.categoryId &&
+            (budget.subcategoryId == null ||
+                t.subcategoryId == budget.subcategoryId) &&
             t.type == TransactionType.expense &&
             t.status != TransactionStatus.cancelled)
         .fold(0, (total, t) => total + t.amount);
+
+/// Total orçado e gasto, em centavos.
+///
+/// O orçamento de uma subcategoria já faz parte do da categoria dela: só
+/// entra na soma quando a categoria não tem orçamento próprio.
+({int budgeted, int spent}) budgetTotals(List<BudgetProgress> items) {
+  final whole = {
+    for (final p in items)
+      if (p.budget.subcategoryId == null) p.budget.categoryId,
+  };
+  var budgeted = 0, spent = 0;
+  for (final p in items) {
+    if (p.budget.subcategoryId != null && whole.contains(p.budget.categoryId)) {
+      continue;
+    }
+    budgeted += p.budget.amount;
+    spent += p.spentAmount;
+  }
+  return (budgeted: budgeted, spent: spent);
+}
+
+/// Soma dos orçamentos das subcategorias de [parent], do mesmo período.
+int subcategoryBudgetsTotal(BudgetProgress parent, List<BudgetProgress> items) {
+  if (parent.budget.subcategoryId != null) return 0;
+  return items
+      .where((p) =>
+          p.budget.subcategoryId != null &&
+          p.budget.categoryId == parent.budget.categoryId &&
+          p.budget.period == parent.budget.period)
+      .fold(0, (total, p) => total + p.budget.amount);
+}
 
 /// Lista de [BudgetProgress] calculada para o mês informado, atualizada a
 /// cada lançamento.

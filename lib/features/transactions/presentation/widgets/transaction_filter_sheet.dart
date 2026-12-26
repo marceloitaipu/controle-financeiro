@@ -9,6 +9,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
 import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/subcategory.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../domain/entities/transaction.dart';
 import '../providers/transaction_providers.dart';
@@ -62,6 +63,8 @@ class _TransactionFilterSheetState
       ...?expenseCategoriesAsync.value,
       ...?incomeCategoriesAsync.value,
     ];
+    final subcategories =
+        ref.watch(categoryLookupProvider).of(_draft.categoryId);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -322,6 +325,33 @@ class _TransactionFilterSheetState
                             }).toList(),
                           ),
                   ),
+                  if (subcategories.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xl),
+
+                    // Subcategoria
+                    _FilterSection(
+                      title: 'Subcategoria',
+                      child: Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          for (final (id, name) in [
+                            for (final s in subcategories) (s.id, s.name),
+                            (Subcategory.none, 'Sem subcategoria'),
+                          ])
+                            FilterChip(
+                              label: Text(name),
+                              selected: _draft.subcategoryId == id,
+                              onSelected: (_) => setState(() {
+                                _draft = _draft.withSubcategory(
+                                  _draft.subcategoryId == id ? null : id,
+                                );
+                              }),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.xl3),
                 ],
               ),
@@ -349,6 +379,9 @@ class _TransactionFilterSheetState
                   ref
                       .read(transactionFilterProvider.notifier)
                       .setCategory(_draft.categoryId);
+                  ref
+                      .read(transactionFilterProvider.notifier)
+                      .setSubcategory(_draft.subcategoryId);
                   Navigator.of(context).pop();
                 },
                 style: FilledButton.styleFrom(

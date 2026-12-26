@@ -9,6 +9,8 @@ import '../../../../core/services/export_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../categories/domain/entities/subcategory.dart';
+import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../transactions/domain/repositories/transaction_repository.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../../core/utils/financial_period.dart';
@@ -122,17 +124,26 @@ class _ExportPageState extends ConsumerState<ExportPage> {
         return;
       }
 
+      final lookup = CategoryLookup(
+        await ref.read(watchCategoriesProvider(null).future),
+        await ref
+            .read(watchSubcategoriesProvider.future)
+            .catchError((_) => const <Subcategory>[]),
+      );
+
       if (format == _ExportFormat.csv) {
         await ExportService.instance.exportCsv(
           transactions: transactions,
           start: _start,
           end: _end,
+          lookup: lookup,
         );
       } else {
         await ExportService.instance.exportPdf(
           transactions: transactions,
           start: _start,
           end: _end,
+          lookup: lookup,
         );
       }
 

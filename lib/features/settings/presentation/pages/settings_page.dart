@@ -72,8 +72,8 @@ class SettingsPage extends ConsumerWidget {
           _SettingsTile(
             icon: Icons.category_outlined,
             iconColor: context.palette.success,
-            title: 'Categorias',
-            subtitle: 'Criar, editar e excluir categorias',
+            title: 'Categorias e subcategorias',
+            subtitle: 'Criar, editar, ordenar e arquivar',
             onTap: () => context.push(AppRoutes.categories),
           ),
           const _SectionLabel('Notificações'),
@@ -93,6 +93,13 @@ class SettingsPage extends ConsumerWidget {
             onTap: () => context.push(AppRoutes.security),
           ),
           const _SectionLabel('Dados'),
+          _SettingsTile(
+            icon: Icons.backup_outlined,
+            iconColor: context.palette.success,
+            title: 'Backup',
+            subtitle: 'Guardar ou restaurar todos os dados',
+            onTap: () => context.push(AppRoutes.backup),
+          ),
           _SettingsTile(
             icon: Icons.download_outlined,
             iconColor: context.palette.success,

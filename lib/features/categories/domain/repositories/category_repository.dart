@@ -18,8 +18,11 @@ abstract interface class CategoryRepository {
   /// Atualiza uma categoria existente.
   Future<Either<Failure, Category>> updateCategory(Category category);
 
-  /// Remove uma categoria.
+  /// Remove uma categoria que não é usada em nada.
   Future<Either<Failure, void>> deleteCategory(String id);
+
+  /// Grava a ordem de exibição das categorias.
+  Future<Either<Failure, void>> reorderCategories(List<String> ids);
 
   /// Cria as categorias padrão para um novo usuário.
   /// Idempotente — não duplica se já existirem.

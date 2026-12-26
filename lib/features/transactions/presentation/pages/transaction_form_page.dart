@@ -58,6 +58,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   String? _selectedAccountId;
   String? _selectedDestAccountId;
   String? _selectedCategoryId;
+  String? _selectedSubcategoryId;
   late TransactionStatus _status;
   // Pendente que o app marca como paga sozinho na data.
   bool _autoComplete = false;
@@ -85,6 +86,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       _type = tx.type;
       _date = tx.date;
       _selectedCategoryId = tx.categoryId;
+      _selectedSubcategoryId = tx.subcategoryId;
       _status = tx.status;
       _autoComplete = tx.autoComplete;
       _recurrence = tx.recurrence;
@@ -178,6 +180,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
                   _type = t;
                   // Limpa categoria ao mudar tipo
                   _selectedCategoryId = null;
+                  _selectedSubcategoryId = null;
                   // Reseta modo cartão se não for despesa
                   if (t != TransactionType.expense) {
                     _useCreditCard = false;
@@ -274,7 +277,11 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
               _CategorySelector(
                 type: _type,
                 selectedId: _selectedCategoryId,
-                onChanged: (id) => setState(() => _selectedCategoryId = id),
+                selectedSubcategoryId: _selectedSubcategoryId,
+                onChanged: (selection) => setState(() {
+                  _selectedCategoryId = selection.category.id;
+                  _selectedSubcategoryId = selection.subcategory?.id;
+                }),
               ),
               const SizedBox(height: AppSpacing.xl2),
             ],
@@ -407,6 +414,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             date: _date,
             userId: userId,
             categoryId: _selectedCategoryId,
+            subcategoryId: _selectedSubcategoryId,
             totalInstallments: _isInstallment ? _totalInstallments : 1,
             notes: _notesController.text.trim().isEmpty
                 ? null
@@ -447,6 +455,9 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
           : null,
       categoryId: _type != TransactionType.transfer
           ? _selectedCategoryId
+          : null,
+      subcategoryId: _type != TransactionType.transfer
+          ? _selectedSubcategoryId
           : null,
       status: _status,
       recurrence: _recurrence,
@@ -717,12 +728,14 @@ class _CategorySelector extends ConsumerWidget {
   const _CategorySelector({
     required this.type,
     required this.selectedId,
+    required this.selectedSubcategoryId,
     required this.onChanged,
   });
 
   final TransactionType type;
   final String? selectedId;
-  final ValueChanged<String?> onChanged;
+  final String? selectedSubcategoryId;
+  final ValueChanged<CategorySelection> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -730,23 +743,20 @@ class _CategorySelector extends ConsumerWidget {
         ? CategoryType.income
         : CategoryType.expense;
 
-    final categoriesAsync = ref.watch(
-      watchCategoriesProvider(catType),
-    );
-
-    final selected = categoriesAsync.value
-        ?.where((c) => c.id == selectedId)
-        .firstOrNull;
+    final lookup = ref.watch(categoryLookupProvider);
+    final selected = lookup.category(selectedId);
+    final sub = lookup.subcategory(selectedSubcategoryId);
 
     return InkWell(
       onTap: () async {
-        final cat = await showCategoryPicker(
+        final selection = await showCategoryPicker(
           context: context,
           ref: ref,
           type: catType,
           selectedId: selectedId,
+          selectedSubcategoryId: selectedSubcategoryId,
         );
-        if (cat != null) onChanged(cat.id);
+        if (selection != null) onChanged(selection);
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -763,7 +773,12 @@ class _CategorySelector extends ConsumerWidget {
         child: Row(
           children: [
             if (selected != null)
-              Icon(selected.icon, size: 18, color: context.palette.readable(selected.color))
+              Icon(
+                sub?.icon ?? selected.icon,
+                size: 18,
+                color: context.palette
+                    .readable(sub?.colorIn(selected) ?? selected.color),
+              )
             else
               Icon(
                 Icons.category_outlined,
@@ -773,7 +788,8 @@ class _CategorySelector extends ConsumerWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                selected?.name ?? 'Selecionar categoria...',
+                lookup.label(selectedId, selectedSubcategoryId) ??
+                    'Selecionar categoria...',
                 style: TextStyle(
                   color: selected != null
                       ? Theme.of(context).colorScheme.onSurface

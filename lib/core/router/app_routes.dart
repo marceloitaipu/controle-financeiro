@@ -54,6 +54,13 @@ abstract final class AppRoutes {
   static const String categoryNew = '/categories/new';
   static const String categoryNewName = 'category-new';
 
+  /// Subcategorias sugeridas. Vem antes de [categoryDetail] no router.
+  static const String subcategorySetup = '/categories/suggestions';
+  static const String subcategorySetupName = 'subcategory-setup';
+
+  static const String categoryDetail = '/categories/:categoryId';
+  static const String categoryDetailName = 'category-detail';
+
   // ── Credit Cards ──────────────────────────────────────────────────────────
   static const String creditCards = '/credit-cards';
   static const String creditCardsName = 'credit-cards';
@@ -95,6 +102,9 @@ abstract final class AppRoutes {
   static const String reports = '/reports';
   static const String reportsName = 'reports';
 
+  static const String reportEntries = '/reports/entries';
+  static const String reportEntriesName = 'report-entries';
+
   // ── Insights ─────────────────────────────────────────────────────────────
   static const String insights = '/insights';
   static const String insightsName = 'insights';
@@ -122,6 +132,9 @@ abstract final class AppRoutes {
   static const String importSpreadsheet = '/import';
   static const String importSpreadsheetName = 'import';
 
+  static const String backup = '/backup';
+  static const String backupName = 'backup';
+
   // ── Helpers para paths com parâmetros ─────────────────────────────────────
   static String accountDetailPath(String accountId) =>
       '/accounts/$accountId';
@@ -134,6 +147,9 @@ abstract final class AppRoutes {
 
   static String invoicePath(String cardId, String yearMonth) =>
       '/credit-cards/$cardId/invoices/$yearMonth';
+
+  static String categoryDetailPath(String categoryId) =>
+      '/categories/$categoryId';
 
   static String goalDetailPath(String goalId) =>
       '/goals/$goalId';

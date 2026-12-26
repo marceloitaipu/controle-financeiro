@@ -176,6 +176,7 @@ class PurchaseNotifier extends _$PurchaseNotifier {
     required DateTime date,
     required String userId,
     String? categoryId,
+    String? subcategoryId,
     int totalInstallments = 1,
     String? notes,
   }) async {
@@ -205,6 +206,7 @@ class PurchaseNotifier extends _$PurchaseNotifier {
           accountId: '', // vazio = compra no cartão (sem débito em conta)
           creditCardId: card.id,
           categoryId: categoryId,
+          subcategoryId: subcategoryId,
           status: TransactionStatus.completed,
           recurrence: RecurrenceType.none,
           isInstallment: n > 1,

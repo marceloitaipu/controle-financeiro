@@ -10,7 +10,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
-import '../../../categories/domain/entities/category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../credit_cards/presentation/providers/credit_card_providers.dart';
 import '../../domain/entities/transaction.dart';
@@ -198,7 +197,10 @@ class _DetailContent extends ConsumerWidget {
               label: 'Conta destino',
             ),
           if (tx.categoryId != null)
-            _CategoryTile(categoryId: tx.categoryId!),
+            _CategoryTile(
+              categoryId: tx.categoryId!,
+              subcategoryId: tx.subcategoryId,
+            ),
           if (tx.notes != null && tx.notes!.isNotEmpty)
             _InfoTile(
               icon: Icons.notes_outlined,
@@ -361,33 +363,30 @@ class _CardTile extends ConsumerWidget {
 }
 
 class _CategoryTile extends ConsumerWidget {
-  const _CategoryTile({required this.categoryId});
+  const _CategoryTile({required this.categoryId, this.subcategoryId});
   final String categoryId;
+  final String? subcategoryId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final expense = ref.watch(watchCategoriesProvider(CategoryType.expense));
-    final income = ref.watch(watchCategoriesProvider(CategoryType.income));
-
-    final all = [
-      ...?expense.value,
-      ...?income.value,
-    ];
-    final cat = all.where((c) => c.id == categoryId).firstOrNull;
+    final lookup = ref.watch(categoryLookupProvider);
+    final cat = lookup.category(categoryId);
+    final sub = lookup.subcategory(subcategoryId);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Row(
         children: [
           Icon(
-            cat?.icon ?? Icons.category_outlined,
+            sub?.icon ?? cat?.icon ?? Icons.category_outlined,
             size: 20,
             color: cat != null
-                ? context.palette.readable(cat.color)
+                ? context.palette.readable(sub?.colorIn(cat) ?? cat.color)
                 : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           const SizedBox(width: AppSpacing.md),
-          Column(
+          Expanded(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -398,10 +397,11 @@ class _CategoryTile extends ConsumerWidget {
                 ),
               ),
               Text(
-                cat?.name ?? '—',
+                lookup.label(categoryId, subcategoryId) ?? '—',
                 style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             ],
+          ),
           ),
         ],
       ),

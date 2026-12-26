@@ -93,6 +93,7 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   static const _userCollections = [
     'accounts',
     'transactions',
+    'subcategories',
     'categories',
     'budgets',
     'goals',

@@ -3,19 +3,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shimmer/shimmer.dart';
 
+import '../../../../core/errors/failure.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/category.dart';
 import '../providers/category_providers.dart';
+import '../widgets/managed_list.dart';
 
-/// Tela de gestão de categorias.
-///
-/// Duas abas: Receitas e Despesas.
-/// Cada aba mostra categorias padrão (não editáveis) e personalizadas (editáveis).
+/// Tela de gestão de categorias, com uma aba para despesas e outra para
+/// receitas. Tocar numa categoria abre as subcategorias dela.
 class CategoriesPage extends ConsumerStatefulWidget {
   const CategoriesPage({super.key});
 
@@ -96,390 +95,96 @@ class _CategoryTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categoriesAsync = ref.watch(watchCategoriesProvider(type));
+    final lookup = ref.watch(categoryLookupProvider);
+    final notifier = ref.read(categoryProvider.notifier);
+
+    String subtitle(Category c) {
+      final count = lookup.of(c.id).where((s) => !s.isArchived).length;
+      return switch (count) {
+        0 => 'Sem subcategorias',
+        1 => '1 subcategoria',
+        _ => '$count subcategorias',
+      };
+    }
 
     return categoriesAsync.when(
-      loading: () => const _CategoryShimmer(),
+      loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, __) => Center(
         child: Text(
           'Erro ao carregar categorias.',
-          style:
-              TextStyle(color: Theme.of(context).colorScheme.error),
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
       ),
       data: (categories) {
-        final defaults =
-            categories.where((c) => c.isDefault).toList();
-        final custom =
-            categories.where((c) => !c.isDefault).toList();
+        Category byId(String id) => categories.firstWhere((c) => c.id == id);
+        String? error(bool ok) {
+          if (ok) return null;
+          final e = ref.read(categoryProvider).error;
+          return e is Failure ? e.message : 'Não foi possível salvar.';
+        }
 
-        return ListView(
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.md,
-          ),
-          children: [
-            // ── Categorias padrão ──────────────────────────────────────
-            if (defaults.isNotEmpty) ...[
-              _SectionHeader(
-                label: 'Padrão',
-                icon: Icons.auto_awesome_rounded,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurfaceVariant,
+        return ManagedList(
+          header:
+              type == CategoryType.expense ? const _SuggestionsBanner() : null,
+          items: [
+            for (final c in categories)
+              (
+                id: c.id,
+                name: c.name,
+                subtitle: subtitle(c),
+                icon: c.icon,
+                color: c.color,
+                isArchived: c.isArchived,
+                canDelete: !c.isDefault,
               ),
-              ...defaults.map(
-                (c) => _CategoryTile(
-                  category: c,
-                  isDefault: true,
-                ),
-              ),
-            ],
-
-            // ── Categorias personalizadas ──────────────────────────────
-            _SectionHeader(
-              label: 'Personalizadas',
-              icon: Icons.tune_rounded,
-              color: type == CategoryType.income
-                  ? context.palette.income
-                  : context.palette.expense,
-            ),
-            if (custom.isEmpty)
-              _EmptyCustomState(type: type)
-            else
-              ...custom.map(
-                (c) => _CategoryTile(
-                  category: c,
-                  isDefault: false,
-                ),
-              ),
-            const SizedBox(height: 80), // espaço para FAB
           ],
+          emptyText: 'Nenhuma categoria ativa.',
+          onTap: (id) => context.push(AppRoutes.categoryDetailPath(id)),
+          onEdit: (id) => context.pushNamed(
+            AppRoutes.categoryNewName,
+            extra: byId(id),
+          ),
+          onArchive: (id, archived) async =>
+              error(await notifier.setArchived(byId(id), archived)),
+          onDelete: (id) async => error(await notifier.deleteCategory(id)),
+          onReorder: (ids) async => error(await notifier.reorder(ids)),
         );
       },
     );
   }
 }
 
-// ── Tile de categoria ─────────────────────────────────────────────────────────
-
-class _CategoryTile extends ConsumerWidget {
-  const _CategoryTile({
-    required this.category,
-    required this.isDefault,
-  });
-
-  final Category category;
-  final bool isDefault;
+/// Convite para adicionar as subcategorias sugeridas, até elas entrarem.
+class _SuggestionsBanner extends ConsumerWidget {
+  const _SuggestionsBanner();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final tile = ListTile(
-      leading: _CategoryIcon(category: category),
-      title: Text(
-        category.name,
-        style: const TextStyle(fontWeight: FontWeight.w500),
-      ),
-      subtitle: isDefault
-          ? Text(
-              'Padrão do sistema',
-              style: TextStyle(
-                fontSize: 11,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            )
-          : null,
-      trailing: isDefault
-          ? Icon(
-              Icons.lock_outline_rounded,
-              size: 16,
-              color: colorScheme.onSurfaceVariant,
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: Icon(
-                    Icons.edit_outlined,
-                    size: 20,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  tooltip: 'Editar',
-                  onPressed: () => context.pushNamed(
-                    AppRoutes.categoryNewName,
-                    extra: category,
-                  ),
-                ),
-                IconButton(
-                  icon: Icon(
-                    Icons.delete_outline_rounded,
-                    size: 20,
-                    color: colorScheme.error,
-                  ),
-                  tooltip: 'Excluir',
-                  onPressed: () =>
-                      _confirmDelete(context, ref),
-                ),
-              ],
-            ),
-    );
-
-    if (isDefault) return tile;
-
-    // Swipe-to-delete para categorias personalizadas
-    return Dismissible(
-      key: ValueKey(category.id),
-      direction: DismissDirection.endToStart,
-      confirmDismiss: (_) => _confirmDelete(context, ref),
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: AppSpacing.xl2),
-        color: colorScheme.error,
-        child: const Icon(
-          Icons.delete_rounded,
-          color: Colors.white,
-        ),
-      ),
-      child: tile,
-    );
-  }
-
-  Future<bool?> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Excluir categoria'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Deseja excluir a categoria "${category.name}"?'),
-            const SizedBox(height: AppSpacing.md),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: context.palette.warning.withValues(alpha: 0.1),
-                borderRadius: AppRadius.cardRadius,
-                border: Border.all(
-                  color: context.palette.warning.withValues(alpha: 0.4),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    color: context.palette.warning,
-                    size: 16,
-                  ),
-                  SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      'As transações vinculadas não serão afetadas.',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor:
-                  Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Excluir'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      final success = await ref
-          .read(categoryProvider.notifier)
-          .deleteCategory(category.id);
-      if (!success && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Erro ao excluir categoria.')),
-        );
-      }
-      return success;
+    if (ref.watch(subcategorySetupDoneProvider).value ?? true) {
+      return const SizedBox.shrink();
     }
-    return false;
-  }
-}
-
-// ── Ícone de categoria ────────────────────────────────────────────────────────
-
-class _CategoryIcon extends StatelessWidget {
-  const _CategoryIcon({required this.category});
-  final Category category;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.palette.readable(category.color);
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: Icon(
-        category.icon,
-        color: color,
-        size: 22,
-      ),
-    );
-  }
-}
-
-// ── Cabeçalho de seção ────────────────────────────────────────────────────────
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.label,
-    required this.icon,
-    required this.color,
-  });
-
-  final String label;
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-              color: color,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Divider(
-              color: Theme.of(context)
-                  .colorScheme
-                  .outlineVariant
-                  .withValues(alpha: 0.5),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Estado vazio de categorias personalizadas ─────────────────────────────────
-
-class _EmptyCustomState extends StatelessWidget {
-  const _EmptyCustomState({required this.type});
-  final CategoryType type;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xl2,
-        vertical: AppSpacing.xl3,
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
       ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.add_circle_outline_rounded,
-            size: 40,
-            color: colorScheme.onSurfaceVariant,
+      child: Material(
+        color: context.palette.info.withValues(alpha: 0.12),
+        borderRadius: AppRadius.cardRadius,
+        child: ListTile(
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.cardRadius,
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Nenhuma categoria personalizada',
-            style: TextStyle(
-              color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w500,
-            ),
+          leading: Icon(
+            Icons.account_tree_outlined,
+            color: context.palette.info,
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            type == CategoryType.expense
-                ? 'Crie categorias de despesa específicas para o seu perfil.'
-                : 'Crie categorias de receita específicas para o seu perfil.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Shimmer de carregamento ───────────────────────────────────────────────────
-
-class _CategoryShimmer extends StatelessWidget {
-  const _CategoryShimmer();
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Shimmer.fromColors(
-      baseColor: colorScheme.surfaceContainerHighest,
-      highlightColor: colorScheme.surface,
-      child: ListView.builder(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        itemCount: 8,
-        itemBuilder: (_, __) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius:
-                      BorderRadius.circular(AppRadius.md),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Container(
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius:
-                        BorderRadius.circular(AppRadius.sm),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          title: const Text('Adicionar subcategorias sugeridas'),
+          subtitle: const Text('Com backup antes e conferência depois.'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => context.push(AppRoutes.subcategorySetup),
         ),
       ),
     );
   }
 }
-

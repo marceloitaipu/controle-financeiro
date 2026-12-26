@@ -2,12 +2,18 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
+import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/subcategory.dart';
+import '../../../categories/presentation/providers/category_providers.dart';
 import '../providers/report_providers.dart';
 import '../widgets/category_rank_list.dart';
 import '../widgets/report_bar_chart.dart';
@@ -38,6 +44,8 @@ class ReportsPage extends ConsumerWidget {
         children: [
           // ── Seletor de período ────────────────────────────────────────
           _PeriodSelector(filter: filter),
+          const SizedBox(height: AppSpacing.sm),
+          _CategoryFilter(filter: filter),
           // ── Conteúdo ──────────────────────────────────────────────────
           Expanded(
             child: ListView(
@@ -48,6 +56,9 @@ class ReportsPage extends ConsumerWidget {
                 _EvolutionSection(),
                 SizedBox(height: AppSpacing.xl),
                 _CategorySection(),
+                SizedBox(height: AppSpacing.xl),
+                _TopSubcategoriesSection(),
+                _ComparisonSection(),
                 SizedBox(height: AppSpacing.xl),
                 _BalanceSection(),
                 SizedBox(height: AppSpacing.xl),
@@ -111,6 +122,93 @@ class _PeriodSelector extends ConsumerWidget {
             range.end,
           );
     }
+  }
+}
+
+// ── Filtro de categoria e subcategoria ────────────────────────────────────────
+
+class _CategoryFilter extends ConsumerWidget {
+  const _CategoryFilter({required this.filter});
+  final ReportFilterState filter;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lookup = ref.watch(categoryLookupProvider);
+    final notifier = ref.read(reportFilterProvider.notifier);
+    final categoryId = filter.categoryId;
+    final subcategories = lookup.of(categoryId);
+
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        children: [
+          _FilterMenu(
+            allLabel: 'Todas as categorias',
+            selected: categoryId,
+            options: {
+              for (final c in lookup.categories)
+                if (c.type != CategoryType.income) c.id: c.name,
+            },
+            onSelected: notifier.setCategory,
+          ),
+          if (categoryId != null && subcategories.isNotEmpty) ...[
+            const SizedBox(width: AppSpacing.sm),
+            _FilterMenu(
+              allLabel: 'Todas as subcategorias',
+              selected: filter.subcategoryId,
+              options: {
+                for (final s in subcategories) s.id: s.name,
+                Subcategory.none: 'Sem subcategoria',
+              },
+              onSelected: (id) => notifier.setCategory(categoryId, id),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterMenu extends StatelessWidget {
+  const _FilterMenu({
+    required this.allLabel,
+    required this.selected,
+    required this.options,
+    required this.onSelected,
+  });
+
+  final String allLabel;
+  final String? selected;
+
+  /// Id → nome.
+  final Map<String, String> options;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          onPressed: () => onSelected(null),
+          child: Text(allLabel),
+        ),
+        for (final MapEntry(key: id, value: name) in options.entries)
+          MenuItemButton(
+            onPressed: () => onSelected(id),
+            child: Text(name),
+          ),
+      ],
+      builder: (context, controller, _) => FilterChip(
+        avatar: const Icon(Icons.arrow_drop_down_rounded),
+        label: Text(options[selected] ?? allLabel),
+        selected: selected != null,
+        showCheckmark: false,
+        onSelected: (_) =>
+            controller.isOpen ? controller.close() : controller.open(),
+      ),
+    );
   }
 }
 
@@ -242,7 +340,12 @@ class _EvolutionSection extends ConsumerWidget {
         skipLoadingOnReload: true,
         loading: () => const _ShimmerBox(height: 200, width: double.infinity),
         error: (e, _) => _ErrorText(message: e.toString()),
-        data: (evolution) => ReportBarChart(data: evolution),
+        data: (evolution) => ReportBarChart(
+          data: evolution,
+          showIncome:
+              ref.watch(reportFilterProvider.select((f) => f.categoryId)) ==
+                  null,
+        ),
       ),
     );
   }
@@ -256,9 +359,12 @@ class _CategorySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final byCategoryAsync = ref.watch(reportByCategoryProvider);
+    final filter = ref.watch(reportFilterProvider);
 
     return _SectionCard(
-      title: 'Despesas por categoria',
+      title: filter.categoryId == null
+          ? 'Despesas por categoria'
+          : 'Despesas por subcategoria',
       icon: Icons.donut_large_rounded,
       child: byCategoryAsync.when(
         skipLoadingOnReload: true,
@@ -273,9 +379,194 @@ class _CategorySection extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
             // Ranking
-            CategoryRankList(data: cats),
+            CategoryRankList(
+              data: cats,
+              onOpen: (item) => context.push(
+                AppRoutes.reportEntries,
+                extra: ReportTarget.of(item, filter),
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Subcategorias com maiores despesas ────────────────────────────────────────
+
+/// Some quando não há despesa com subcategoria ou quando o filtro já mostra as
+/// subcategorias de uma categoria.
+class _TopSubcategoriesSection extends ConsumerWidget {
+  const _TopSubcategoriesSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filter = ref.watch(reportFilterProvider);
+    final items = ref.watch(reportTopSubcategoriesProvider).value ?? const [];
+    if (items.isEmpty || filter.categoryId != null) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: _SectionCard(
+        title: 'Subcategorias com maiores despesas',
+        icon: Icons.leaderboard_rounded,
+        child: Column(
+          children: [
+            for (final (index, (parent, item)) in items.indexed)
+              _AmountRow(
+                title: '${index + 1}. ${item.categoryName}',
+                subtitle: parent,
+                amount: item.total,
+                onTap: () => context.push(
+                  AppRoutes.reportEntries,
+                  extra: ReportTarget.of(item, filter),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AmountRow extends StatelessWidget {
+  const _AmountRow({
+    required this.title,
+    required this.subtitle,
+    required this.amount,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final int amount; // centavos
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: AppRadius.inputRadius,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  CurrencyFormatter.format(amount),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (trailing != null) trailing!,
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Comparação com o período anterior ─────────────────────────────────────────
+
+class _ComparisonSection extends ConsumerWidget {
+  const _ComparisonSection();
+
+  static String _range((DateTime, DateTime) r) =>
+      '${DateFormatter.shortDate(r.$1)} a ${DateFormatter.shortDate(r.$2)}';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+
+    return _SectionCard(
+      title: 'Comparação com o período anterior',
+      icon: Icons.compare_arrows_rounded,
+      child: ref.watch(reportComparisonProvider).when(
+            skipLoadingOnReload: true,
+            loading: () =>
+                const _ShimmerBox(height: 120, width: double.infinity),
+            error: (e, _) => _ErrorText(message: e.toString()),
+            data: (c) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Atual: ${_range(c.range)}', style: muted),
+                Text('Anterior: ${_range(c.previousRange)}', style: muted),
+                const SizedBox(height: AppSpacing.sm),
+                _AmountRow(
+                  title: 'Total de despesas',
+                  subtitle: 'Antes: ${CurrencyFormatter.format(c.previous)}',
+                  amount: c.current,
+                  trailing: _Difference(c.difference, c.previous),
+                ),
+                if (c.items.isNotEmpty) const Divider(),
+                for (final item in c.items)
+                  _AmountRow(
+                    title: item.item.categoryName,
+                    subtitle:
+                        'Antes: ${CurrencyFormatter.format(item.previous)}',
+                    amount: item.current,
+                    trailing: _Difference(item.difference, item.previous),
+                  ),
+              ],
+            ),
+          ),
+    );
+  }
+}
+
+/// Quanto a despesa subiu ou caiu, em reais e em %.
+class _Difference extends StatelessWidget {
+  const _Difference(this.difference, this.previous);
+
+  final int difference; // centavos
+  final int previous; // centavos
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    if (difference == 0) return Text('Igual', style: style);
+    final sign = difference > 0 ? '+' : '-';
+    final percent = previous > 0
+        ? ' ($sign${(difference.abs() * 100 / previous).round()}%)'
+        : '';
+    return Text(
+      '$sign${CurrencyFormatter.format(difference.abs())}$percent',
+      style: style?.copyWith(
+        color: difference > 0
+            ? context.palette.expense
+            : context.palette.income,
       ),
     );
   }

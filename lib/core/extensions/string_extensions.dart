@@ -1,6 +1,19 @@
 // lib/core/extensions/string_extensions.dart
 
+const _accents = {
+  'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'é': 'e', 'ê': 'e', 'í': 'i', //
+  'ó': 'o', 'ô': 'o', 'õ': 'o', 'ú': 'u', 'ü': 'u', 'ç': 'c',
+};
+
 extension StringExtensions on String {
+  /// Sem acentos, em minúsculas e com espaços simples, para comparar nomes.
+  String get normalized => trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .split('')
+      .map((c) => _accents[c] ?? c)
+      .join();
+
   /// Retorna null se a string for vazia, caso contrário retorna ela mesma.
   String? get nullIfEmpty => isEmpty ? null : this;
 

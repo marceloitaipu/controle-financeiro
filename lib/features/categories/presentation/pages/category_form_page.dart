@@ -4,14 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/errors/failure.dart';
+import '../../../../core/extensions/string_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/providers/firebase_providers.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/subcategory.dart';
 import '../providers/category_providers.dart';
 import '../../../../core/theme/icon_registry.dart';
+import '../../../../core/utils/app_logger.dart';
 
 // ── Paleta de cores ────────────────────────────────────────────────────────────
 
@@ -69,21 +73,55 @@ const List<_IconOption> _kIconOptions = [
   (icon: Icons.construction_rounded, label: 'Reformas'),
   (icon: Icons.electrical_services_rounded, label: 'Contas'),
   (icon: Icons.child_care_rounded, label: 'Crianças'),
+  (icon: Icons.family_restroom_rounded, label: 'Família'),
+  (icon: Icons.delivery_dining_rounded, label: 'Delivery'),
+  (icon: Icons.laptop_rounded, label: 'Computador'),
+  (icon: Icons.wifi_rounded, label: 'Internet'),
+  (icon: Icons.menu_book_rounded, label: 'Livros'),
+  (icon: Icons.celebration_rounded, label: 'Festa'),
+  (icon: Icons.water_drop_rounded, label: 'Água'),
+  (icon: Icons.apartment_rounded, label: 'Prédio'),
+  (icon: Icons.chair_rounded, label: 'Móveis'),
+  (icon: Icons.kitchen_rounded, label: 'Cozinha'),
+  (icon: Icons.receipt_long_rounded, label: 'Imposto'),
+  (icon: Icons.volunteer_activism_rounded, label: 'Doação'),
+  (icon: Icons.medication_rounded, label: 'Remédio'),
+  (icon: Icons.blender_rounded, label: 'Suplemento'),
+  (icon: Icons.spa_rounded, label: 'Estética'),
+  (icon: Icons.eco_rounded, label: 'Hortifruti'),
+  (icon: Icons.kebab_dining_rounded, label: 'Carnes'),
+  (icon: Icons.cleaning_services_rounded, label: 'Limpeza'),
+  (icon: Icons.local_taxi_rounded, label: 'Táxi'),
+  (icon: Icons.car_repair_rounded, label: 'Oficina'),
+  (icon: Icons.shield_rounded, label: 'Seguro'),
+  (icon: Icons.local_parking_rounded, label: 'Estacionamento'),
+  (icon: Icons.ice_skating_rounded, label: 'Calçado'),
+  (icon: Icons.watch_rounded, label: 'Acessório'),
+  (icon: Icons.category_rounded, label: 'Outros'),
 ];
 
-/// Formulário para criar ou editar uma categoria personalizada.
+/// Tamanho máximo do nome aceito pelas regras do Firestore.
+const _kMaxNameLength = 64;
+
+/// Formulário para criar ou editar uma categoria ou subcategoria.
 ///
 /// - Criar: [category] == null, [initialType] define o tipo pré-selecionado
-/// - Editar: [category] é a categoria existente (somente personalizadas)
+/// - Editar: [category] é a categoria existente
+/// - Subcategoria: [parent] é a categoria principal, e [subcategory] é a
+///   subcategoria a editar, ou null para criar
 class CategoryFormPage extends ConsumerStatefulWidget {
   const CategoryFormPage({
     super.key,
     this.category,
     this.initialType,
+    this.parent,
+    this.subcategory,
   });
 
   final Category? category;
   final CategoryType? initialType;
+  final Category? parent;
+  final Subcategory? subcategory;
 
   @override
   ConsumerState<CategoryFormPage> createState() =>
@@ -95,26 +133,36 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
   late final TextEditingController _nameController;
 
   late CategoryType _selectedType;
-  late String _selectedColorHex;
+  /// Nula só em subcategorias: usa a cor da categoria principal.
+  String? _selectedColorHex;
   late IconData _selectedIcon;
 
-  bool get _isEditMode => widget.category != null;
+  bool _savingSubcategory = false;
 
-  Color get _selectedColor {
-    final hex = _selectedColorHex.replaceFirst('#', '');
-    return Color(int.parse('FF$hex', radix: 16));
-  }
+  bool get _isSubcategory => widget.parent != null;
+  bool get _isEditMode =>
+      widget.category != null || widget.subcategory != null;
+  String get _noun => _isSubcategory ? 'subcategoria' : 'categoria';
+
+  Color get _selectedColor =>
+      parseHexColor(_selectedColorHex ?? widget.parent!.colorHex);
 
   @override
   void initState() {
     super.initState();
     final c = widget.category;
-    _nameController = TextEditingController(text: c?.name ?? '');
-    _selectedType =
-        c?.type ?? widget.initialType ?? CategoryType.expense;
-    _selectedColorHex = c?.colorHex ?? _kColorPalette.first;
-    _selectedIcon = c != null
-        ? IconRegistry.fromCodePoint(c.iconCodePoint)
+    final sub = widget.subcategory;
+    _nameController = TextEditingController(text: c?.name ?? sub?.name ?? '');
+    _selectedType = c?.type ??
+        widget.parent?.type ??
+        widget.initialType ??
+        CategoryType.expense;
+    _selectedColorHex =
+        _isSubcategory ? sub?.colorHex : c?.colorHex ?? _kColorPalette.first;
+    final codePoint =
+        c?.iconCodePoint ?? sub?.iconCodePoint ?? widget.parent?.iconCodePoint;
+    _selectedIcon = codePoint != null
+        ? IconRegistry.fromCodePoint(codePoint)
         : _kIconOptions.first.icon;
   }
 
@@ -124,23 +172,81 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
     super.dispose();
   }
 
+  /// Mensagem de erro do nome, ou null se ele serve.
+  String? _validateName(String? value) {
+    final name = (value ?? '').normalized;
+    if (name.isEmpty) return 'Informe um nome';
+    if (value!.trim().length > _kMaxNameLength) {
+      return 'Use até $_kMaxNameLength letras';
+    }
+    final lookup = ref.read(categoryLookupProvider);
+    final repeated = _isSubcategory
+        ? lookup.of(widget.parent!.id).any((s) =>
+            s.id != widget.subcategory?.id && s.name.normalized == name)
+        : lookup.categories.any((c) =>
+            c.id != widget.category?.id &&
+            c.type == _selectedType &&
+            c.name.normalized == name);
+    return repeated
+        ? 'Já existe uma $_noun com esse nome (veja também as arquivadas)'
+        : null;
+  }
+
+  Future<void> _saveSubcategory() async {
+    final old = widget.subcategory;
+    final siblings = ref.read(categoryLookupProvider).of(widget.parent!.id);
+    setState(() => _savingSubcategory = true);
+    try {
+      await ref.read(subcategoryDataSourceProvider).save(Subcategory(
+            id: old?.id ?? '',
+            userId: ref.read(currentUserIdProvider),
+            categoryId: widget.parent!.id,
+            name: _nameController.text.trim(),
+            iconCodePoint: _selectedIcon.codePoint,
+            iconFontFamily: _selectedIcon.fontFamily ?? 'MaterialIcons',
+            colorHex: _selectedColorHex,
+            isArchived: old?.isArchived ?? false,
+            // Nova: vai para o fim da lista.
+            sortOrder: old == null
+                ? siblings.fold<int>(
+                    0,
+                    (next, s) =>
+                        (s.sortOrder ?? -1) >= next ? s.sortOrder! + 1 : next,
+                  )
+                : old.sortOrder,
+            createdAt: old?.createdAt ?? DateTime.now(),
+          ));
+      if (mounted) context.pop();
+    } catch (e, st) {
+      AppLogger.error('Salvar subcategoria', e, st);
+      if (!mounted) return;
+      setState(() => _savingSubcategory = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Erro ao salvar subcategoria.')),
+      );
+    }
+  }
+
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_isSubcategory) return _saveSubcategory();
 
-    final userId = ref.read(currentUserIdProvider);
+    final old = widget.category;
     final now = DateTime.now();
 
     final category = Category(
-      id: _isEditMode ? widget.category!.id : '',
-      userId: userId,
+      id: old?.id ?? '',
+      userId: ref.read(currentUserIdProvider),
       name: _nameController.text.trim(),
       type: _selectedType,
-      colorHex: _selectedColorHex,
+      colorHex: _selectedColorHex!,
       iconCodePoint: _selectedIcon.codePoint,
       iconFontFamily: _selectedIcon.fontFamily ?? 'MaterialIcons',
-      isDefault: false,
-      createdAt: _isEditMode ? widget.category!.createdAt : now,
-      updatedAt: _isEditMode ? now : null,
+      isDefault: old?.isDefault ?? false,
+      isArchived: old?.isArchived ?? false,
+      sortOrder: old?.sortOrder,
+      createdAt: old?.createdAt ?? now,
+      updatedAt: old == null ? null : now,
     );
 
     final notifier = ref.read(categoryProvider.notifier);
@@ -155,7 +261,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              error != null ? '$error' : 'Erro ao salvar categoria.'),
+              error is Failure ? error.message : 'Erro ao salvar categoria.'),
         ),
       );
     }
@@ -164,12 +270,14 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
   @override
   Widget build(BuildContext context) {
     final isLoading =
-        ref.watch(categoryProvider).isLoading;
+        ref.watch(categoryProvider).isLoading || _savingSubcategory;
+    // Mantém as listas carregadas para conferir nomes repetidos.
+    ref.watch(categoryLookupProvider);
 
     return Scaffold(
       appBar: AppBar(
         title:
-            Text(_isEditMode ? 'Editar categoria' : 'Nova categoria'),
+            Text(_isEditMode ? 'Editar $_noun' : 'Nova $_noun'),
         actions: [
           if (isLoading)
             const Padding(
@@ -203,11 +311,12 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
               icon: _selectedIcon,
               color: context.palette.readable(_selectedColor),
               type: _selectedType,
+              parentName: widget.parent?.name,
             ),
             const SizedBox(height: AppSpacing.xl2),
 
             // ── Tipo (somente criação) ───────────────────────────────────
-            if (!_isEditMode) ...[
+            if (!_isEditMode && !_isSubcategory) ...[
               const _SectionLabel('Tipo'),
               const SizedBox(height: AppSpacing.sm),
               _TypeToggle(
@@ -221,13 +330,14 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
             const _SectionLabel('Nome'),
             const SizedBox(height: AppSpacing.sm),
             AppTextField(
-              label: 'Nome da categoria',
-              hint: _selectedType == CategoryType.expense
+              label: 'Nome da $_noun',
+              hint: _isSubcategory
+                  ? null
+                  : _selectedType == CategoryType.expense
                   ? 'Ex: Mercado, Farmácia, Aluguel'
                   : 'Ex: Salário, Freelance, Dividendos',
               controller: _nameController,
-              validator: (v) =>
-                  (v?.trim().isEmpty ?? true) ? 'Informe um nome' : null,
+              validator: _validateName,
               onChanged: (_) => setState(() {}),
               textInputAction: TextInputAction.done,
             ),
@@ -238,6 +348,7 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
             const SizedBox(height: AppSpacing.sm),
             _ColorPicker(
               selectedHex: _selectedColorHex,
+              parentColor: widget.parent?.color,
               onChanged: (hex) =>
                   setState(() => _selectedColorHex = hex),
             ),
@@ -260,9 +371,10 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),
                 backgroundColor: _selectedColor,
+                foregroundColor: AppColors.on(_selectedColor),
               ),
               child: Text(
-                _isEditMode ? 'Salvar alterações' : 'Criar categoria',
+                _isEditMode ? 'Salvar alterações' : 'Criar $_noun',
               ),
             ),
           ],
@@ -280,8 +392,11 @@ class _CategoryPreview extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.type,
+    this.parentName,
   });
 
+  /// Categoria principal, na prévia de uma subcategoria.
+  final String? parentName;
   final String name;
   final IconData icon;
   final Color color;
@@ -339,7 +454,7 @@ class _CategoryPreview extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    isIncome ? 'Receita' : 'Despesa',
+                    parentName ?? (isIncome ? 'Receita' : 'Despesa'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -461,25 +576,26 @@ class _ColorPicker extends StatelessWidget {
   const _ColorPicker({
     required this.selectedHex,
     required this.onChanged,
+    this.parentColor,
   });
 
-  final String selectedHex;
-  final ValueChanged<String> onChanged;
+  final String? selectedHex;
+  final ValueChanged<String?> onChanged;
 
-  Color _parse(String hex) {
-    final h = hex.replaceFirst('#', '');
-    return Color(int.parse('FF$h', radix: 16));
-  }
+  /// Cor da categoria principal: a primeira opção de uma subcategoria.
+  final Color? parentColor;
 
   @override
   Widget build(BuildContext context) {
     return Wrap(
       spacing: AppSpacing.md,
       runSpacing: AppSpacing.md,
-      children: _kColorPalette.map((hex) {
+      children: [if (parentColor != null) null, ..._kColorPalette].map((hex) {
         final isSelected = hex == selectedHex;
-        final color = _parse(hex);
-        return GestureDetector(
+        final color = hex == null ? parentColor! : parseHexColor(hex);
+        return Tooltip(
+          message: hex == null ? 'Cor da categoria' : '',
+          child: GestureDetector(
           onTap: () => onChanged(hex),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 120),
@@ -496,8 +612,12 @@ class _ColorPicker extends StatelessWidget {
                   : null,
             ),
             child: isSelected
-                ? const Icon(Icons.check, color: Colors.white, size: 18)
-                : null,
+                ? Icon(Icons.check, color: AppColors.on(color), size: 18)
+                : hex == null
+                    ? Icon(Icons.link_rounded,
+                        color: AppColors.on(color), size: 18)
+                    : null,
+          ),
           ),
         );
       }).toList(),

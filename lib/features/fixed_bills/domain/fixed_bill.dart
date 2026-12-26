@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/financial_period.dart';
+import '../../categories/domain/entities/subcategory.dart';
 import '../../transactions/domain/entities/transaction.dart';
 
 /// Como a conta é paga.
@@ -30,6 +31,7 @@ final class FixedBill extends Equatable {
     required this.expectedAmount,
     this.dueDay,
     this.categoryId,
+    this.subcategoryId,
     this.accountId,
     this.active = true,
     this.startMonth,
@@ -52,6 +54,9 @@ final class FixedBill extends Equatable {
 
   /// Categoria usada nos lançamentos desta conta.
   final String? categoryId;
+
+  /// Subcategoria de [categoryId] usada nos lançamentos (opcional).
+  final String? subcategoryId;
 
   /// Conta bancária sugerida ao pagar.
   final String? accountId;
@@ -155,6 +160,7 @@ final class FixedBill extends Equatable {
     int? expectedAmount,
     int? dueDay,
     String? categoryId,
+    String? subcategoryId,
     String? accountId,
     bool? active,
     DateTime? startMonth,
@@ -169,6 +175,7 @@ final class FixedBill extends Equatable {
       expectedAmount: expectedAmount ?? this.expectedAmount,
       dueDay: dueDay ?? this.dueDay,
       categoryId: categoryId ?? this.categoryId,
+      subcategoryId: subcategoryId ?? this.subcategoryId,
       accountId: accountId ?? this.accountId,
       active: active ?? this.active,
       startMonth: startMonth ?? this.startMonth,
@@ -188,6 +195,10 @@ final class FixedBill extends Equatable {
       expectedAmount: (d['expectedAmount'] as num?)?.toInt() ?? 0,
       dueDay: (d['dueDay'] as num?)?.toInt(),
       categoryId: d['categoryId'] as String?,
+      subcategoryId: Subcategory.checked(
+        d['subcategoryId'] as String?,
+        d['categoryId'] as String?,
+      ),
       accountId: d['accountId'] as String?,
       active: d['active'] as bool? ?? true,
       startMonth: _fromYm(d['startMonth']),
@@ -204,6 +215,7 @@ final class FixedBill extends Equatable {
         'expectedAmount': expectedAmount,
         'dueDay': dueDay,
         'categoryId': categoryId,
+        'subcategoryId': Subcategory.checked(subcategoryId, categoryId),
         'accountId': accountId,
         'active': active,
         // Ano e mês como número (ex.: 202701), ou nulo.
@@ -222,6 +234,7 @@ final class FixedBill extends Equatable {
         expectedAmount,
         dueDay,
         categoryId,
+        subcategoryId,
         accountId,
         active,
         startMonth,

@@ -17,10 +17,14 @@ import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
 import '../../features/onboarding/domain/entities/onboarding_status.dart';
+import '../../features/backup/presentation/pages/backup_page.dart';
 import '../../features/budgets/presentation/pages/budgets_page.dart';
 import '../../features/categories/domain/entities/category.dart';
+import '../../features/categories/domain/entities/subcategory.dart';
 import '../../features/categories/presentation/pages/categories_page.dart';
 import '../../features/categories/presentation/pages/category_form_page.dart';
+import '../../features/categories/presentation/pages/subcategories_page.dart';
+import '../../features/categories/presentation/pages/subcategory_setup_page.dart';
 import '../../features/credit_cards/domain/entities/credit_card.dart';
 import '../../features/credit_cards/domain/entities/invoice.dart';
 import '../../features/credit_cards/presentation/pages/credit_card_detail_page.dart';
@@ -39,7 +43,9 @@ import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/home/presentation/pages/splash_page.dart';
 import '../../features/insights/presentation/pages/insights_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
+import '../../features/reports/presentation/pages/report_entries_page.dart';
 import '../../features/reports/presentation/pages/reports_page.dart';
+import '../../features/reports/presentation/providers/report_providers.dart';
 import '../../features/settings/presentation/pages/export_page.dart';
 import '../../features/spreadsheet_import/presentation/import_spreadsheet_page.dart';
 import '../../features/settings/presentation/pages/profile_page.dart';
@@ -255,14 +261,38 @@ GoRouter appRouter(Ref ref) {
           final category = extra is Category ? extra : null;
           final initialType =
               extra is CategoryType ? extra : null;
+          // ou categoria principal + subcategoria (nula para criar).
+          final sub = extra is ({Category parent, Subcategory? subcategory})
+              ? extra
+              : null;
           return _slideTransition(
             state: state,
             child: CategoryFormPage(
               category: category,
               initialType: initialType,
+              parent: sub?.parent,
+              subcategory: sub?.subcategory,
             ),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.subcategorySetup,
+        name: AppRoutes.subcategorySetupName,
+        pageBuilder: (context, state) => _slideTransition(
+          state: state,
+          child: const SubcategorySetupPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.categoryDetail,
+        name: AppRoutes.categoryDetailName,
+        pageBuilder: (context, state) => _slideTransition(
+          state: state,
+          child: SubcategoriesPage(
+            categoryId: state.pathParameters['categoryId']!,
+          ),
+        ),
       ),
 
       // ── Credit Cards ─────────────────────────────────────────────────────
@@ -406,6 +436,19 @@ GoRouter appRouter(Ref ref) {
           child: const ReportsPage(),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.reportEntries,
+        name: AppRoutes.reportEntriesName,
+        pageBuilder: (context, state) {
+          final extra = state.extra;
+          return _slideTransition(
+            state: state,
+            child: ReportEntriesPage(
+              target: extra is ReportTarget ? extra : null,
+            ),
+          );
+        },
+      ),
 
       // ── Insights ─────────────────────────────────────────────────────────
       GoRoute(
@@ -471,6 +514,14 @@ GoRouter appRouter(Ref ref) {
         pageBuilder: (context, state) => _slideTransition(
           state: state,
           child: const ImportSpreadsheetPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.backup,
+        name: AppRoutes.backupName,
+        pageBuilder: (context, state) => _slideTransition(
+          state: state,
+          child: const BackupPage(),
         ),
       ),
     ],

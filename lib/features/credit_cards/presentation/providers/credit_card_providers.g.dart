@@ -626,7 +626,7 @@ final class PurchaseNotifierProvider
   }
 }
 
-String _$purchaseNotifierHash() => r'57d96434a16e6badce10b61f501785425bbf6434';
+String _$purchaseNotifierHash() => r'4c13104ad92f94dd356fee389afa88ffc910a250';
 
 /// Notifier para criação de compras no cartão de crédito (com suporte a parcelamento).
 ///

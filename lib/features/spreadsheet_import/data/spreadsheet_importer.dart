@@ -26,7 +26,8 @@ final class ImportResult {
 ///
 /// Categorias e contas fixas já existentes (mesmo nome) são reaproveitadas.
 /// Cada lançamento ganha um id derivado de data, conta e valor, então
-/// importar a mesma planilha de novo não duplica nada. Os lançamentos
+/// importar a mesma planilha de novo não duplica nada, nem desfaz o que foi
+/// editado (ex.: a subcategoria) num lançamento já importado. Os lançamentos
 /// importados não mexem no saldo das contas bancárias.
 final class SpreadsheetImporter {
   SpreadsheetImporter(this.firestore, this.userId);
@@ -100,13 +101,20 @@ final class SpreadsheetImporter {
     }
 
     // ── Lançamentos ───────────────────────────────────────────────────────
+    final transactions = _user.collection('transactions');
+    final imported = await transactions
+        .where(FieldPath.documentId, isGreaterThanOrEqualTo: 'xlsx-')
+        .where(FieldPath.documentId, isLessThan: 'xlsx.')
+        .get();
+    final importedIds = {for (final d in imported.docs) d.id};
     final seen = <String, int>{};
     for (final e in data.entries) {
       final bill = billByName[e.billName.toLowerCase()]!;
       final base = 'xlsx-${_ymd(e.date)}-${_slug(bill.name)}-${e.amount}';
       final n = (seen[base] ?? 0) + 1;
       seen[base] = n;
-      final ref = _user.collection('transactions').doc('$base-$n');
+      final ref = transactions.doc('$base-$n');
+      if (importedIds.contains(ref.id)) continue;
       final tx = Transaction(
         id: ref.id,
         userId: userId,
@@ -116,6 +124,7 @@ final class SpreadsheetImporter {
         description: bill.name,
         accountId: accountId,
         categoryId: bill.categoryId,
+        subcategoryId: bill.subcategoryId,
         notes: e.note,
         fixedBillId: bill.id,
         createdAt: now,

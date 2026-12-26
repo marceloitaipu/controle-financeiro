@@ -2,6 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart' hide Transaction;
 
+import '../../../categories/domain/entities/subcategory.dart';
 import '../../domain/entities/transaction.dart';
 
 final class TransactionModel {
@@ -15,6 +16,7 @@ final class TransactionModel {
     required this.accountId,
     this.destinationAccountId,
     this.categoryId,
+    this.subcategoryId,
     this.creditCardId,
     required this.status,
     required this.recurrence,
@@ -40,6 +42,7 @@ final class TransactionModel {
   final String accountId;
   final String? destinationAccountId;
   final String? categoryId;
+  final String? subcategoryId;
   final String? creditCardId;
   final TransactionStatus status;
   final RecurrenceType recurrence;
@@ -80,6 +83,11 @@ final class TransactionModel {
       accountId: d['accountId'] as String,
       destinationAccountId: d['destinationAccountId'] as String?,
       categoryId: d['categoryId'] as String?,
+      // Um app antigo pode ter trocado a categoria sem conhecer este campo.
+      subcategoryId: Subcategory.checked(
+        d['subcategoryId'] as String?,
+        d['categoryId'] as String?,
+      ),
       creditCardId: d['creditCardId'] as String?,
       status: TransactionStatus.values.firstWhere(
         (e) => e.name == d['status'],
@@ -117,6 +125,7 @@ final class TransactionModel {
         accountId: e.accountId,
         destinationAccountId: e.destinationAccountId,
         categoryId: e.categoryId,
+        subcategoryId: e.subcategoryId,
         creditCardId: e.creditCardId,
         status: e.status,
         recurrence: e.recurrence,
@@ -137,6 +146,7 @@ final class TransactionModel {
   static const optionalFields = [
     'destinationAccountId',
     'categoryId',
+    'subcategoryId',
     'creditCardId',
     'recurrenceGroupId',
     'installmentNumber',
@@ -156,6 +166,8 @@ final class TransactionModel {
         if (destinationAccountId != null)
           'destinationAccountId': destinationAccountId,
         if (categoryId != null) 'categoryId': categoryId,
+        if (Subcategory.checked(subcategoryId, categoryId) != null)
+          'subcategoryId': subcategoryId,
         if (creditCardId != null) 'creditCardId': creditCardId,
         'status': status.name,
         'recurrence': recurrence.name,
@@ -184,6 +196,7 @@ final class TransactionModel {
         accountId: accountId,
         destinationAccountId: destinationAccountId,
         categoryId: categoryId,
+        subcategoryId: subcategoryId,
         creditCardId: creditCardId,
         status: status,
         recurrence: recurrence,

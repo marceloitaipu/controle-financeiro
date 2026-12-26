@@ -49,6 +49,7 @@ final class Transaction extends Equatable {
     required this.accountId,
     this.destinationAccountId,
     this.categoryId,
+    this.subcategoryId,
     this.creditCardId,
     this.status = TransactionStatus.completed,
     this.recurrence = RecurrenceType.none,
@@ -83,6 +84,9 @@ final class Transaction extends Equatable {
 
   /// Categoria da transação (null para transferências).
   final String? categoryId;
+
+  /// Subcategoria de [categoryId] (opcional).
+  final String? subcategoryId;
 
   /// Cartão de crédito vinculado (quando pago via cartão).
   final String? creditCardId;
@@ -131,6 +135,7 @@ final class Transaction extends Equatable {
     String? accountId,
     String? destinationAccountId,
     String? categoryId,
+    String? subcategoryId,
     String? creditCardId,
     TransactionStatus? status,
     RecurrenceType? recurrence,
@@ -157,6 +162,7 @@ final class Transaction extends Equatable {
       destinationAccountId:
           destinationAccountId ?? this.destinationAccountId,
       categoryId: categoryId ?? this.categoryId,
+      subcategoryId: subcategoryId ?? this.subcategoryId,
       creditCardId: creditCardId ?? this.creditCardId,
       status: status ?? this.status,
       recurrence: recurrence ?? this.recurrence,
@@ -185,6 +191,7 @@ final class Transaction extends Equatable {
         accountId,
         destinationAccountId,
         categoryId,
+        subcategoryId,
         creditCardId,
         status,
         recurrence,

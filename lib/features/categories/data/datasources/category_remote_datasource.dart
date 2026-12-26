@@ -8,6 +8,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/firestore_helper.dart';
 import '../../domain/entities/category.dart';
+import '../category_usage.dart';
 import '../models/category_model.dart';
 
 abstract interface class CategoryRemoteDataSource {
@@ -19,7 +20,12 @@ abstract interface class CategoryRemoteDataSource {
   Future<CategoryModel> getCategoryById(String userId, String id);
   Future<CategoryModel> createCategory(CategoryModel model);
   Future<CategoryModel> updateCategory(CategoryModel model);
+
+  /// Exclui a categoria. Lança [ConflictException] se algo a usa.
   Future<void> deleteCategory(String userId, String id);
+
+  /// Grava a ordem de exibição das categorias.
+  Future<void> reorderCategories(String userId, List<String> ids);
 
   /// Cria as categorias padrão. Não duplica se já existirem.
   Future<void> seedDefaultCategories(String userId);
@@ -51,7 +57,10 @@ final class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
     // Ordenar aqui dispensa um índice composto no Firestore.
     return query.snapshots().map(
           (snap) => snap.docs.map(CategoryModel.fromFirestore).toList()
-            ..sort((a, b) => a.name.compareTo(b.name)),
+            ..sort((a, b) => compareByOrder(
+                  (a.sortOrder, a.name),
+                  (b.sortOrder, b.name),
+                )),
         );
   }
 
@@ -100,9 +109,36 @@ final class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
   @override
   Future<void> deleteCategory(String userId, String id) async {
     try {
+      await ensureUnused(
+        firestore.collection('users').doc(userId),
+        field: 'categoryId',
+        id: id,
+        inCollections: const [
+          'transactions',
+          'budgets',
+          'fixed_bills',
+          'subcategories',
+        ],
+      );
       await confirmOrQueue(_col(userId).doc(id).delete());
+    } on AppException {
+      rethrow;
     } catch (e, st) {
       AppLogger.error('Erro ao deletar categoria', e, st);
+      throw const UnexpectedException();
+    }
+  }
+
+  @override
+  Future<void> reorderCategories(String userId, List<String> ids) async {
+    try {
+      final batch = firestore.batch();
+      for (final (i, id) in ids.indexed) {
+        batch.update(_col(userId).doc(id), {'sortOrder': i});
+      }
+      await confirmOrQueue(batch.commit());
+    } catch (e, st) {
+      AppLogger.error('Erro ao ordenar categorias', e, st);
       throw const UnexpectedException();
     }
   }

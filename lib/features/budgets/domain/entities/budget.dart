@@ -14,12 +14,13 @@ extension BudgetPeriodLabel on BudgetPeriod {
       };
 }
 
-/// Entidade imutável de domínio para orçamentos por categoria.
+/// Entidade imutável de domínio para orçamentos por categoria ou subcategoria.
 final class Budget extends Equatable {
   const Budget({
     required this.id,
     required this.userId,
     required this.categoryId,
+    this.subcategoryId,
     required this.amount,
     required this.period,
     required this.startDate,
@@ -35,6 +36,9 @@ final class Budget extends Equatable {
 
   /// Categoria à qual o orçamento se aplica.
   final String categoryId;
+
+  /// Subcategoria de [categoryId]. Nula: vale para a categoria inteira.
+  final String? subcategoryId;
 
   /// Valor limite em centavos.
   final int amount;
@@ -58,6 +62,7 @@ final class Budget extends Equatable {
     String? id,
     String? userId,
     String? categoryId,
+    String? subcategoryId,
     int? amount,
     BudgetPeriod? period,
     DateTime? startDate,
@@ -71,6 +76,7 @@ final class Budget extends Equatable {
       id: id ?? this.id,
       userId: userId ?? this.userId,
       categoryId: categoryId ?? this.categoryId,
+      subcategoryId: subcategoryId ?? this.subcategoryId,
       amount: amount ?? this.amount,
       period: period ?? this.period,
       startDate: startDate ?? this.startDate,
@@ -84,7 +90,7 @@ final class Budget extends Equatable {
 
   @override
   List<Object?> get props => [
-        id, userId, categoryId, amount, period, startDate,
+        id, userId, categoryId, subcategoryId, amount, period, startDate,
         endDate, alertThreshold, isActive, createdAt, updatedAt,
       ];
 }

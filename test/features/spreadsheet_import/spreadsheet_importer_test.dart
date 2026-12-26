@@ -60,6 +60,9 @@ void main() {
     expect(luz['fixedBillId'], isNotNull);
     expect(luz['type'], 'expense');
 
+    // Editado no app depois de importado.
+    await luz.reference.update({'subcategoryId': '${luz['categoryId']}_luz'});
+
     // Segunda importação com as contas já existentes.
     final bills = (await user.collection('fixed_bills').get()).docs;
     expect(bills, hasLength(2));
@@ -73,6 +76,8 @@ void main() {
     );
     expect((await user.collection('transactions').get()).docs, hasLength(3));
     expect((await user.collection('fixed_bills').get()).docs, hasLength(2));
+    expect((await luz.reference.get())['subcategoryId'], endsWith('_luz'),
+        reason: 'reimportar não desfaz a edição');
     final acc = await user.collection('accounts').doc('acc').get();
     expect(acc['balance'], 5000, reason: 'importação não mexe no saldo');
   });

@@ -140,6 +140,7 @@ class FixedBillDataSource {
           description: now.name,
           accountId: accountId,
           categoryId: now.categoryId,
+          subcategoryId: now.subcategoryId,
           fixedBillId: now.id,
           createdAt: due,
         )).toFirestore(isCreate: true),

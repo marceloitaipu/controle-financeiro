@@ -24,6 +24,10 @@ abstract final class DateFormatter {
   static String fullDate(DateTime date) =>
       DateFormat('dd MMM yyyy', 'pt_BR').format(date);
 
+  /// "28/04/2025 às 14:30"
+  static String dateTime(DateTime date) =>
+      '${shortDate(date)} às ${time(date)}';
+
   /// "14:30"
   static String time(DateTime date) =>
       DateFormat('HH:mm', 'pt_BR').format(date);

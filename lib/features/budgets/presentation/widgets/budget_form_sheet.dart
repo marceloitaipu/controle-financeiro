@@ -10,6 +10,7 @@ import '../../../../core/utils/currency_input_formatter.dart';
 import '../../../../shared/providers/firebase_providers.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/subcategory.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../domain/entities/budget.dart';
 import '../providers/budget_providers.dart';
@@ -56,6 +57,7 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
   bool get _isEditMode => widget.budget != null;
 
   Category? _selectedCategory;
+  Subcategory? _selectedSubcategory;
   BudgetPeriod _period = BudgetPeriod.monthly;
   double _alertThreshold = 0.8;
   DateTime _startDate = DateTime.now();
@@ -98,6 +100,24 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
       );
       return;
     }
+    if (!_isEditMode && _period != BudgetPeriod.custom) {
+      final budgets = ref.read(watchBudgetsProvider).value ?? const <Budget>[];
+      final repeated = budgets.any((b) =>
+          b.categoryId == _selectedCategory!.id &&
+          b.subcategoryId == _selectedSubcategory?.id &&
+          b.period == _period);
+      if (repeated) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Já existe um orçamento ${_period.label.toLowerCase()} para '
+              '"${_selectedSubcategory?.name ?? _selectedCategory!.name}".',
+            ),
+          ),
+        );
+        return;
+      }
+    }
 
     setState(() => _isSaving = true);
 
@@ -122,6 +142,7 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
         id: '',
         userId: userId,
         categoryId: _selectedCategory!.id,
+        subcategoryId: _selectedSubcategory?.id,
         amount: amountCents,
         period: _period,
         startDate: _startDate,
@@ -169,6 +190,12 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
     // Mantém o notifier vivo enquanto o formulário salva: no Riverpod 3,
     // alterar o estado de um notifier já descartado lança exceção.
     ref.watch(budgetProvider);
+    ref.watch(watchBudgetsProvider);
+    final subcategories = [
+      for (final s
+          in ref.watch(categoryLookupProvider).of(_selectedCategory?.id))
+        if (!s.isArchived) s,
+    ];
     final theme = Theme.of(context);
 
     return Padding(
@@ -211,10 +238,35 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
                 if (!_isEditMode) ...[
                   _CategorySection(
                     selected: _selectedCategory,
-                    onSelected: (cat) =>
-                        setState(() => _selectedCategory = cat),
+                    onSelected: (cat) => setState(() {
+                      _selectedCategory = cat;
+                      _selectedSubcategory = null;
+                    }),
                   ),
                   AppSpacing.vLg,
+                  if (subcategories.isNotEmpty) ...[
+                    Text(
+                      'Subcategoria',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    AppSpacing.vSm,
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        for (final s in [null, ...subcategories])
+                          FilterChip(
+                            label: Text(s?.name ?? 'Categoria inteira'),
+                            selected: _selectedSubcategory?.id == s?.id,
+                            onSelected: (_) =>
+                                setState(() => _selectedSubcategory = s),
+                          ),
+                      ],
+                    ),
+                    AppSpacing.vLg,
+                  ],
                 ],
 
                 // ── Valor limite ────────────────────────────────────────
@@ -355,7 +407,11 @@ class _CategorySection extends ConsumerWidget {
             'Erro ao carregar categorias.',
             style: TextStyle(color: theme.colorScheme.error),
           ),
-          data: (categories) {
+          data: (all) {
+            final categories = [
+              for (final c in all)
+                if (!c.isArchived) c,
+            ];
             if (categories.isEmpty) {
               return Text(
                 'Nenhuma categoria de despesa cadastrada.',

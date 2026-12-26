@@ -102,6 +102,8 @@ Stream<List<Transaction>> currentMonthTransactions(Ref ref) {
 Future<List<Insight>> currentMonthInsights(Ref ref) async {
   final insights = <Insight>[];
 
+  final lookup = ref.watch(categoryLookupProvider);
+
   // ── Resumo mensal (últimos 6 meses via monthlySummaryListProvider) ──────
   final summaries = await ref.watch(monthlySummaryListProvider.future);
   final current = summaries.isNotEmpty ? summaries.last : null;
@@ -124,9 +126,21 @@ Future<List<Insight>> currentMonthInsights(Ref ref) async {
           (c) => c?.id == bp.budget.categoryId,
           orElse: () => null,
         );
-    final catName = cat?.name ?? 'Categoria';
+    final sub = lookup.subcategory(bp.budget.subcategoryId);
+    final catName = sub?.name ?? cat?.name ?? 'Categoria';
 
-    if (bp.isOverBudget) {
+    if (bp.isLimitReached && !bp.isOverBudget) {
+      insights.add(Insight(
+        type: InsightType.budgetAlert,
+        severity: InsightSeverity.danger,
+        title: 'Orçamento atingido',
+        description: '"$catName" usou 100% do orçamento de '
+            '${CurrencyFormatter.format(bp.budget.amount)}.',
+        icon: Icons.notifications_active_rounded,
+        actionLabel: 'Ver orçamentos',
+        actionRoute: AppRoutes.budgets,
+      ));
+    } else if (bp.isOverBudget) {
       insights.add(Insight(
         type: InsightType.budgetOver,
         severity: InsightSeverity.danger,

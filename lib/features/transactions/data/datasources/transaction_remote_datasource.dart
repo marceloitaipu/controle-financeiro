@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' hide Transaction;
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/firestore_helper.dart';
+import '../../../categories/domain/entities/subcategory.dart';
 import '../../../credit_cards/domain/invoice_payment.dart';
 import '../../../fixed_bills/data/fixed_bill_datasource.dart';
 import '../../domain/entities/transaction.dart';
@@ -79,6 +80,7 @@ final class TransactionRemoteDataSourceImpl
   }) {
     final f = filter ?? const TransactionFilter();
     final start = f.startDate, end = f.endDate, limit = f.limit;
+    final sub = f.subcategoryId;
 
     Query<Map<String, dynamic>> q = _txCol(userId);
     if (f.type != null) q = q.where('type', isEqualTo: f.type!.name);
@@ -99,6 +101,7 @@ final class TransactionRemoteDataSourceImpl
 
     final hasEquality = f.type != null ||
         f.categoryId != null ||
+        sub != null ||
         f.status != null ||
         f.creditCardId != null ||
         f.accountId != null;
@@ -110,6 +113,8 @@ final class TransactionRemoteDataSourceImpl
         final list = s.docs
             .map(TransactionModel.fromFirestore)
             .where((t) =>
+                (sub == null ||
+                    t.subcategoryId == (sub == Subcategory.none ? null : sub)) &&
                 (start == null || !t.date.isBefore(start)) &&
                 (end == null || !t.date.isAfter(end)))
             .toList()

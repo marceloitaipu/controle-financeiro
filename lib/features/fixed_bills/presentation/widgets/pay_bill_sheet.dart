@@ -106,6 +106,7 @@ class _PayBillSheetState extends ConsumerState<_PayBillSheet> {
       description: widget.bill.name,
       accountId: _accountId!,
       categoryId: widget.bill.categoryId,
+      subcategoryId: widget.bill.subcategoryId,
       fixedBillId: widget.bill.id,
       createdAt: now,
       updatedAt: now,
