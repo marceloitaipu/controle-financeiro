@@ -160,7 +160,16 @@ final class TransactionModel {
         'userId': userId,
         'type': type.name,
         'amount': amount,
-        'date': Timestamp.fromDate(date),
+        // Sem frações de segundo: os períodos terminam às 23:59:59, e um
+        // lançamento feito no último segundo ficaria fora de todos eles.
+        'date': Timestamp.fromDate(DateTime(
+          date.year,
+          date.month,
+          date.day,
+          date.hour,
+          date.minute,
+          date.second,
+        )),
         'description': description,
         'accountId': accountId,
         if (destinationAccountId != null)

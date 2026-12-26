@@ -87,16 +87,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   initials: user?.initials ?? '??',
                   radius: 52,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'Atualização de foto disponível em breve.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.45),
-                      ),
-                ),
               ],
             ),
           ),

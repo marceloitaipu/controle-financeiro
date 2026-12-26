@@ -75,9 +75,14 @@ class _ReportPieChartState extends State<ReportPieChart> {
         // ── Pizza ──────────────────────────────────────────────────────────
         Expanded(
           flex: 5,
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: PieChart(
+          // O anel acompanha o espaço: em tela estreita, um raio fixo passava
+          // da área do gráfico e cobria a legenda.
+          child: LayoutBuilder(builder: (context, box) {
+            final outer = (box.biggest.shortestSide / 2).clamp(40.0, 94.0);
+            // Sobra para a fatia tocada crescer.
+            final ring = outer * 0.52;
+            final grow = outer * 0.10;
+            return PieChart(
               PieChartData(
                 pieTouchData: PieTouchData(
                   touchCallback: (event, response) {
@@ -100,7 +105,7 @@ class _ReportPieChartState extends State<ReportPieChart> {
                   return PieChartSectionData(
                     value: item.total.toDouble(),
                     color: color,
-                    radius: touched ? 72 : 58,
+                    radius: touched ? ring + grow : ring,
                     title: touched
                         ? '${(item.percentage * 100).toStringAsFixed(1).replaceAll('.', ',')}%'
                         : '',
@@ -111,11 +116,11 @@ class _ReportPieChartState extends State<ReportPieChart> {
                     ),
                   );
                 }),
-                centerSpaceRadius: 36,
+                centerSpaceRadius: outer - ring - grow,
                 sectionsSpace: 2,
               ),
-            ),
-          ),
+            );
+          }),
         ),
         // ── Legenda ────────────────────────────────────────────────────────
         Expanded(

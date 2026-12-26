@@ -240,6 +240,12 @@ Future<List<Insight>> currentMonthInsights(Ref ref) async {
   }
 
   // ── Comparação com mês anterior ──────────────────────────────────────────
+  // "Gastou menos" só vale com o mês quase fechado: no começo, o mês atual
+  // sempre parece menor que o anterior inteiro.
+  final startDay = ref.watch(monthStartDayProvider);
+  final periodEnd =
+      FinancialPeriod.end(FinancialPeriod.current(startDay), startDay);
+  final periodAlmostOver = periodEnd.difference(DateTime.now()).inDays < 3;
   if (lastMonth != null && lastMonth.expense > 0 && expense > 0) {
     final diff = expense - lastMonth.expense;
     final pct = diff / lastMonth.expense;
@@ -256,7 +262,7 @@ Future<List<Insight>> currentMonthInsights(Ref ref) async {
         actionLabel: 'Ver relatórios',
         actionRoute: AppRoutes.reports,
       ));
-    } else if (pct < -0.15) {
+    } else if (pct < -0.15 && periodAlmostOver) {
       insights.add(Insight(
         type: InsightType.spendingDecreased,
         severity: InsightSeverity.success,

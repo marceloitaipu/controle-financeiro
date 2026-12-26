@@ -28,6 +28,7 @@ final class ExportService {
 
   static final _dateFmt = DateFormat('dd/MM/yyyy', 'pt_BR');
   static final _filenameFmt = DateFormat('yyyyMMdd', 'pt_BR');
+  static final _csvAmountFmt = NumberFormat('0.00', 'pt_BR');
 
   // ── CSV ────────────────────────────────────────────────────────────────────
 
@@ -54,7 +55,8 @@ final class ExportService {
           _dateFmt.format(t.date),
           t.description,
           t.type.label,
-          CurrencyFormatter.format(t.amount),
+          // Só o número, para a planilha conseguir somar a coluna.
+          _csvAmountFmt.format(t.amount / 100),
           t.status.label,
           t.notes ?? '',
           lookup.category(t.categoryId)?.name ?? '',

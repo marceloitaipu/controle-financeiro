@@ -455,13 +455,37 @@ Stream<List<Transaction>> _watchRange(
           ),
         );
 
+/// Dias de [start] a [end] que já chegaram em [now], contando hoje; ao menos
+/// 1. A média diária de um período em curso não conta os dias que faltam.
+int elapsedDays(DateTime start, DateTime end, DateTime now) {
+  final last = now.isBefore(end) ? now : end;
+  final days = DateTime.utc(last.year, last.month, last.day)
+          .difference(DateTime.utc(start.year, start.month, start.day))
+          .inDays +
+      1;
+  return days < 1 ? 1 : days;
+}
+
+/// Soma das despesas de [transactions] com data até o fim do dia de [now].
+int spentUntil(Iterable<Transaction> transactions, DateTime now) {
+  final tomorrow = DateTime(now.year, now.month, now.day + 1);
+  return transactions
+      .where((t) =>
+          t.type == TransactionType.expense && t.date.isBefore(tomorrow))
+      .fold(0, (total, t) => total + t.amount);
+}
+
 /// Resumo consolidado do período.
 @riverpod
 Future<ReportSummary> reportSummary(Ref ref) async {
   final txAsync = await ref.watch(reportTransactionsProvider.future);
   final filter = ref.watch(reportFilterProvider);
   final (start, end) = filter.dateRange;
-  final days = end.difference(start).inDays + 1;
+  final now = DateTime.now();
+  final days = elapsedDays(start, end, now);
+  // A média usa só o que já foi gasto: despesa com data futura não entra,
+  // porque os dias dela também não entram.
+  final spentSoFar = spentUntil(txAsync, now);
 
   final income = txAsync
       .where((t) => t.type == TransactionType.income)
@@ -478,7 +502,7 @@ Future<ReportSummary> reportSummary(Ref ref) async {
     totalExpense: expense,
     balance: income - expense,
     transactionCount: txAsync.length,
-    avgExpensePerDay: days > 0 ? expense ~/ days : 0,
+    avgExpensePerDay: spentSoFar ~/ days,
     biggestExpense: biggest,
   );
 }

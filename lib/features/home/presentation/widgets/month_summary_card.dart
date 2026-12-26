@@ -118,11 +118,15 @@ class _SummaryTile extends StatelessWidget {
               'Erro',
               style: TextStyle(fontSize: 12, color: context.palette.danger),
             ),
-            data: (value) => Text(
-              CurrencyFormatter.formatCompact(value),
-              style: AppTextStyles.currencySmall.copyWith(color: color),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            // Em tela estreita o valor encolhe, em vez de ser cortado.
+            data: (value) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                CurrencyFormatter.formatCompact(value),
+                style: AppTextStyles.currencySmall.copyWith(color: color),
+                maxLines: 1,
+              ),
             ),
           ),
         ],
@@ -227,11 +231,14 @@ class _ResultTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            CurrencyFormatter.formatCompact(result),
-            style: AppTextStyles.currencySmall.copyWith(color: color),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              CurrencyFormatter.formatCompact(result),
+              style: AppTextStyles.currencySmall.copyWith(color: color),
+              maxLines: 1,
+            ),
           ),
         ],
       ),

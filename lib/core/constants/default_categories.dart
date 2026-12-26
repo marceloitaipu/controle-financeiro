@@ -127,6 +127,12 @@ abstract final class DefaultCategories {
     ),
   ];
 
+  /// Nomes das categorias padrão de [type], na ordem em que são criadas.
+  static List<String> namesOf(CategoryType type) => [
+        for (final seed in _all)
+          if (seed.type == type) seed.name,
+      ];
+
   static List<_CategorySeed> get _all => [..._incomeSeeds, ..._expenseSeeds];
 
   /// Constrói a lista de [Category] com o [userId] e IDs gerados.
