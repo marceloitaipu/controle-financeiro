@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/constants/default_categories.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -10,6 +11,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../categories/domain/entities/category.dart';
 import '../providers/onboarding_provider.dart';
 
 /// Fluxo de onboarding em um [PageView] animado com 3 steps:
@@ -433,20 +435,8 @@ class _CategoriesPreviewPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    const incomeNames = ['Salário', 'Freelance', 'Investimentos', 'Outros'];
-    const expenseNames = [
-      'Alimentação',
-      'Transporte',
-      'Moradia',
-      'Saúde',
-      'Educação',
-      'Lazer',
-      'Supermercado',
-      'Assinaturas',
-      'Telefone',
-      'Dívidas',
-      'Família',
-    ];
+    final incomeNames = DefaultCategories.namesOf(CategoryType.income);
+    final expenseNames = DefaultCategories.namesOf(CategoryType.expense);
 
     return SingleChildScrollView(
       padding: AppSpacing.pagePadding,

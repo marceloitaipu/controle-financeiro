@@ -286,14 +286,30 @@ class _TransactionsList extends ConsumerWidget {
     final sortedDays = groups.keys.toList()
       ..sort((a, b) => b.compareTo(a));
 
+    // A lista veio cheia: pode haver lançamentos mais antigos.
+    final limit = ref.watch(transactionFilterProvider).limit;
+    final hasMore = transactions.length >= limit;
+
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(watchFilteredTransactionsProvider);
       },
       child: ListView.builder(
         padding: const EdgeInsets.only(bottom: 100),
-        itemCount: sortedDays.length,
+        itemCount: sortedDays.length + (hasMore ? 1 : 0),
         itemBuilder: (_, index) {
+          if (index == sortedDays.length) {
+            return Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: OutlinedButton.icon(
+                onPressed: () => ref
+                    .read(transactionFilterProvider.notifier)
+                    .showMore(),
+                icon: const Icon(Icons.expand_more_rounded),
+                label: const Text('Mostrar lançamentos mais antigos'),
+              ),
+            );
+          }
           final day = sortedDays[index];
           final dayTransactions = groups[day]!;
           return _DateGroup(

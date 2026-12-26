@@ -76,11 +76,12 @@ class CurrencyInputFormatter extends TextInputFormatter {
   }
 
   String _format(double value) {
+    // O padrão pt_BR já põe um espaço (não separável) depois do símbolo.
     return NumberFormat.currency(
       locale: locale,
-      symbol: '$symbol ',
+      symbol: symbol,
       decimalDigits: decimalDigits,
-    ).format(value);
+    ).format(value).replaceAll('\u00A0', ' ');
   }
 
   /// Extrai o valor double de um texto formatado pelo formatter.

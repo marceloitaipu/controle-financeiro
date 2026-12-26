@@ -95,15 +95,24 @@ class GoalCard extends StatelessWidget {
                     ),
                     AppSpacing.vXs,
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         // Atual / meta
-                        Text(
-                          '${CurrencyFormatter.formatCompact(goal.currentAmount)} de ${CurrencyFormatter.formatCompact(goal.targetAmount)}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                        // Em tela estreita o texto encolhe para caber ao
+                        // lado do prazo.
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '${CurrencyFormatter.formatCompact(goal.currentAmount)} de ${CurrencyFormatter.formatCompact(goal.targetAmount)}',
+                              maxLines: 1,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
                           ),
                         ),
+                        AppSpacing.hSm,
                         // Prazo
                         if (goal.status == GoalStatus.active)
                           Text(

@@ -455,13 +455,24 @@ Stream<List<Transaction>> _watchRange(
           ),
         );
 
+/// Dias de [start] a [end] que já chegaram em [now], contando hoje; ao menos
+/// 1. A média diária de um período em curso não conta os dias que faltam.
+int elapsedDays(DateTime start, DateTime end, DateTime now) {
+  final last = now.isBefore(end) ? now : end;
+  final days = DateTime.utc(last.year, last.month, last.day)
+          .difference(DateTime.utc(start.year, start.month, start.day))
+          .inDays +
+      1;
+  return days < 1 ? 1 : days;
+}
+
 /// Resumo consolidado do período.
 @riverpod
 Future<ReportSummary> reportSummary(Ref ref) async {
   final txAsync = await ref.watch(reportTransactionsProvider.future);
   final filter = ref.watch(reportFilterProvider);
   final (start, end) = filter.dateRange;
-  final days = end.difference(start).inDays + 1;
+  final days = elapsedDays(start, end, DateTime.now());
 
   final income = txAsync
       .where((t) => t.type == TransactionType.income)

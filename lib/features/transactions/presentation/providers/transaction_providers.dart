@@ -141,7 +141,15 @@ final class TransactionFilterState {
     this.accountId,
     this.categoryId,
     this.subcategoryId,
+    this.limit = pageSize,
   });
+
+  /// Quantos lançamentos a lista traz de cada vez.
+  static const int pageSize = 100;
+
+  /// Quantos lançamentos, dos mais recentes, a lista traz. Volta a
+  /// [pageSize] quando um filtro muda.
+  final int limit;
 
   final TransactionType? type;
   final DateTime? startDate;
@@ -167,7 +175,7 @@ final class TransactionFilterState {
         subcategoryId,
       ].where((e) => e != null).length;
 
-  TransactionFilter toFilter({int limit = 100}) => TransactionFilter(
+  TransactionFilter toFilter() => TransactionFilter(
         type: type,
         startDate: startDate,
         endDate: endDate,
@@ -175,6 +183,17 @@ final class TransactionFilterState {
         categoryId: categoryId,
         subcategoryId: subcategoryId,
         limit: limit,
+      );
+
+  /// Os mesmos filtros, trazendo mais [pageSize] lançamentos antigos.
+  TransactionFilterState withMore() => TransactionFilterState(
+        type: type,
+        startDate: startDate,
+        endDate: endDate,
+        accountId: accountId,
+        categoryId: categoryId,
+        subcategoryId: subcategoryId,
+        limit: limit + pageSize,
       );
 
   TransactionFilterState withType(TransactionType? t) => TransactionFilterState(
@@ -238,6 +257,7 @@ class TransactionFilterNotifier extends _$TransactionFilterNotifier {
       state = state.withCategory(categoryId);
   void setSubcategory(String? subcategoryId) =>
       state = state.withSubcategory(subcategoryId);
+  void showMore() => state = state.withMore();
   void reset() => state = const TransactionFilterState();
 }
 
