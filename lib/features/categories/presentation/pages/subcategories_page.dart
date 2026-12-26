@@ -10,6 +10,7 @@ import '../../../../core/utils/app_logger.dart';
 import '../../domain/entities/subcategory.dart';
 import '../providers/category_providers.dart';
 import '../widgets/managed_list.dart';
+import '../widgets/subcategory_error.dart';
 
 /// Subcategorias de uma categoria: criar, editar, ordenar e arquivar.
 class SubcategoriesPage extends ConsumerWidget {
@@ -27,6 +28,7 @@ class SubcategoriesPage extends ConsumerWidget {
         body: const Center(child: CircularProgressIndicator()),
       );
     }
+    final subcategories = ref.watch(watchSubcategoriesProvider);
     final source = ref.read(subcategoryDataSourceProvider);
 
     void openForm([Subcategory? sub]) => context.pushNamed(
@@ -65,8 +67,16 @@ class SubcategoriesPage extends ConsumerWidget {
         icon: const Icon(Icons.add_rounded),
         label: const Text('Nova subcategoria'),
       ),
-      body: ref.watch(watchSubcategoriesProvider).hasError
-          ? const Center(child: Text('Erro ao carregar subcategorias.'))
+      body: subcategories.hasError
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  subcategoryErrorText(subcategories.error),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
           : ManagedList(
               items: [
                 for (final s in lookup.of(categoryId))
