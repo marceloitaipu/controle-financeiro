@@ -9,6 +9,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/subcategory.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../home/presentation/providers/dashboard_provider.dart';
 import '../../domain/entities/budget.dart';
@@ -126,6 +127,7 @@ class _ProgressList extends ConsumerWidget {
       error: (_, __) => const SizedBox.shrink(),
       data: (categories) {
         final catMap = {for (final c in categories) c.id: c};
+        final lookup = ref.watch(categoryLookupProvider);
 
         // Separar alertas dos normais
         final alerts = items
@@ -173,6 +175,10 @@ class _ProgressList extends ConsumerWidget {
                   itemBuilder: (context, i) => _BudgetTile(
                     progress: alerts[i],
                     category: catMap[alerts[i].budget.categoryId],
+                    subcategory:
+                        lookup.subcategory(alerts[i].budget.subcategoryId),
+                    subcategoriesTotal:
+                        subcategoryBudgetsTotal(alerts[i], items),
                     ref: ref,
                   ),
                 ),
@@ -203,6 +209,10 @@ class _ProgressList extends ConsumerWidget {
                   itemBuilder: (context, i) => _BudgetTile(
                     progress: normal[i],
                     category: catMap[normal[i].budget.categoryId],
+                    subcategory:
+                        lookup.subcategory(normal[i].budget.subcategoryId),
+                    subcategoriesTotal:
+                        subcategoryBudgetsTotal(normal[i], items),
                     ref: ref,
                   ),
                 ),
@@ -226,22 +236,31 @@ class _BudgetTile extends StatelessWidget {
   const _BudgetTile({
     required this.progress,
     required this.category,
+    required this.subcategory,
+    required this.subcategoriesTotal,
     required this.ref,
   });
 
   final BudgetProgress progress;
   final Category? category;
+  final Subcategory? subcategory;
+  final int subcategoriesTotal;
   final WidgetRef ref;
 
   @override
   Widget build(BuildContext context) {
     final cat = category;
+    final sub = subcategory;
     return BudgetProgressCard(
       progress: progress,
-      categoryName: cat?.name ?? 'Sem categoria',
-      categoryColor:
-          context.palette.readable(cat?.color ?? AppColors.categoryOther),
-      categoryIcon: cat?.icon ?? Icons.category_rounded,
+      categoryName: sub?.name ?? cat?.name ?? 'Sem categoria',
+      parentName: sub == null ? null : cat?.name,
+      subcategoriesTotal: subcategoriesTotal,
+      categoryColor: context.palette.readable(
+        sub?.colorIn(cat) ?? cat?.color ?? AppColors.categoryOther,
+      ),
+      categoryIcon: sub?.icon ?? cat?.icon ?? Icons.category_rounded,
+      onTap: () => _showOptions(context),
       onLongPress: () => _showOptions(context),
     );
   }
@@ -252,6 +271,7 @@ class _BudgetTile extends StatelessWidget {
       builder: (_) => _BudgetOptionsSheet(
         progress: progress,
         category: category,
+        subcategory: subcategory,
         refContext: context,
         widgetRef: ref,
       ),
@@ -265,14 +285,18 @@ class _BudgetOptionsSheet extends StatelessWidget {
   const _BudgetOptionsSheet({
     required this.progress,
     required this.category,
+    required this.subcategory,
     required this.refContext,
     required this.widgetRef,
   });
 
   final BudgetProgress progress;
   final Category? category;
+  final Subcategory? subcategory;
   final BuildContext refContext;
   final WidgetRef widgetRef;
+
+  String get _name => subcategory?.name ?? category?.name ?? 'Sem categoria';
 
   @override
   Widget build(BuildContext context) {
@@ -285,11 +309,11 @@ class _BudgetOptionsSheet extends StatelessWidget {
             leading: cat != null
                 ? CircleAvatar(
                     backgroundColor: context.palette.readable(cat.color).withValues(alpha: 0.15),
-                    child: Icon(cat.icon, color: context.palette.readable(cat.color), size: 20),
+                    child: Icon(subcategory?.icon ?? cat.icon, color: context.palette.readable(cat.color), size: 20),
                   )
                 : const CircleAvatar(child: Icon(Icons.category_rounded)),
             title: Text(
-              cat?.name ?? 'Sem categoria',
+              _name,
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
@@ -332,7 +356,7 @@ class _BudgetOptionsSheet extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Excluir orçamento'),
         content: Text(
-          'Deseja excluir o orçamento de "${category?.name ?? 'Sem categoria'}"?',
+          'Deseja excluir o orçamento de "$_name"?',
         ),
         actions: [
           TextButton(
@@ -378,8 +402,7 @@ class _MonthlySummary extends StatelessWidget {
       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
     ];
 
-    final totalBudget = items.fold(0, (s, p) => s + p.budget.amount);
-    final totalSpent = items.fold(0, (s, p) => s + p.spentAmount);
+    final (budgeted: totalBudget, spent: totalSpent) = budgetTotals(items);
     final overCount =
         items.where((p) => p.isOverBudget).length;
     final alertCount =
@@ -543,7 +566,8 @@ class _EmptyState extends StatelessWidget {
             ),
             AppSpacing.vSm,
             Text(
-              'Crie orçamentos por categoria para controlar seus gastos mensais.',
+              'Crie orçamentos por categoria ou subcategoria para controlar '
+              'seus gastos mensais.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

@@ -3,6 +3,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../shared/providers/firebase_providers.dart';
+import '../../../categories/domain/entities/subcategory.dart';
 import '../../data/datasources/transaction_remote_datasource.dart';
 import '../../data/repositories/transaction_repository_impl.dart';
 import '../../domain/entities/transaction.dart';
@@ -139,6 +140,7 @@ final class TransactionFilterState {
     this.endDate,
     this.accountId,
     this.categoryId,
+    this.subcategoryId,
   });
 
   final TransactionType? type;
@@ -146,6 +148,9 @@ final class TransactionFilterState {
   final DateTime? endDate;
   final String? accountId;
   final String? categoryId;
+
+  /// Subcategoria de [categoryId], ou [Subcategory.none].
+  final String? subcategoryId;
 
   bool get hasActiveFilters =>
       type != null ||
@@ -159,6 +164,7 @@ final class TransactionFilterState {
         startDate ?? endDate,
         accountId,
         categoryId,
+        subcategoryId,
       ].where((e) => e != null).length;
 
   TransactionFilter toFilter({int limit = 100}) => TransactionFilter(
@@ -167,6 +173,7 @@ final class TransactionFilterState {
         endDate: endDate,
         accountId: accountId,
         categoryId: categoryId,
+        subcategoryId: subcategoryId,
         limit: limit,
       );
 
@@ -176,6 +183,7 @@ final class TransactionFilterState {
         endDate: endDate,
         accountId: accountId,
         categoryId: categoryId,
+        subcategoryId: subcategoryId,
       );
 
   TransactionFilterState withDateRange(DateTime? start, DateTime? end) =>
@@ -185,6 +193,7 @@ final class TransactionFilterState {
         endDate: end,
         accountId: accountId,
         categoryId: categoryId,
+        subcategoryId: subcategoryId,
       );
 
   TransactionFilterState withAccount(String? id) => TransactionFilterState(
@@ -193,6 +202,7 @@ final class TransactionFilterState {
         endDate: endDate,
         accountId: id,
         categoryId: categoryId,
+        subcategoryId: subcategoryId,
       );
 
   TransactionFilterState withCategory(String? id) => TransactionFilterState(
@@ -200,7 +210,17 @@ final class TransactionFilterState {
         startDate: startDate,
         endDate: endDate,
         accountId: accountId,
+        // A subcategoria é da categoria anterior: sai junto.
         categoryId: id,
+      );
+
+  TransactionFilterState withSubcategory(String? id) => TransactionFilterState(
+        type: type,
+        startDate: startDate,
+        endDate: endDate,
+        accountId: accountId,
+        categoryId: categoryId,
+        subcategoryId: id,
       );
 }
 
@@ -216,6 +236,8 @@ class TransactionFilterNotifier extends _$TransactionFilterNotifier {
   void setAccount(String? accountId) => state = state.withAccount(accountId);
   void setCategory(String? categoryId) =>
       state = state.withCategory(categoryId);
+  void setSubcategory(String? subcategoryId) =>
+      state = state.withSubcategory(subcategoryId);
   void reset() => state = const TransactionFilterState();
 }
 

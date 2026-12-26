@@ -11,6 +11,7 @@ import '../../../../core/utils/currency_input_formatter.dart';
 import '../../../../shared/widgets/amount_field.dart';
 import '../../../accounts/presentation/providers/account_providers.dart';
 import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/subcategory.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../home/presentation/providers/dashboard_provider.dart';
 import '../../../transactions/domain/entities/transaction.dart';
@@ -46,6 +47,7 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
   TransactionType _type = TransactionType.expense;
   int? _dueDay;
   String? _categoryId;
+  String? _subcategoryId;
   String? _accountId;
   bool _active = true;
   _Repeat _repeat = _Repeat.monthly;
@@ -67,6 +69,7 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
       _type = b.type;
       _dueDay = b.dueDay;
       _categoryId = b.categoryId;
+      _subcategoryId = b.subcategoryId;
       _accountId = b.accountId;
       _active = b.active;
       _startMonth = b.startMonth;
@@ -148,6 +151,7 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
           (CurrencyInputFormatter.extractValue(_amount.text) * 100).round(),
       dueDay: _dueDay,
       categoryId: _categoryId,
+      subcategoryId: Subcategory.checked(_subcategoryId, _categoryId),
       accountId: _accountId,
       active: _active,
       startMonth: start,
@@ -197,8 +201,21 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
     final categoryType = _type == TransactionType.income
         ? CategoryType.income
         : CategoryType.expense;
-    final categories =
-        ref.watch(watchCategoriesProvider(categoryType)).value ?? const [];
+    // Arquivadas só aparecem se já eram as desta conta.
+    final categories = [
+      for (final c
+          in ref.watch(watchCategoriesProvider(categoryType)).value ??
+              const <Category>[])
+        if (!c.isArchived || c.id == widget.bill?.categoryId) c,
+    ];
+    final subcategories = [
+      for (final s in ref.watch(categoryLookupProvider).of(_categoryId))
+        if (!s.isArchived || s.id == widget.bill?.subcategoryId) s,
+    ];
+    final subcategoryValue =
+        subcategories.any((s) => s.id == _subcategoryId)
+            ? _subcategoryId
+            : null;
     final accounts = ref.watch(watchAccountsProvider).value ?? const [];
     final categoryValue =
         categories.any((c) => c.id == _categoryId) ? _categoryId : null;
@@ -241,6 +258,7 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
               onSelectionChanged: (s) => setState(() {
                 _type = s.first;
                 _categoryId = null;
+                _subcategoryId = null;
               }),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -283,8 +301,29 @@ class _FixedBillFormPageState extends ConsumerState<FixedBillFormPage> {
                 for (final c in categories)
                   DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
               ],
-              onChanged: (v) => setState(() => _categoryId = v),
+              onChanged: (v) => setState(() {
+                _categoryId = v;
+                _subcategoryId = null;
+              }),
             ),
+            if (subcategories.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String?>(
+                key: ValueKey('sub-$_categoryId'),
+                initialValue: subcategoryValue,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Subcategoria'),
+                items: [
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('Sem subcategoria'),
+                  ),
+                  for (final s in subcategories)
+                    DropdownMenuItem<String?>(value: s.id, child: Text(s.name)),
+                ],
+                onChanged: (v) => setState(() => _subcategoryId = v),
+              ),
+            ],
             const SizedBox(height: AppSpacing.md),
             DropdownButtonFormField<String?>(
               initialValue: accountValue,

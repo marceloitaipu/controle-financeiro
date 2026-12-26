@@ -5,6 +5,7 @@
 //   users/{userId}                                  — perfil do usuário
 //   users/{userId}/accounts/{accountId}             — contas bancárias
 //   users/{userId}/categories/{categoryId}          — categorias
+//   users/{userId}/subcategories/{subcategoryId}    — subcategorias
 //   users/{userId}/transactions/{transactionId}     — transações
 //   users/{userId}/budgets/{budgetId}               — orçamentos
 //   users/{userId}/goals/{goalId}                   — metas
@@ -46,6 +47,18 @@ service cloud.firestore {
           && request.resource.data[field].size() <= max;
     }
 
+    /// Retorna true se não há subcategoria ou se ela é da categoria informada.
+    /// O id da subcategoria começa com o id da categoria ("categoria_chave"),
+    /// então não é preciso ler outro documento.
+    function subcategoryMatches() {
+      let data = request.resource.data;
+      let sub = data.get('subcategoryId', null);
+      return sub == null
+          || (sub is string
+              && data.get('categoryId', null) is string
+              && sub.split('_')[0] == data.categoryId);
+    }
+
     // ── Usuários ───────────────────────────────────────────────────────────
     // Cada usuário pode ler e escrever apenas seu próprio documento.
     // Outros usuários (incluindo admins) não têm acesso direto via regras.
@@ -82,10 +95,27 @@ service cloud.firestore {
             && strLen('name', 64);
       }
 
+      // ── Subcategorias ─────────────────────────────────────────────────
+      match /subcategories/{subcategoryId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+            && hasField('name')
+            && strLen('name', 64)
+            && hasField('categoryId')
+            && request.resource.data.userId == userId
+            && subcategoryId.split('_')[0] == request.resource.data.categoryId
+            && exists(/databases/$(database)/documents/users/$(userId)/categories/$(request.resource.data.categoryId));
+        // A subcategoria nunca muda de categoria principal.
+        allow update: if isOwner(userId)
+            && strLen('name', 64)
+            && request.resource.data.categoryId == resource.data.categoryId;
+      }
+
       // ── Transações ────────────────────────────────────────────────────
       match /transactions/{transactionId} {
         allow read, delete: if isOwner(userId);
         allow create: if isOwner(userId)
+            && subcategoryMatches()
             && hasField('amount')
             && hasField('type')
             && hasField('date')
@@ -96,6 +126,7 @@ service cloud.firestore {
             && request.resource.data.amount > 0
             && request.resource.data.amount <= 100000000000; // R$ 1 bilhão
         allow update: if isOwner(userId)
+            && subcategoryMatches()
             && request.resource.data.amount is int
             && request.resource.data.amount > 0
             && request.resource.data.amount <= 100000000000;
@@ -105,11 +136,13 @@ service cloud.firestore {
       match /budgets/{budgetId} {
         allow read, delete: if isOwner(userId);
         allow create: if isOwner(userId)
+            && subcategoryMatches()
             && hasField('amount')
             && hasField('categoryId')
             && request.resource.data.amount is int
             && request.resource.data.amount > 0;
         allow update: if isOwner(userId)
+            && subcategoryMatches()
             && request.resource.data.amount is int
             && request.resource.data.amount > 0;
       }
@@ -131,6 +164,7 @@ service cloud.firestore {
       match /fixed_bills/{billId} {
         allow read, delete: if isOwner(userId);
         allow create, update: if isOwner(userId)
+            && subcategoryMatches()
             && hasField('name')
             && strLen('name', 128)
             && request.resource.data.expectedAmount is int

@@ -20,6 +20,8 @@ class BudgetProgressCard extends StatelessWidget {
     required this.categoryName,
     required this.categoryColor,
     required this.categoryIcon,
+    this.parentName,
+    this.subcategoriesTotal = 0,
     this.onTap,
     this.onLongPress,
   });
@@ -28,11 +30,17 @@ class BudgetProgressCard extends StatelessWidget {
   final String categoryName;
   final Color categoryColor;
   final IconData categoryIcon;
+
+  /// Categoria principal, quando o orçamento é de uma subcategoria.
+  final String? parentName;
+
+  /// Quanto deste orçamento está dividido entre subcategorias, em centavos.
+  final int subcategoriesTotal;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
   Color _progressColor(BuildContext context) {
-    if (progress.isOverBudget) return context.palette.danger;
+    if (progress.isLimitReached) return context.palette.danger;
     if (progress.isAlert) return context.palette.warning;
     return context.palette.income;
   }
@@ -93,7 +101,9 @@ class BudgetProgressCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          budget.period.label,
+                          parentName == null
+                              ? budget.period.label
+                              : '$parentName · ${budget.period.label}',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -132,7 +142,7 @@ class BudgetProgressCard extends StatelessWidget {
                     text: TextSpan(
                       children: [
                         TextSpan(
-                          text: 'Gasto: ',
+                          text: 'Utilizado: ',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -153,7 +163,7 @@ class BudgetProgressCard extends StatelessWidget {
                     text: TextSpan(
                       children: [
                         TextSpan(
-                          text: 'Limite: ',
+                          text: 'Orçado: ',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -194,9 +204,28 @@ class BudgetProgressCard extends StatelessWidget {
               ] else ...[
                 AppSpacing.vXs,
                 Text(
-                  'Restam ${CurrencyFormatter.format(progress.remaining)}',
+                  progress.isLimitReached
+                      ? 'Orçamento atingido, nada disponível'
+                      : 'Disponível: '
+                          '${CurrencyFormatter.format(progress.remaining)}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: progress.isAlert
+                        ? progressColor
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (subcategoriesTotal > 0) ...[
+                AppSpacing.vXs,
+                Text(
+                  subcategoriesTotal > budget.amount
+                      ? 'As subcategorias somam '
+                          '${CurrencyFormatter.format(subcategoriesTotal)}, '
+                          'mais que este orçamento'
+                      : '${CurrencyFormatter.format(subcategoriesTotal)} '
+                          'divididos em subcategorias',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: subcategoriesTotal > budget.amount
                         ? context.palette.warning
                         : theme.colorScheme.onSurfaceVariant,
                   ),
@@ -221,7 +250,7 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = (progress.percentage * 100).round();
 
-    if (progress.isOverBudget) {
+    if (progress.isLimitReached) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(

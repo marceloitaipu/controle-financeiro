@@ -7,48 +7,116 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/subcategory.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 
-/// Exibe um bottom sheet em grade para selecionar uma categoria.
+/// Categoria escolhida, com a subcategoria se houver.
+typedef CategorySelection = ({Category category, Subcategory? subcategory});
+
+/// Exibe um bottom sheet em grade para selecionar uma categoria e, se ela
+/// tiver subcategorias, uma delas ou "Sem subcategoria".
 ///
-/// Retorna o [Category] selecionado ou null se cancelado.
-Future<Category?> showCategoryPicker({
+/// Arquivadas não aparecem, a não ser a que já está selecionada.
+/// Retorna null se cancelado.
+Future<CategorySelection?> showCategoryPicker({
   required BuildContext context,
   required WidgetRef ref,
   required CategoryType type,
   String? selectedId,
+  String? selectedSubcategoryId,
 }) {
-  return showModalBottomSheet<Category>(
+  return showModalBottomSheet<CategorySelection>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (_) => _CategoryPickerSheet(
-      ref: ref,
       type: type,
       selectedId: selectedId,
+      selectedSubcategoryId: selectedSubcategoryId,
     ),
   );
 }
 
-class _CategoryPickerSheet extends ConsumerWidget {
+class _CategoryPickerSheet extends ConsumerStatefulWidget {
   const _CategoryPickerSheet({
-    required this.ref,
     required this.type,
     this.selectedId,
+    this.selectedSubcategoryId,
   });
 
-  final WidgetRef ref;
   final CategoryType type;
   final String? selectedId;
+  final String? selectedSubcategoryId;
 
   @override
-  Widget build(BuildContext context, WidgetRef widgetRef) {
-    final categoriesAsync = widgetRef.watch(watchCategoriesProvider(type));
-    final colorScheme = Theme.of(context).colorScheme;
+  ConsumerState<_CategoryPickerSheet> createState() =>
+      _CategoryPickerSheetState();
+}
 
-    final title = type == CategoryType.income
-        ? 'Categoria de receita'
-        : 'Categoria de despesa';
+class _CategoryPickerSheetState extends ConsumerState<_CategoryPickerSheet> {
+  /// Categoria já escolhida, enquanto a pessoa escolhe a subcategoria.
+  Category? _category;
+
+  List<Subcategory> _optionsOf(Category category) => [
+        for (final s in ref.read(categoryLookupProvider).of(category.id))
+          if (!s.isArchived || s.id == widget.selectedSubcategoryId) s,
+      ];
+
+  void _pickCategory(Category category) {
+    if (_optionsOf(category).isEmpty) {
+      _finish(category, null);
+    } else {
+      setState(() => _category = category);
+    }
+  }
+
+  void _finish(Category category, Subcategory? subcategory) =>
+      Navigator.of(context)
+          .pop((category: category, subcategory: subcategory));
+
+  Widget _grid(ScrollController controller, List<Widget> children) =>
+      GridView.count(
+        controller: controller,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        crossAxisCount: 3,
+        mainAxisSpacing: AppSpacing.md,
+        crossAxisSpacing: AppSpacing.md,
+        children: children,
+      );
+
+  Widget _subcategoryGrid(ScrollController controller, Category category) {
+    final isCurrent = category.id == widget.selectedId;
+    return _grid(controller, [
+      _CategoryGridItem(
+        name: 'Sem subcategoria',
+        icon: Icons.block_rounded,
+        color: AppColors.categoryOther,
+        isSelected: isCurrent && widget.selectedSubcategoryId == null,
+        onTap: () => _finish(category, null),
+      ),
+      for (final s in _optionsOf(category))
+        _CategoryGridItem(
+          name: s.name,
+          icon: s.icon,
+          color: s.colorIn(category),
+          isSelected: s.id == widget.selectedSubcategoryId,
+          onTap: () => _finish(category, s),
+        ),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final categoriesAsync = ref.watch(watchCategoriesProvider(widget.type));
+    // Mantém as subcategorias carregadas enquanto a folha está aberta.
+    ref.watch(categoryLookupProvider);
+    final colorScheme = Theme.of(context).colorScheme;
+    final category = _category;
+
+    final title = category?.name ??
+        (widget.type == CategoryType.income
+            ? 'Categoria de receita'
+            : 'Categoria de despesa');
 
     return DraggableScrollableSheet(
       initialChildSize: 0.6,
@@ -83,11 +151,19 @@ class _CategoryPickerSheet extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                  if (category != null)
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      tooltip: 'Trocar categoria',
+                      onPressed: () => setState(() => _category = null),
+                    ),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -101,10 +177,16 @@ class _CategoryPickerSheet extends ConsumerWidget {
 
             // ── Grid de categorias ───────────────────────────────────────────
             Expanded(
-              child: categoriesAsync.when(
+              child: category != null
+                  ? _subcategoryGrid(scrollController, category)
+                  : categoriesAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, __) => const SizedBox.shrink(),
-                data: (categories) {
+                data: (all) {
+                  final categories = [
+                    for (final c in all)
+                      if (!c.isArchived || c.id == widget.selectedId) c,
+                  ];
                   if (categories.isEmpty) {
                     return Center(
                       child: Text(
@@ -114,26 +196,16 @@ class _CategoryPickerSheet extends ConsumerWidget {
                     );
                   }
 
-                  return GridView.builder(
-                    controller: scrollController,
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: AppSpacing.md,
-                      crossAxisSpacing: AppSpacing.md,
-                      childAspectRatio: 1,
-                    ),
-                    itemCount: categories.length,
-                    itemBuilder: (_, index) {
-                      final cat = categories[index];
-                      return _CategoryGridItem(
-                        category: cat,
-                        isSelected: cat.id == selectedId,
-                        onTap: () => Navigator.of(context).pop(cat),
-                      );
-                    },
-                  );
+                  return _grid(scrollController, [
+                    for (final c in categories)
+                      _CategoryGridItem(
+                        name: c.name,
+                        icon: c.icon,
+                        color: c.color,
+                        isSelected: c.id == widget.selectedId,
+                        onTap: () => _pickCategory(c),
+                      ),
+                  ]);
                 },
               ),
             ),
@@ -146,18 +218,22 @@ class _CategoryPickerSheet extends ConsumerWidget {
 
 class _CategoryGridItem extends StatelessWidget {
   const _CategoryGridItem({
-    required this.category,
+    required this.name,
+    required this.icon,
+    required this.color,
     required this.isSelected,
     required this.onTap,
   });
 
-  final Category category;
+  final String name;
+  final IconData icon;
+  final Color color;
   final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = context.palette.readable(category.color);
+    final color = context.palette.readable(this.color);
     final colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(
@@ -180,7 +256,7 @@ class _CategoryGridItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              category.icon,
+              icon,
               color: color,
               size: 28,
             ),
@@ -188,7 +264,7 @@ class _CategoryGridItem extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
-                category.name,
+                name,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight:

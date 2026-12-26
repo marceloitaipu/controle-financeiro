@@ -9,6 +9,7 @@ final class BudgetModel {
     required this.id,
     required this.userId,
     required this.categoryId,
+    this.subcategoryId,
     required this.amount,
     required this.period,
     required this.startDate,
@@ -22,6 +23,7 @@ final class BudgetModel {
   final String id;
   final String userId;
   final String categoryId;
+  final String? subcategoryId;
   final int amount;
   final BudgetPeriod period;
   final DateTime startDate;
@@ -39,6 +41,7 @@ final class BudgetModel {
       id: doc.id,
       userId: d['userId'] as String,
       categoryId: d['categoryId'] as String,
+      subcategoryId: d['subcategoryId'] as String?,
       amount: d['amount'] as int,
       period: BudgetPeriod.values.firstWhere(
         (e) => e.name == d['period'],
@@ -63,6 +66,7 @@ final class BudgetModel {
         id: e.id,
         userId: e.userId,
         categoryId: e.categoryId,
+        subcategoryId: e.subcategoryId,
         amount: e.amount,
         period: e.period,
         startDate: e.startDate,
@@ -76,6 +80,7 @@ final class BudgetModel {
   Map<String, dynamic> toFirestore() => {
         'userId': userId,
         'categoryId': categoryId,
+        if (subcategoryId != null) 'subcategoryId': subcategoryId,
         'amount': amount,
         'period': period.name,
         'startDate': Timestamp.fromDate(startDate),
@@ -90,6 +95,7 @@ final class BudgetModel {
         id: id,
         userId: userId,
         categoryId: categoryId,
+        subcategoryId: subcategoryId,
         amount: amount,
         period: period,
         startDate: startDate,

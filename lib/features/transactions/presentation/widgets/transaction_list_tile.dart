@@ -54,15 +54,16 @@ class TransactionListTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
-    final categoriesAsync = ref.watch(watchCategoriesProvider(null));
-    final category = categoriesAsync.value
-        ?.where((c) => c.id == transaction.categoryId)
-        .firstOrNull;
+    final lookup = ref.watch(categoryLookupProvider);
+    final category = lookup.category(transaction.categoryId);
+    final sub = lookup.subcategory(transaction.subcategoryId);
+    final categoryLabel =
+        lookup.label(transaction.categoryId, transaction.subcategoryId);
 
-    final iconColor =
-        category != null ? context.palette.readable(category.color) : _amountColor(context);
-    final iconData =
-        category != null ? category.icon : _typeIcon;
+    final iconColor = category != null
+        ? context.palette.readable(sub?.colorIn(category) ?? category.color)
+        : _amountColor(context);
+    final iconData = sub?.icon ?? category?.icon ?? _typeIcon;
 
     return InkWell(
       onTap: onTap,
@@ -136,12 +137,16 @@ class TransactionListTile extends ConsumerWidget {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      if (category != null) ...[
-                        Text(
-                          category.name,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: colorScheme.onSurfaceVariant,
+                      if (categoryLabel != null) ...[
+                        Flexible(
+                          child: Text(
+                            categoryLabel,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         if (showDate)

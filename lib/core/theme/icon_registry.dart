@@ -64,6 +64,35 @@ abstract final class IconRegistry {
     Icons.family_restroom_rounded,
     Icons.add_circle_outline_rounded,
     Icons.remove_circle_outline_rounded,
+    ...subcategoryIcons,
+  ];
+
+  /// Ícones que chegaram com as subcategorias.
+  static const List<IconData> subcategoryIcons = [
+    Icons.category_rounded,
+    Icons.delivery_dining_rounded,
+    Icons.laptop_rounded,
+    Icons.wifi_rounded,
+    Icons.menu_book_rounded,
+    Icons.celebration_rounded,
+    Icons.water_drop_rounded,
+    Icons.apartment_rounded,
+    Icons.chair_rounded,
+    Icons.kitchen_rounded,
+    Icons.receipt_long_rounded,
+    Icons.volunteer_activism_rounded,
+    Icons.medication_rounded,
+    Icons.blender_rounded,
+    Icons.spa_rounded,
+    Icons.eco_rounded,
+    Icons.kebab_dining_rounded,
+    Icons.cleaning_services_rounded,
+    Icons.local_taxi_rounded,
+    Icons.car_repair_rounded,
+    Icons.shield_rounded,
+    Icons.local_parking_rounded,
+    Icons.ice_skating_rounded,
+    Icons.watch_rounded,
   ];
 
   /// Ícones disponíveis para metas.

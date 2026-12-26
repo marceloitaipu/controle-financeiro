@@ -520,7 +520,7 @@ final class TransactionFilterNotifierProvider extends $NotifierProvider<
 }
 
 String _$transactionFilterNotifierHash() =>
-    r'08191aa0d7fee06e3f6f7147e99713c34fa19b3b';
+    r'6d8c26b960fc31a72f38301d7e6d979c3c621b0c';
 
 /// Notifier do estado de filtros da tela de transações.
 

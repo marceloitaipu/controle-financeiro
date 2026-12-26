@@ -91,6 +91,19 @@ final class CategoryRepositoryImpl implements CategoryRepository {
   }
 
   @override
+  Future<Either<Failure, void>> reorderCategories(List<String> ids) async {
+    try {
+      await _dataSource.reorderCategories(_userId, ids);
+      return const Right(null);
+    } on AppException catch (e) {
+      return Left(_mapException(e));
+    } catch (e, st) {
+      AppLogger.error('CategoryRepo.reorderCategories', e, st);
+      return const Left(UnexpectedFailure());
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> seedDefaultCategories(String userId) async {
     try {
       await _dataSource.seedDefaultCategories(userId);

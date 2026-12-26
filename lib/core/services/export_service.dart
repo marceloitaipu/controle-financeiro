@@ -9,6 +9,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../features/categories/domain/entities/subcategory.dart';
 import '../../features/transactions/domain/entities/transaction.dart';
 import '../utils/app_logger.dart';
 import '../utils/currency_formatter.dart';
@@ -35,9 +36,19 @@ final class ExportService {
     required List<Transaction> transactions,
     required DateTime start,
     required DateTime end,
+    required CategoryLookup lookup,
   }) async {
     final rows = <List<dynamic>>[
-      ['Data', 'Descrição', 'Tipo', 'Valor (R\$)', 'Status', 'Observações'],
+      [
+        'Data',
+        'Descrição',
+        'Tipo',
+        'Valor (R\$)',
+        'Status',
+        'Observações',
+        'Categoria',
+        'Subcategoria',
+      ],
       ...transactions.map(
         (t) => [
           _dateFmt.format(t.date),
@@ -46,6 +57,8 @@ final class ExportService {
           CurrencyFormatter.format(t.amount),
           t.status.label,
           t.notes ?? '',
+          lookup.category(t.categoryId)?.name ?? '',
+          lookup.subcategory(t.subcategoryId)?.name ?? '',
         ],
       ),
     ];
@@ -77,6 +90,7 @@ final class ExportService {
     required List<Transaction> transactions,
     required DateTime start,
     required DateTime end,
+    required CategoryLookup lookup,
   }) async {
     final totalIncome = transactions
         .where((t) =>
@@ -104,7 +118,7 @@ final class ExportService {
         build: (ctx) => [
           _buildPdfSummary(totalIncome, totalExpense, balance),
           pw.SizedBox(height: 20),
-          _buildPdfTable(transactions),
+          _buildPdfTable(transactions, lookup),
           if (transactions.isEmpty)
             pw.Center(
               child: pw.Padding(
@@ -225,11 +239,14 @@ final class ExportService {
     );
   }
 
-  pw.Widget _buildPdfTable(List<Transaction> transactions) {
+  pw.Widget _buildPdfTable(
+    List<Transaction> transactions,
+    CategoryLookup lookup,
+  ) {
     if (transactions.isEmpty) return pw.SizedBox();
 
     return pw.TableHelper.fromTextArray(
-      headers: ['Data', 'Descrição', 'Tipo', 'Valor'],
+      headers: ['Data', 'Descrição', 'Categoria', 'Tipo', 'Valor'],
       data: transactions
           .map(
             (t) => [
@@ -237,6 +254,9 @@ final class ExportService {
               t.description.length > 45
                   ? '${t.description.substring(0, 42)}...'
                   : t.description,
+              // A fonte padrão do PDF não tem o sinal "›".
+              (lookup.label(t.categoryId, t.subcategoryId) ?? '')
+                  .replaceAll('›', '/'),
               t.type.label,
               CurrencyFormatter.format(t.amount),
             ],
@@ -253,14 +273,16 @@ final class ExportService {
       columnWidths: {
         0: const pw.FixedColumnWidth(72),
         1: const pw.FlexColumnWidth(),
-        2: const pw.FixedColumnWidth(64),
-        3: const pw.FixedColumnWidth(80),
+        2: const pw.FlexColumnWidth(0.8),
+        3: const pw.FixedColumnWidth(64),
+        4: const pw.FixedColumnWidth(80),
       },
       cellAlignments: {
         0: pw.Alignment.centerLeft,
         1: pw.Alignment.centerLeft,
-        2: pw.Alignment.center,
-        3: pw.Alignment.centerRight,
+        2: pw.Alignment.centerLeft,
+        3: pw.Alignment.center,
+        4: pw.Alignment.centerRight,
       },
       oddRowDecoration: const pw.BoxDecoration(color: PdfColors.grey50),
       border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),

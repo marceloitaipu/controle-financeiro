@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../categories/domain/entities/category.dart';
 import '../providers/report_providers.dart';
 import '../../../../core/theme/icon_registry.dart';
 
@@ -53,6 +54,22 @@ class _ReportPieChartState extends State<ReportPieChart> {
           ]
         : widget.data;
 
+    // Subcategorias costumam ter a cor da categoria: varia o tom para as
+    // fatias iguais não se misturarem.
+    final used = <String, int>{};
+    final colors = [
+      for (final item in items)
+        () {
+          final repeat = used.update(item.colorHex, (n) => n + 1,
+              ifAbsent: () => 0);
+          return Color.lerp(
+            context.palette.readable(parseHexColor(item.colorHex)),
+            theme.colorScheme.surface,
+            (repeat * 0.18).clamp(0.0, 0.75),
+          )!;
+        }(),
+    ];
+
     return Row(
       children: [
         // ── Pizza ──────────────────────────────────────────────────────────
@@ -79,8 +96,7 @@ class _ReportPieChartState extends State<ReportPieChart> {
                 sections: List.generate(items.length, (i) {
                   final item = items[i];
                   final touched = i == _touchedIndex;
-                  final color =
-                      context.palette.readable(_parseColor(item.colorHex));
+                  final color = colors[i];
                   return PieChartSectionData(
                     value: item.total.toDouble(),
                     color: color,
@@ -112,8 +128,7 @@ class _ReportPieChartState extends State<ReportPieChart> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(items.length, (i) {
                 final item = items[i];
-                final color =
-                      context.palette.readable(_parseColor(item.colorHex));
+                final color = colors[i];
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                       vertical: 3),
@@ -155,10 +170,5 @@ class _ReportPieChartState extends State<ReportPieChart> {
         ),
       ],
     );
-  }
-
-  Color _parseColor(String hex) {
-    final h = hex.replaceFirst('#', '');
-    return Color(int.parse('FF$h', radix: 16));
   }
 }

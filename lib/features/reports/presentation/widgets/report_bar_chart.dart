@@ -10,10 +10,16 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../providers/report_providers.dart';
 
 /// Gráfico de barras agrupadas (receita × despesa) para a evolução mensal.
+/// Com [showIncome] falso, só as despesas.
 class ReportBarChart extends StatelessWidget {
-  const ReportBarChart({super.key, required this.data});
+  const ReportBarChart({
+    super.key,
+    required this.data,
+    this.showIncome = true,
+  });
 
   final List<MonthlyEvolution> data;
+  final bool showIncome;
 
   static const _kBarWidth = 8.0;
 
@@ -37,8 +43,10 @@ class ReportBarChart extends StatelessWidget {
         // Legenda
         Row(
           children: [
-            _Legend(color: context.palette.income, label: 'Receitas'),
-            SizedBox(width: AppSpacing.lg),
+            if (showIncome) ...[
+              _Legend(color: context.palette.income, label: 'Receitas'),
+              const SizedBox(width: AppSpacing.lg),
+            ],
             _Legend(color: context.palette.expense, label: 'Despesas'),
           ],
         ),
@@ -53,7 +61,8 @@ class ReportBarChart extends StatelessWidget {
                 drawVerticalLine: false,
                 horizontalInterval: maxY == 0 ? 25 : maxY / 4,
                 getDrawingHorizontalLine: (_) => FlLine(
-                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
+                  color:
+                      theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
                   strokeWidth: 1,
                 ),
               ),
@@ -90,16 +99,17 @@ class ReportBarChart extends StatelessWidget {
                 return BarChartGroupData(
                   x: i,
                   barRods: [
-                    BarChartRodData(
-                      toY: e.income / 100,
-                      color: context.palette.income,
-                      width: _kBarWidth,
-                      borderRadius: AppRadius.chipRadius,
-                    ),
+                    if (showIncome)
+                      BarChartRodData(
+                        toY: e.income / 100,
+                        color: context.palette.income,
+                        width: showIncome ? _kBarWidth : _kBarWidth * 2,
+                        borderRadius: AppRadius.chipRadius,
+                      ),
                     BarChartRodData(
                       toY: e.expense / 100,
                       color: context.palette.expense,
-                      width: _kBarWidth,
+                      width: showIncome ? _kBarWidth : _kBarWidth * 2,
                       borderRadius: AppRadius.chipRadius,
                     ),
                   ],
@@ -111,7 +121,8 @@ class ReportBarChart extends StatelessWidget {
                   getTooltipColor: (_) =>
                       theme.colorScheme.surfaceContainerHighest,
                   getTooltipItem: (group, _, rod, rodIndex) {
-                    final label = rodIndex == 0 ? 'Receita' : 'Despesa';
+                    final label =
+                        showIncome && rodIndex == 0 ? 'Receita' : 'Despesa';
                     final cents = (rod.toY * 100).round();
                     return BarTooltipItem(
                       '$label\n${CurrencyFormatter.formatCompact(cents)}',
@@ -132,8 +143,18 @@ class ReportBarChart extends StatelessWidget {
   }
 
   String _shortMonth(int m) => const [
-        'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
-        'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
+        'Jan',
+        'Fev',
+        'Mar',
+        'Abr',
+        'Mai',
+        'Jun',
+        'Jul',
+        'Ago',
+        'Set',
+        'Out',
+        'Nov',
+        'Dez',
       ][m - 1];
 }
 

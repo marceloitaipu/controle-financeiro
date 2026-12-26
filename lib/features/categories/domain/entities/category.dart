@@ -7,6 +7,25 @@ import '../../../../core/theme/icon_registry.dart';
 /// Tipo da categoria.
 enum CategoryType { income, expense }
 
+/// Cor a partir do texto gravado, ex.: '#EF5350'.
+Color parseHexColor(String hex) =>
+    Color(int.parse('FF${hex.replaceFirst('#', '')}', radix: 16));
+
+/// Ordem de exibição: primeiro as ordenadas à mão, depois as outras por nome.
+int compareByOrder(
+  (int? order, String name) a,
+  (int? order, String name) b,
+) {
+  final (orderA, nameA) = a;
+  final (orderB, nameB) = b;
+  if (orderA != orderB) {
+    if (orderA == null) return 1;
+    if (orderB == null) return -1;
+    return orderA.compareTo(orderB);
+  }
+  return nameA.compareTo(nameB);
+}
+
 /// Entidade imutável de domínio para categorias de transação.
 final class Category extends Equatable {
   const Category({
@@ -18,6 +37,8 @@ final class Category extends Equatable {
     required this.iconCodePoint,
     required this.iconFontFamily,
     this.isDefault = false,
+    this.isArchived = false,
+    this.sortOrder,
     required this.createdAt,
     this.updatedAt,
   });
@@ -39,13 +60,16 @@ final class Category extends Equatable {
   /// Categoria criada pelo seed padrão
   final bool isDefault;
 
+  /// Arquivada: fica no histórico, mas não aparece em novos lançamentos.
+  final bool isArchived;
+
+  /// Posição na lista. Nula: depois das ordenadas, por nome.
+  final int? sortOrder;
+
   final DateTime createdAt;
   final DateTime? updatedAt;
 
-  Color get color {
-    final hex = colorHex.replaceFirst('#', '');
-    return Color(int.parse('FF$hex', radix: 16));
-  }
+  Color get color => parseHexColor(colorHex);
 
   IconData get icon => IconRegistry.fromCodePoint(iconCodePoint);
 
@@ -58,6 +82,8 @@ final class Category extends Equatable {
     int? iconCodePoint,
     String? iconFontFamily,
     bool? isDefault,
+    bool? isArchived,
+    int? sortOrder,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -70,6 +96,8 @@ final class Category extends Equatable {
       iconCodePoint: iconCodePoint ?? this.iconCodePoint,
       iconFontFamily: iconFontFamily ?? this.iconFontFamily,
       isDefault: isDefault ?? this.isDefault,
+      isArchived: isArchived ?? this.isArchived,
+      sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -85,6 +113,8 @@ final class Category extends Equatable {
         iconCodePoint,
         iconFontFamily,
         isDefault,
+        isArchived,
+        sortOrder,
         createdAt,
         updatedAt,
       ];

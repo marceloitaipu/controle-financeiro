@@ -13,6 +13,7 @@ final class TransactionFilter {
     this.type,
     this.accountId,
     this.categoryId,
+    this.subcategoryId,
     this.status,
     this.creditCardId,
     this.limit = 50,
@@ -24,6 +25,10 @@ final class TransactionFilter {
   /// Conta de origem ou de destino.
   final String? accountId;
   final String? categoryId;
+
+  /// Subcategoria de [categoryId], ou `Subcategory.none` para os lançamentos
+  /// da categoria sem subcategoria.
+  final String? subcategoryId;
   final TransactionStatus? status;
 
   /// Filtra transações de um cartão de crédito específico.
