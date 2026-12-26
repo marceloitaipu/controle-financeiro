@@ -51,6 +51,30 @@ void main() {
     test('período que ainda não começou conta 1 dia', () {
       expect(elapsedDays(start, end, DateTime(2026, 12, 1)), 1);
     });
+
+    test('despesa com data futura não entra na média', () {
+      Transaction expense(DateTime date, int amount) => Transaction(
+            id: '$date',
+            userId: 'u',
+            type: TransactionType.expense,
+            amount: amount,
+            description: 'x',
+            date: date,
+            accountId: 'a',
+            status: TransactionStatus.completed,
+            recurrence: RecurrenceType.none,
+            isInstallment: false,
+            attachmentUrls: const [],
+            createdAt: date,
+          );
+      final list = [
+        expense(DateTime(2026, 12, 25, 9), 1000),
+        expense(DateTime(2026, 12, 26, 23, 30), 500),
+        expense(DateTime(2027, 1, 10), 90000),
+      ];
+      expect(spentUntil(list, DateTime(2026, 12, 26, 15)), 1500);
+      expect(spentUntil(list, DateTime(2027, 1, 24)), 91500);
+    });
   });
 
   test('o cadastro inicial lista as mesmas categorias que cria', () {
