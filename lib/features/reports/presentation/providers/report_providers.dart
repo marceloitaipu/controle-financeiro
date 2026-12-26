@@ -238,11 +238,13 @@ final class CategoryExpense {
 }
 
 /// Despesas de [transactions] por categoria e subcategoria, da maior para a
-/// menor.
+/// menor. Com [alwaysSplit], a categoria sem nenhuma subcategoria também vem
+/// dividida, com um só item: "Sem subcategoria".
 List<CategoryExpense> groupExpenses(
   Iterable<Transaction> transactions,
-  CategoryLookup lookup,
-) {
+  CategoryLookup lookup, {
+  bool alwaysSplit = false,
+}) {
   final groups = <String, Map<String, List<int>>>{};
   for (final t in transactions) {
     if (t.type != TransactionType.expense) continue;
@@ -275,7 +277,7 @@ List<CategoryExpense> groupExpenses(
           percentage: grandTotal > 0 ? total / grandTotal : 0,
           transactionCount: sum(bySub.values.map((v) => v.length)),
           children: [
-            if (!onlyUnclassified)
+            if (alwaysSplit || !onlyUnclassified)
               for (final MapEntry(key: subId, value: amounts) in bySub.entries)
                 () {
                   final sub = lookup.subcategory(subId);
@@ -334,7 +336,7 @@ final class ReportComparison {
 
 /// Junta dois agrupamentos de despesas, mesmo quando um item só existe num
 /// deles.
-List<ExpenseComparison> compareExpenses(
+List<ExpenseComparison> _pairExpenses(
   List<CategoryExpense> current,
   List<CategoryExpense> previous,
 ) {
@@ -352,6 +354,27 @@ List<ExpenseComparison> compareExpenses(
       final byCurrent = b.current.compareTo(a.current);
       return byCurrent != 0 ? byCurrent : b.previous.compareTo(a.previous);
     });
+}
+
+/// Compara as despesas de dois períodos por categoria ou, com
+/// [bySubcategory], por subcategoria. A divisão é a mesma nos dois: se só um
+/// deles tem subcategorias, o outro aparece em "Sem subcategoria".
+List<ExpenseComparison> compareExpenses(
+  Iterable<Transaction> current,
+  Iterable<Transaction> previous,
+  CategoryLookup lookup, {
+  bool bySubcategory = false,
+}) {
+  final split = bySubcategory &&
+      [...current, ...previous].any((t) =>
+          t.type == TransactionType.expense &&
+          expenseBucket(t, lookup).subcategoryId != Subcategory.none);
+  List<CategoryExpense> items(Iterable<Transaction> transactions) {
+    final groups = groupExpenses(transactions, lookup, alwaysSplit: split);
+    return split ? [for (final g in groups) ...g.children] : groups;
+  }
+
+  return _pairExpenses(items(current), items(previous));
 }
 
 /// O que mostrar de um agrupamento: as categorias ou, com o filtro numa
@@ -495,8 +518,10 @@ Future<ReportComparison> reportComparison(Ref ref) async {
   final previous = await previousFuture;
   return ReportComparison(
     items: compareExpenses(
-      _visibleItems(groupExpenses(current, lookup), filter),
-      _visibleItems(groupExpenses(previous, lookup), filter),
+      current,
+      previous,
+      lookup,
+      bySubcategory: filter.categoryId != null,
     ),
     current: sumCompleted(current, TransactionType.expense),
     previous: sumCompleted(previous, TransactionType.expense),

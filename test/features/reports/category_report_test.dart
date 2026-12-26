@@ -107,13 +107,30 @@ void main() {
 
   test('comparação inclui o que só existe num dos períodos', () {
     final result = compareExpenses(
-      groupExpenses([_tx(300)], lookup),
-      groupExpenses([_tx(100), _tx(40, category: 'l')], lookup),
+      [_tx(300)],
+      [_tx(100), _tx(40, category: 'l')],
+      lookup,
     );
     expect(
       [for (final r in result) (r.item.categoryName, r.current, r.previous)],
       [('Moradia', 300, 100), ('Lazer', 0, 40)],
     );
+  });
+
+  test('comparação por subcategoria quando só um período tem', () {
+    final now = [_tx(300, sub: 'm_agua'), _tx(20)];
+    final before = [_tx(100)];
+    expect(
+      [
+        for (final r
+            in compareExpenses(now, before, lookup, bySubcategory: true))
+          (r.item.categoryName, r.current, r.previous),
+      ],
+      [('Água', 300, 0), ('Sem subcategoria', 20, 100)],
+    );
+    final [only] =
+        compareExpenses([_tx(20)], before, lookup, bySubcategory: true);
+    expect((only.item.categoryName, only.previous), ('Moradia', 100));
   });
 
   test('período anterior segue o ciclo de 25 a 24', () {

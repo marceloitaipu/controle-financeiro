@@ -357,7 +357,7 @@ final class ReportComparisonProvider extends $FunctionalProvider<
   }
 }
 
-String _$reportComparisonHash() => r'4939d35d226831bfae373a25e1dba39fa146435d';
+String _$reportComparisonHash() => r'451e4ae126139047ed408c98b32ffa5b330e1774';
 
 /// Evolução mensal no período selecionado (mês a mês).
 

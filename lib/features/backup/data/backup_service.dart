@@ -1,6 +1,7 @@
 // lib/features/backup/data/backup_service.dart
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -104,11 +105,17 @@ class BackupService {
         createdAt: DateTime.now(),
         appVersion: AppConstants.appVersion,
         snapshot: await readAll(),
-        preferences: {
-          for (final key in _preferenceKeys)
-            if (preferences.get(key) case final value?) key: value,
-        },
+        preferences: _currentPreferences,
       );
+
+  Map<String, Object> get _currentPreferences => {
+        for (final key in _preferenceKeys)
+          if (preferences.get(key) case final value?) key: value,
+      };
+
+  /// Se as escolhas deste aparelho são as mesmas de [file].
+  bool samePreferences(BackupFile file) =>
+      mapEquals(_currentPreferences, file.preferences);
 
   /// Deixa os dados do servidor exatamente como em [file]: recria o que foi
   /// apagado, desfaz o que mudou e remove o que é mais novo que o backup.
@@ -140,9 +147,11 @@ class BackupService {
       );
     }
 
-    for (final MapEntry(:key, :value) in file.preferences.entries) {
-      if (!_preferenceKeys.contains(key)) continue;
-      switch (value) {
+    for (final key in _preferenceKeys) {
+      switch (file.preferences[key]) {
+        // Ausente no backup: estava no padrão.
+        case null:
+          await preferences.remove(key);
         case final bool v:
           await preferences.setBool(key, v);
         case final int v:

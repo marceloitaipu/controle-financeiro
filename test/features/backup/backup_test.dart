@@ -77,6 +77,19 @@ void main() {
     expect(again.checksum, file.snapshot.checksum);
   });
 
+  test('preferências voltam, inclusive as que estavam no padrão', () async {
+    final file = BackupFile.parse((await service.create()).toBytes());
+    expect(service.samePreferences(file), isTrue);
+    await service.preferences.setInt('month_start_day', 1);
+    await service.preferences.setString('theme_mode', 'light');
+    expect(service.samePreferences(file), isFalse);
+
+    await service.restore(file);
+    expect(service.preferences.getInt('month_start_day'), 25);
+    expect(service.preferences.get('theme_mode'), isNull);
+    expect(service.samePreferences(file), isTrue);
+  });
+
   test('recusa arquivo alterado, estranho ou de outra conta', () async {
     final file = await service.create();
     final text = utf8.decode(file.toBytes());

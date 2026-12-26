@@ -121,6 +121,8 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     final current = _current;
     final restored = _restored;
     final diff = chosen == null ? null : current?.diff(chosen.snapshot);
+    final samePreferences = chosen == null ||
+        ref.read(backupServiceProvider).samePreferences(chosen);
 
     return PopScope(
       canPop: busy == null,
@@ -201,7 +203,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   AppSpacing.vSm,
-                  if (diff.isEmpty)
+                  if (diff.isEmpty && samePreferences)
                     const CheckResult(
                       ok: true,
                       text: 'Os dados de agora já são iguais aos do backup.',
@@ -210,6 +212,11 @@ class _BackupPageState extends ConsumerState<BackupPage> {
                     Text('Recriar: ${diff.added.length}'),
                     Text('Voltar ao valor antigo: ${diff.changed.length}'),
                     Text('Apagar (criados depois): ${diff.removed.length}'),
+                    if (!samePreferences)
+                      const Text(
+                        'Voltar as preferências deste aparelho (tema, início '
+                        'do mês, moeda e lembretes)',
+                      ),
                     AppSpacing.vMd,
                     FilledButton.icon(
                       onPressed: busy == null ? () => _restore(diff) : null,
