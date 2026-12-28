@@ -121,3 +121,17 @@ Invoice _invoice(
 int usedLimit(Iterable<Invoice> invoices) => invoices
     .where((i) => i.status != InvoiceStatus.paid)
     .fold(0, (total, i) => total + i.totalAmount);
+
+/// Faturas que a pessoa tem a pagar agora, da mais antiga para a mais nova:
+/// todas as fechadas e a que está recebendo compras. Parcelas de faturas
+/// futuras ficam de fora.
+List<Invoice> payableInvoices(Iterable<Invoice> invoices) {
+  final unpaid = invoices
+      .where((i) => i.status != InvoiceStatus.paid && i.totalAmount > 0)
+      .toList()
+    ..sort((a, b) => a.yearMonth.compareTo(b.yearMonth));
+  return [
+    ...unpaid.where((i) => i.status == InvoiceStatus.closed),
+    ...unpaid.where((i) => i.status == InvoiceStatus.open).take(1),
+  ];
+}

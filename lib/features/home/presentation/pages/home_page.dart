@@ -8,6 +8,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_scheduler_provider.dart';
+import '../../../credit_cards/presentation/widgets/home_cards_section.dart';
 import '../../../fixed_bills/presentation/widgets/home_bills_section.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/accounts_carousel.dart';
@@ -172,6 +173,9 @@ class _DashboardBody extends ConsumerWidget {
           const AccountsCarousel(),
 
           const SizedBox(height: AppSpacing.xl),
+
+          // ── Compras do cartão, fora do saldo até pagar a fatura ───────────
+          const HomeCardsSection(),
 
           // ── Seletor de mês + resumo ────────────────────────────────────────
           const Padding(

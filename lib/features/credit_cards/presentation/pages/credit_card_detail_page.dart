@@ -88,7 +88,7 @@ class CreditCardDetailPage extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.pushNamed(
           AppRoutes.transactionNewName,
-          queryParameters: {'type': 'expense'},
+          queryParameters: {'type': 'expense', 'creditCardId': card.id},
         ),
         icon: const Icon(Icons.add),
         label: const Text('Nova compra'),

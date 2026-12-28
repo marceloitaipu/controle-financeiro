@@ -7,11 +7,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
-import '../../../transactions/presentation/widgets/account_picker_sheet.dart';
 import '../../../transactions/presentation/widgets/transaction_list_tile.dart';
 import '../../domain/entities/credit_card.dart';
 import '../../domain/entities/invoice.dart';
 import '../providers/credit_card_providers.dart';
+import '../widgets/pay_invoice_dialog.dart';
 
 /// Página de detalhe de uma fatura de cartão de crédito.
 class InvoicePage extends ConsumerWidget {
@@ -111,6 +111,7 @@ class InvoicePage extends ConsumerWidget {
                   currentInvoice.totalAmount > 0
               ? _PayInvoiceBar(
                   invoice: currentInvoice,
+                  card: card,
                 )
               : null,
     );
@@ -245,16 +246,14 @@ class _InfoChip extends StatelessWidget {
 
 // ── Barra de pagamento ────────────────────────────────────────────────────────
 
-class _PayInvoiceBar extends ConsumerWidget {
-  const _PayInvoiceBar({required this.invoice});
+class _PayInvoiceBar extends StatelessWidget {
+  const _PayInvoiceBar({required this.invoice, this.card});
 
   final Invoice invoice;
+  final CreditCard? card;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final payState = ref.watch(payInvoiceProvider);
-    final isLoading = payState.isLoading;
-
+  Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -264,19 +263,9 @@ class _PayInvoiceBar extends ConsumerWidget {
           AppSpacing.lg,
         ),
         child: FilledButton.icon(
-          onPressed: isLoading
-              ? null
-              : () => _showPaySheet(context, ref),
-          icon: isLoading
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : const Icon(Icons.payment),
+          onPressed: () =>
+              showPayInvoiceDialog(context, invoice: invoice, card: card),
+          icon: const Icon(Icons.payment),
           label: Text(
             'Pagar fatura • ${CurrencyFormatter.format(invoice.totalAmount)}',
           ),
@@ -286,36 +275,6 @@ class _PayInvoiceBar extends ConsumerWidget {
             foregroundColor: AppColors.on(context.palette.income),
           ),
         ),
-      ),
-    );
-  }
-
-  Future<void> _showPaySheet(BuildContext context, WidgetRef ref) async {
-    final account = await showAccountPicker(
-      context: context,
-      ref: ref,
-      title: 'Conta para pagamento',
-    );
-    if (account == null || !context.mounted) return;
-
-    final success = await ref
-        .read(payInvoiceProvider.notifier)
-        .payInvoice(
-          invoice: invoice,
-          paymentAccountId: account.id,
-        );
-
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          success
-              ? 'Fatura paga com sucesso!'
-              : ref.read(payInvoiceProvider).error?.toString() ??
-                  'Erro ao pagar fatura.',
-          style: TextStyle(color: AppColors.on(context.palette.income)),
-        ),
-        backgroundColor: success ? context.palette.income : context.palette.expense,
       ),
     );
   }
