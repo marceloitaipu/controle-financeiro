@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:controle_financeiro/core/theme/app_theme.dart';
 import 'package:controle_financeiro/features/categories/domain/entities/category.dart';
 import 'package:controle_financeiro/features/categories/domain/entities/subcategory.dart';
@@ -34,7 +35,7 @@ void main() {
   CategorySelection? result;
 
   Future<void> open(WidgetTester tester, ThemeData theme,
-      {String? selectedSub}) async {
+      {String? selectedSub, Object? error}) async {
     result = null;
     final categories = [
       _category('m', 'Moradia'),
@@ -46,10 +47,12 @@ void main() {
       overrides: [
         watchCategoriesProvider
             .overrideWith((ref, type) => Stream.value(categories)),
-        watchSubcategoriesProvider.overrideWith((ref) => Stream.value([
-              _sub('aluguel', 'Aluguel'),
-              _sub('gas', 'Gás', archived: true),
-            ])),
+        watchSubcategoriesProvider.overrideWith((ref) => error != null
+            ? Stream.error(error)
+            : Stream.value([
+                _sub('aluguel', 'Aluguel'),
+                _sub('gas', 'Gás', archived: true),
+              ])),
       ],
       child: MaterialApp(
         theme: theme,
@@ -107,6 +110,19 @@ void main() {
     await tester.tap(find.text('Lazer'));
     await tester.pumpAndSettle();
     expect(result?.category.id, 'l');
+  });
+
+  testWidgets('avisa quando o servidor recusa as subcategorias',
+      (tester) async {
+    await open(
+      tester,
+      AppTheme.dark,
+      error: FirebaseException(plugin: 'x', code: 'permission-denied'),
+    );
+    expect(find.textContaining('Publique as regras'), findsOneWidget);
+    await tester.tap(find.text('Moradia'));
+    await tester.pumpAndSettle();
+    expect(result?.category.id, 'm');
   });
 
   testWidgets('arquivada só aparece se já era a do lançamento',

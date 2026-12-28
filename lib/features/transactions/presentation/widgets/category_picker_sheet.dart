@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/entities/subcategory.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
+import '../../../categories/presentation/widgets/subcategory_error.dart';
 
 /// Categoria escolhida, com a subcategoria se houver.
 typedef CategorySelection = ({Category category, Subcategory? subcategory});
@@ -110,6 +111,7 @@ class _CategoryPickerSheetState extends ConsumerState<_CategoryPickerSheet> {
     final categoriesAsync = ref.watch(watchCategoriesProvider(widget.type));
     // Mantém as subcategorias carregadas enquanto a folha está aberta.
     ref.watch(categoryLookupProvider);
+    final subcategories = ref.watch(watchSubcategoriesProvider);
     final colorScheme = Theme.of(context).colorScheme;
     final category = _category;
 
@@ -174,6 +176,21 @@ class _CategoryPickerSheetState extends ConsumerState<_CategoryPickerSheet> {
             ),
 
             const Divider(height: 1),
+
+            // Sem as subcategorias dá para lançar, mas a etapa delas não abre.
+            if (subcategories.hasError)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  0,
+                ),
+                child: Text(
+                  subcategoryErrorText(subcategories.error),
+                  style: TextStyle(color: colorScheme.error),
+                ),
+              ),
 
             // ── Grid de categorias ───────────────────────────────────────────
             Expanded(
