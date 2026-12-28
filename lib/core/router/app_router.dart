@@ -222,6 +222,7 @@ GoRouter appRouter(Ref ref) {
               transactionType: type,
               transaction: tx,
               accountId: state.uri.queryParameters['accountId'],
+              creditCardId: state.uri.queryParameters['creditCardId'],
             ),
           );
         },

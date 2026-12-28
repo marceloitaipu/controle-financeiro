@@ -2,10 +2,13 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/currency_input_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../shared/providers/firebase_providers.dart';
 import '../../../../shared/widgets/amount_field.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -13,6 +16,8 @@ import '../../../accounts/presentation/providers/account_providers.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../credit_cards/domain/entities/credit_card.dart';
+import '../../../credit_cards/domain/entities/invoice.dart';
+import '../../../credit_cards/domain/invoice_calculator.dart';
 import '../../../credit_cards/domain/invoice_payment.dart';
 import '../../../credit_cards/presentation/providers/credit_card_providers.dart';
 import '../../../credit_cards/presentation/widgets/credit_card_picker_sheet.dart';
@@ -31,6 +36,7 @@ class TransactionFormPage extends ConsumerStatefulWidget {
     this.transactionType,
     this.transaction,
     this.accountId,
+    this.creditCardId,
   });
 
   /// 'income', 'expense' ou 'transfer' — usado ao criar nova transação.
@@ -41,6 +47,9 @@ class TransactionFormPage extends ConsumerStatefulWidget {
 
   /// Conta já escolhida ao criar (ex.: vindo do detalhe da conta).
   final String? accountId;
+
+  /// Cartão já escolhido ao criar (ex.: "Compra" no início).
+  final String? creditCardId;
 
   @override
   ConsumerState<TransactionFormPage> createState() =>
@@ -68,13 +77,24 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
   // ── Estado para compra no cartão de crédito ───────────────────────────────
   bool _useCreditCard = false;
   CreditCard? _selectedCreditCard;
-  // Cartão original ao editar uma transação de CC (resolve por ID no widget).
+  // Cartão já definido ao abrir: o da compra editada ou o vindo de um atalho.
   String? _initialCreditCardId;
   int _totalInstallments = 2;
   bool _isInstallment = false;
 
 
   bool get _isEditMode => widget.transaction != null;
+
+  /// Compra que já nasceu no cartão: forma de pagamento e cartão não mudam.
+  bool get _isCardPurchase => widget.transaction?.creditCardId != null;
+
+  /// O cartão escolhido, o definido ao abrir ou o único que existe.
+  CreditCard? _resolveCard(List<CreditCard> cards) =>
+      _selectedCreditCard ??
+      cards.where((c) => c.id == _initialCreditCardId).firstOrNull ??
+      (_initialCreditCardId == null && cards.length == 1
+          ? cards.single
+          : null);
 
   @override
   void initState() {
@@ -110,6 +130,8 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       _status = TransactionStatus.completed;
       _recurrence = RecurrenceType.none;
       _selectedAccountId = widget.accountId;
+      _initialCreditCardId = widget.creditCardId;
+      _useCreditCard = widget.creditCardId != null;
     }
   }
 
@@ -237,6 +259,55 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
             ),
             const SizedBox(height: AppSpacing.xl2),
 
+            // ── Forma de pagamento (despesas) ─────────────────────────────────
+            // Despesa lançada na conta pode passar para o cartão ao editar; o
+            // valor volta para o saldo.
+            if (_type == TransactionType.expense) ...[
+              const _SectionLabel('Forma de pagamento'),
+              const SizedBox(height: AppSpacing.sm),
+              _CreditCardToggle(
+                value: _useCreditCard,
+                onChanged: _isCardPurchase
+                    ? null
+                    : (v) => setState(() {
+                          _useCreditCard = v;
+                          if (!v) {
+                            _selectedCreditCard = null;
+                            _isInstallment = false;
+                            _totalInstallments = 2;
+                          }
+                        }),
+              ),
+              if (_useCreditCard) ...[
+                const SizedBox(height: AppSpacing.xl2),
+                const _SectionLabel('Cartão'),
+                const SizedBox(height: AppSpacing.sm),
+                _CreditCardSelector(
+                  resolve: _resolveCard,
+                  date: _date,
+                  onChanged: _isCardPurchase
+                      ? null
+                      : (card) => setState(() => _selectedCreditCard = card),
+                ),
+                if (!_isEditMode) ...[
+                  const SizedBox(height: AppSpacing.xl2),
+                  const _SectionLabel('Parcelamento'),
+                  const SizedBox(height: AppSpacing.sm),
+                  _InstallmentSection(
+                    isInstallment: _isInstallment,
+                    totalInstallments: _totalInstallments,
+                    onInstallmentChanged: (v) => setState(() {
+                      _isInstallment = v;
+                      if (!v) _totalInstallments = 2;
+                    }),
+                    onCountChanged: (c) =>
+                        setState(() => _totalInstallments = c),
+                  ),
+                ],
+              ],
+              const SizedBox(height: AppSpacing.xl2),
+            ],
+
             // ── Conta (oculta para compras no cartão) ──────────────────────
             if (!_useCreditCard) ...[
             const _SectionLabel('Conta'),
@@ -286,54 +357,6 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
               const SizedBox(height: AppSpacing.xl2),
             ],
 
-            // ── Cartão de crédito (despesas — toggle desabilitado em edição) ──
-            if (_type == TransactionType.expense &&
-                (!_isEditMode || _useCreditCard)) ...[
-              const _SectionLabel('Forma de pagamento'),
-              const SizedBox(height: AppSpacing.sm),
-              _CreditCardToggle(
-                value: _useCreditCard,
-                onChanged: _isEditMode
-                    ? null
-                    : (v) => setState(() {
-                          _useCreditCard = v;
-                          if (!v) {
-                            _selectedCreditCard = null;
-                            _isInstallment = false;
-                            _totalInstallments = 2;
-                          }
-                        }),
-              ),
-              if (_useCreditCard) ...[
-                const SizedBox(height: AppSpacing.xl2),
-                const _SectionLabel('Cartão'),
-                const SizedBox(height: AppSpacing.sm),
-                _CreditCardSelector(
-                  selectedCard: _selectedCreditCard,
-                  initialCardId: _initialCreditCardId,
-                  onChanged: _isEditMode
-                      ? null
-                      : (card) => setState(() => _selectedCreditCard = card),
-                ),
-                if (!_isEditMode) ...[
-                  const SizedBox(height: AppSpacing.xl2),
-                  const _SectionLabel('Parcelamento'),
-                  const SizedBox(height: AppSpacing.sm),
-                  _InstallmentSection(
-                    isInstallment: _isInstallment,
-                    totalInstallments: _totalInstallments,
-                    onInstallmentChanged: (v) => setState(() {
-                      _isInstallment = v;
-                      if (!v) _totalInstallments = 2;
-                    }),
-                    onCountChanged: (c) =>
-                        setState(() => _totalInstallments = c),
-                  ),
-                ],
-              ],
-              const SizedBox(height: AppSpacing.xl2),
-            ],
-
             // ── Status ────────────────────────────────────────────────────────
             // Compra no cartão não tem status: quem é paga é a fatura.
             if (!_useCreditCard) ...[
@@ -376,8 +399,12 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     if (!_formKey.currentState!.validate()) return;
 
     // Validação específica para cada modo
+    final card = _useCreditCard
+        ? _resolveCard(ref.read(watchCreditCardsProvider).value ?? const [])
+        : null;
     if (_useCreditCard) {
-      if (!_isEditMode && _selectedCreditCard == null) {
+      // Ao editar, o cartão da compra pode já ter sido excluído.
+      if (!_isCardPurchase && card == null) {
         _showSnack('Selecione um cartão.');
         return;
       }
@@ -404,11 +431,11 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
     final userId = ref.read(currentUserIdProvider);
 
     // ── Compra no cartão de crédito ───────────────────────────────────────
-    if (_useCreditCard && !_isEditMode && _selectedCreditCard != null) {
+    if (!_isEditMode && card != null) {
       final success = await ref
           .read(purchaseProvider.notifier)
           .createPurchase(
-            card: _selectedCreditCard!,
+            card: card,
             description: _descriptionController.text.trim(),
             totalAmountCents: amountCentavos,
             date: _date,
@@ -448,7 +475,7 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       // CC transactions use empty accountId; in edit mode keep original CC id.
       accountId: _useCreditCard ? '' : _selectedAccountId!,
       creditCardId: _useCreditCard
-          ? (_initialCreditCardId ?? tx?.creditCardId)
+          ? (tx?.creditCardId ?? card?.id)
           : null,
       destinationAccountId: _type == TransactionType.transfer
           ? _selectedDestAccountId
@@ -459,7 +486,10 @@ class _TransactionFormPageState extends ConsumerState<TransactionFormPage> {
       subcategoryId: _type != TransactionType.transfer
           ? _selectedSubcategoryId
           : null,
-      status: _status,
+      // Compra no cartão não fica pendente: quem é paga é a fatura.
+      status: _useCreditCard && !_isCardPurchase
+          ? TransactionStatus.completed
+          : _status,
       recurrence: _recurrence,
       // Mantém os dados de parcela e de repetição ao editar.
       recurrenceGroupId: tx?.recurrenceGroupId,
@@ -905,7 +935,7 @@ class _StatusChip extends StatelessWidget {
 class _CreditCardToggle extends StatelessWidget {
   const _CreditCardToggle({required this.value, required this.onChanged});
   final bool value;
-  // null = desabilitado (modo edição)
+  // null = desabilitado (compra que já é do cartão)
   final ValueChanged<bool>? onChanged;
 
   @override
@@ -918,7 +948,7 @@ class _CreditCardToggle extends StatelessWidget {
       ),
       child: SwitchListTile(
         title: const Text('Pagar com cartão de crédito'),
-        subtitle: value ? null : const Text('Toque para ativar'),
+        subtitle: const Text('Só sai do saldo ao pagar a fatura'),
         value: value,
         onChanged: onChanged,
         secondary: const Icon(Icons.credit_card_outlined),
@@ -936,27 +966,34 @@ class _CreditCardToggle extends StatelessWidget {
 
 class _CreditCardSelector extends ConsumerWidget {
   const _CreditCardSelector({
-    required this.selectedCard,
+    required this.resolve,
+    required this.date,
     required this.onChanged,
-    this.initialCardId,
   });
 
-  final CreditCard? selectedCard;
-  // null = picker habilitado (criação); non-null callback = não-nulo é modo leitura
+  /// Cartão da compra, dentre os cadastrados.
+  final CreditCard? Function(List<CreditCard> cards) resolve;
+
+  /// Data da compra, que define a fatura em que ela entra.
+  final DateTime date;
+
+  /// null = só leitura.
   final ValueChanged<CreditCard?>? onChanged;
-  // ID do cartão original ao editar — resolvido a partir do stream.
-  final String? initialCardId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    // Resolve o cartão: usa selectedCard se disponível, senão busca pelo ID.
-    final cards = ref.watch(watchCreditCardsProvider).value ?? [];
-    final resolved = selectedCard ??
-        (initialCardId != null
-            ? cards.where((c) => c.id == initialCardId).firstOrNull
-            : null);
+    final cards = ref.watch(watchCreditCardsProvider).value;
+    final resolved = resolve(cards ?? const []);
+
+    if (cards != null && cards.isEmpty && onChanged != null) {
+      return OutlinedButton.icon(
+        onPressed: () => context.pushNamed(AppRoutes.creditCardNewName),
+        icon: const Icon(Icons.add),
+        label: const Text('Cadastrar cartão'),
+      );
+    }
 
     Color? cardColor;
     if (resolved != null) {
@@ -972,7 +1009,7 @@ class _CreditCardSelector extends ConsumerWidget {
       }
     }
 
-    return InkWell(
+    final selector = InkWell(
       onTap: onChanged == null
           ? null
           : () async {
@@ -1032,6 +1069,46 @@ class _CreditCardSelector extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+    if (resolved == null) return selector;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        selector,
+        const SizedBox(height: AppSpacing.sm),
+        _InvoiceHint(card: resolved, date: date),
+      ],
+    );
+  }
+}
+
+/// Diz em que fatura a compra entra e quando ela sai do saldo.
+class _InvoiceHint extends ConsumerWidget {
+  const _InvoiceHint({required this.card, required this.date});
+
+  final CreditCard card;
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final saved = ref.watch(savedInvoicesProvider(card.id)).value;
+    if (saved == null) return const SizedBox.shrink();
+
+    final scheme = Theme.of(context).colorScheme;
+    final yearMonth = invoiceMonthOf(date, card.closingDay, saved);
+    final month = DateFormatter.monthYear(DateTime.parse('$yearMonth-01'));
+    final isPaid = saved.any(
+      (i) => i.yearMonth == yearMonth && i.status == InvoiceStatus.paid,
+    );
+    return Text(
+      isPaid
+          ? 'A fatura de $month já foi paga: esta compra não será '
+              'descontada do saldo.'
+          : 'Entra na fatura de $month.',
+      style: TextStyle(
+        fontSize: 13,
+        color: isPaid ? scheme.error : scheme.onSurfaceVariant,
       ),
     );
   }
